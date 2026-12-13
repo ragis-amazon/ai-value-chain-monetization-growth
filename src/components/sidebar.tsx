@@ -1,0 +1,75 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import {
+  LayoutDashboard,
+  BookOpen,
+  FileText,
+  Receipt,
+  Rocket,
+  BarChart3,
+} from 'lucide-react';
+
+const navigation = [
+  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { name: 'Price Book', href: '/price-book', icon: BookOpen },
+  { name: 'Quotes (CPQ)', href: '/quotes', icon: FileText },
+  { name: 'Usage & Billing', href: '/billing', icon: Receipt },
+  { name: 'Launch Batch', href: '/launch-batch', icon: Rocket },
+];
+
+export function Sidebar() {
+  const pathname = usePathname();
+
+  return (
+    <aside className="w-64 bg-gray-900 min-h-screen flex flex-col">
+      <div className="p-4">
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center">
+            <BarChart3 className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h1 className="text-white font-bold text-lg">Monetize</h1>
+            <p className="text-gray-400 text-xs">AI Pricing Platform</p>
+          </div>
+        </div>
+      </div>
+      
+      <nav className="flex-1 px-2 py-4 space-y-1">
+        {navigation.map((item) => {
+          const isActive = pathname === item.href;
+          return (
+            <Link
+              key={item.name}
+              href={item.href}
+              className={cn(
+                'group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors',
+                isActive
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+              )}
+            >
+              <item.icon
+                className={cn(
+                  'mr-3 h-5 w-5',
+                  isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'
+                )}
+              />
+              {item.name}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="p-4 border-t border-gray-800">
+        <p className="text-xs text-gray-500 leading-relaxed">
+          Independent concept demo by Sham.
+          <br />
+          Not affiliated with Baseten.
+        </p>
+      </div>
+    </aside>
+  );
+}
