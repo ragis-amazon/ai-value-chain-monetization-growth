@@ -12,6 +12,7 @@ import {
   BarChart3,
   TrendingUp,
   Link2,
+  Server,
 } from 'lucide-react';
 
 const navigation = [
@@ -19,6 +20,7 @@ const navigation = [
   { name: 'Price Book', href: '/price-book', icon: BookOpen },
   { name: 'Quotes (CPQ)', href: '/quotes', icon: FileText },
   { name: 'Usage & Billing', href: '/billing', icon: Receipt },
+  { name: 'Capacity', href: '/capacity', icon: Server, badge: 'P1' },
   { name: 'Analytics', href: '/analytics', icon: TrendingUp, badge: 'P1' },
   { name: 'Integrations', href: '/integrations', icon: Link2, badge: 'P1' },
   { name: 'Launch Batch', href: '/launch-batch', icon: Rocket },

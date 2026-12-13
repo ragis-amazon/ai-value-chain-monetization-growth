@@ -14,13 +14,16 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatCurrency, METERS, BUNDLES, DISCOUNT_SCHEDULES } from '@/lib/data';
-import { Edit2, Check, X, Layers, Cpu, MessageSquare, Database, Tag, Package, Percent, TrendingUp } from 'lucide-react';
+import { formatCurrency, METERS, BUNDLES, DISCOUNT_SCHEDULES, FX_RATES, convertCurrency } from '@/lib/data';
+import { Select } from '@/components/ui/select';
+import { Edit2, Check, X, Layers, Cpu, MessageSquare, Database, Tag, Package, Percent, TrendingUp, Globe } from 'lucide-react';
+import type { Currency } from '@/lib/types';
 
 export default function PriceBookPage() {
   const { prices, plans, updatePrice, batchEnabled, completeStep, promotions, togglePromotion } = useStore();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<string>('');
+  const [displayCurrency, setDisplayCurrency] = useState<Currency>('USD');
 
   const handleEdit = (id: string, currentValue: number) => {
     setEditingId(id);
@@ -66,6 +69,38 @@ export default function PriceBookPage() {
           Unified catalog of products, meters, and rates. Edit a price to see it flow through to all plans.
         </p>
       </div>
+
+      {/* P1: Multi-currency Price Lists */}
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Globe className="w-5 h-5" />
+            Multi-currency Price Lists
+            <Badge variant="proposed" className="text-xs">P1</Badge>
+          </CardTitle>
+          <CardDescription>View prices in different currencies (EUR/GBP)</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center gap-4">
+            <Select
+              label="Display Currency"
+              value={displayCurrency}
+              onChange={(e) => setDisplayCurrency(e.target.value as Currency)}
+              options={[
+                { value: 'USD', label: 'USD ($)' },
+                { value: 'EUR', label: 'EUR (€)' },
+                { value: 'GBP', label: 'GBP (£)' },
+              ]}
+              className="w-48"
+            />
+            <div className="flex gap-4 text-sm text-gray-500">
+              <span>FX Rates (illustrative):</span>
+              <span>1 USD = {FX_RATES.EUR.toFixed(2)} EUR</span>
+              <span>1 USD = {FX_RATES.GBP.toFixed(2)} GBP</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Meters Overview */}
       <Card className="mb-6">
@@ -114,62 +149,77 @@ export default function PriceBookPage() {
               <TableRow>
                 <TableHead>GPU</TableHead>
                 <TableHead>VRAM</TableHead>
-                <TableHead className="text-right">$/min</TableHead>
-                <TableHead className="text-right">≈ $/hr</TableHead>
+                <TableHead className="text-right">{displayCurrency}/min</TableHead>
+                <TableHead className="text-right">≈ {displayCurrency}/hr</TableHead>
+                <TableHead className="text-center">Tiering</TableHead>
                 <TableHead className="w-24"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {gpuPrices.map((price) => (
-                <TableRow key={price.id}>
-                  <TableCell className="font-medium">{price.sku}</TableCell>
-                  <TableCell>{price.dimensions?.vram} GiB</TableCell>
-                  <TableCell className="text-right">
-                    {editingId === price.id ? (
-                      <Input
-                        type="number"
-                        step="0.00001"
-                        value={editValue}
-                        onChange={(e) => setEditValue(e.target.value)}
-                        className="w-24 text-right"
-                      />
-                    ) : (
-                      <span>{price.unitAmount.toFixed(5)}</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right text-gray-500">
-                    {(price.unitAmount * 60).toFixed(2)}
-                  </TableCell>
-                  <TableCell>
-                    {editingId === price.id ? (
-                      <div className="flex gap-1">
+              {gpuPrices.map((price) => {
+                const convertedPrice = convertCurrency(price.unitAmount, 'USD', displayCurrency);
+                const hourlyPrice = convertCurrency(price.unitAmount * 60, 'USD', displayCurrency);
+                
+                return (
+                  <TableRow key={price.id}>
+                    <TableCell className="font-medium">{price.sku}</TableCell>
+                    <TableCell>{price.dimensions?.vram} GiB</TableCell>
+                    <TableCell className="text-right">
+                      {editingId === price.id ? (
+                        <Input
+                          type="number"
+                          step="0.00001"
+                          value={editValue}
+                          onChange={(e) => setEditValue(e.target.value)}
+                          className="w-24 text-right"
+                        />
+                      ) : (
+                        <span>{convertedPrice.toFixed(5)}</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right text-gray-500">
+                      {hourlyPrice.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      {price.tiers && price.tiers.length > 0 ? (
+                        <Badge variant="outline" className="text-xs">
+                          {price.tierType === 'volume' ? 'Volume' : 'Graduated'}
+                        </Badge>
+                      ) : (
+                        <span className="text-gray-400 text-xs">Flat</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {editingId === price.id ? (
+                        <div className="flex gap-1">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleSave(price.id)}
+                          >
+                            <Check className="w-4 h-4 text-green-600" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={handleCancel}
+                          >
+                            <X className="w-4 h-4 text-red-600" />
+                          </Button>
+                        </div>
+                      ) : (
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => handleSave(price.id)}
+                          onClick={() => handleEdit(price.id, price.unitAmount)}
                         >
-                          <Check className="w-4 h-4 text-green-600" />
+                          <Edit2 className="w-4 h-4" />
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={handleCancel}
-                        >
-                          <X className="w-4 h-4 text-red-600" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleEdit(price.id, price.unitAmount)}
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </Button>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>

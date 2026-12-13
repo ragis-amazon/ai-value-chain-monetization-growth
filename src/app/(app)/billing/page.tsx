@@ -26,6 +26,10 @@ import {
   CheckCircle2,
   ArrowRight,
   Wallet,
+  FileWarning,
+  Building2,
+  Globe,
+  ArrowDownRight,
 } from 'lucide-react';
 
 export default function BillingPage() {
@@ -43,6 +47,11 @@ export default function BillingPage() {
     simulateUsage,
     generateInvoice,
     completeStep,
+    creditNotes,
+    submitCreditNote,
+    approveCreditNote,
+    changePlan,
+    plans,
   } = useStore();
 
   const [creditAmount, setCreditAmount] = useState('500');
@@ -353,11 +362,128 @@ export default function BillingPage() {
             </Card>
           )}
 
+          {/* P1: Plan Change Engine */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ArrowDownRight className="w-5 h-5" />
+                Plan Change
+                <Badge variant="proposed" className="text-xs">P1</Badge>
+              </CardTitle>
+              <CardDescription>Upgrade, downgrade with proration</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center gap-4">
+                <div className="flex-1">
+                  <p className="text-sm text-gray-500 mb-1">Current Plan</p>
+                  <p className="font-semibold capitalize">{selectedCustomer?.planId?.replace('_', ' ')}</p>
+                </div>
+                <ArrowRight className="w-5 h-5 text-gray-400" />
+                <div className="flex-1">
+                  <Select
+                    label="New Plan"
+                    options={plans.map(p => ({ value: p.id, label: p.name }))}
+                    value={selectedCustomer?.planId ?? ''}
+                    onChange={(e) => {
+                      if (selectedCustomerId && e.target.value !== selectedCustomer?.planId) {
+                        changePlan(selectedCustomerId, e.target.value);
+                      }
+                    }}
+                    className="w-full"
+                  />
+                </div>
+                <Button variant="outline" disabled>
+                  Preview Proration
+                </Button>
+              </div>
+              <p className="text-xs text-gray-500 mt-3">
+                Proration calculated mid-cycle. Upgrade credits immediately, downgrade at cycle end.
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* P1: Credit Notes & Disputes */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileWarning className="w-5 h-5" />
+                Credit Notes & Disputes
+                <Badge variant="proposed" className="text-xs">P1</Badge>
+              </CardTitle>
+              <CardDescription>Request credits with approval workflow</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {creditNotes.filter(cn => cn.customerId === selectedCustomerId).length === 0 ? (
+                <div className="text-center py-6 text-gray-500">
+                  <FileWarning className="w-10 h-10 mx-auto mb-2 text-gray-300" />
+                  <p className="text-sm">No credit notes for this customer</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {creditNotes.filter(cn => cn.customerId === selectedCustomerId).map((cn) => (
+                    <div key={cn.id} className="p-4 border rounded-lg">
+                      <div className="flex items-center justify-between mb-2">
+                        <div>
+                          <p className="font-medium">{formatCurrency(cn.amount)} credit request</p>
+                          <p className="text-sm text-gray-500">{cn.reason}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant={
+                            cn.status === 'approved' ? 'success' : 
+                            cn.status === 'rejected' ? 'danger' : 'warning'
+                          }>
+                            {cn.status}
+                          </Badge>
+                          {cn.status === 'pending' && (
+                            <Button
+                              size="sm"
+                              variant="success"
+                              onClick={() => approveCreditNote(cn.id)}
+                            >
+                              Approve
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                      <p className="text-xs text-gray-400">
+                        Requested: {new Date(cn.requestedAt).toLocaleDateString()}
+                        {cn.resolvedAt && ` • Resolved: ${new Date(cn.resolvedAt).toLocaleDateString()}`}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              
+              {customerInvoices.length > 0 && (
+                <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+                  <h4 className="font-medium text-blue-900 mb-2">Request Credit Note</h4>
+                  <div className="flex gap-2">
+                    <Input type="number" placeholder="Amount" defaultValue="100" className="w-24" />
+                    <Input placeholder="Reason" defaultValue="Service disruption" className="flex-1" />
+                    <Button
+                      onClick={() => {
+                        if (customerInvoices[0]) {
+                          submitCreditNote(customerInvoices[0].id, 100, 'Service disruption');
+                        }
+                      }}
+                    >
+                      Submit
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Invoices */}
           {customerInvoices.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Invoices</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  Invoices
+                  <Badge variant="proposed" className="text-xs">P1</Badge>
+                </CardTitle>
+                <CardDescription>Multi-entity, multi-currency invoicing</CardDescription>
               </CardHeader>
               <CardContent>
                 {customerInvoices.map((invoice) => (
@@ -368,6 +494,18 @@ export default function BillingPage() {
                         <p className="text-sm text-gray-500">
                           {invoice.period.start} - {invoice.period.end}
                         </p>
+                        <div className="flex items-center gap-3 mt-1">
+                          {invoice.billingEntity && (
+                            <span className="text-xs text-gray-400 flex items-center gap-1">
+                              <Building2 className="w-3 h-3" />
+                              {invoice.billingEntity}
+                            </span>
+                          )}
+                          <span className="text-xs text-gray-400 flex items-center gap-1">
+                            <Globe className="w-3 h-3" />
+                            {invoice.currency}
+                          </span>
+                        </div>
                       </div>
                       <Badge variant={invoice.status === 'paid' ? 'success' : 'warning'}>
                         {invoice.status}

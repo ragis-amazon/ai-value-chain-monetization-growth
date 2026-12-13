@@ -267,7 +267,7 @@ export default function IntegrationsPage() {
           <CardDescription>Private offers that draw down cloud commits (simulated)</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-3 gap-4 mb-6">
             {['AWS', 'GCP', 'Azure'].map((provider) => (
               <div key={provider} className="border rounded-lg p-4 text-center">
                 <div className="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-lg flex items-center justify-center">
@@ -280,6 +280,57 @@ export default function IntegrationsPage() {
                 </Button>
               </div>
             ))}
+          </div>
+
+          {/* P2: Marketplace Billing Usage Reporting */}
+          <div className="border-t pt-4">
+            <div className="flex items-center gap-2 mb-4">
+              <h4 className="font-medium">Marketplace Billing Usage Reporting</h4>
+              <Badge variant="proposed" className="text-xs">P2</Badge>
+            </div>
+            <div className="bg-gray-50 rounded-lg p-4">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Provider</TableHead>
+                    <TableHead>Commit</TableHead>
+                    <TableHead className="text-right">Usage Reported</TableHead>
+                    <TableHead className="text-right">Remaining</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow>
+                    <TableCell className="font-medium">CloudFirst Inc</TableCell>
+                    <TableCell>AWS</TableCell>
+                    <TableCell>{formatCurrency(500000)}</TableCell>
+                    <TableCell className="text-right">{formatCurrency(187500)}</TableCell>
+                    <TableCell className="text-right">{formatCurrency(312500)}</TableCell>
+                    <TableCell><Badge variant="success">Reported</Badge></TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-medium">EnterpriseCo</TableCell>
+                    <TableCell>GCP</TableCell>
+                    <TableCell>{formatCurrency(250000)}</TableCell>
+                    <TableCell className="text-right">{formatCurrency(95000)}</TableCell>
+                    <TableCell className="text-right">{formatCurrency(155000)}</TableCell>
+                    <TableCell><Badge variant="success">Reported</Badge></TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-medium">AzureTech LLC</TableCell>
+                    <TableCell>Azure</TableCell>
+                    <TableCell>{formatCurrency(100000)}</TableCell>
+                    <TableCell className="text-right">{formatCurrency(42000)}</TableCell>
+                    <TableCell className="text-right">{formatCurrency(58000)}</TableCell>
+                    <TableCell><Badge variant="warning">Pending</Badge></TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+              <p className="text-xs text-gray-500 mt-3">
+                Usage reported to cloud marketplaces draws down customer commits. Sample data for demonstration.
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>

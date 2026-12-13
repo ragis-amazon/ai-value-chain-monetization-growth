@@ -25,6 +25,10 @@ import {
   PenLine,
   Send,
   Trash2,
+  TrendingUp,
+  Lightbulb,
+  RefreshCw,
+  ArrowUpRight,
 } from 'lucide-react';
 import type { Quote, QuoteLineItem } from '@/lib/types';
 
@@ -178,6 +182,68 @@ export default function QuotesPage() {
           />
         )}
       </div>
+
+      {/* P1: Renewals & Expansions */}
+      {!showQuoteBuilder && (
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <RefreshCw className="w-5 h-5" />
+              Renewals & Expansions
+              <Badge variant="proposed" className="text-xs">P1</Badge>
+            </CardTitle>
+            <CardDescription>Amendment, co-term, and overage upsell opportunities</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="border rounded-lg p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <RefreshCw className="w-4 h-4 text-blue-500" />
+                  <h4 className="font-medium">Upcoming Renewals</h4>
+                </div>
+                <div className="space-y-2">
+                  <div className="p-3 bg-blue-50 rounded-lg">
+                    <p className="text-sm font-medium">MegaCorp Enterprise</p>
+                    <p className="text-xs text-gray-500">Expires: Mar 31, 2025</p>
+                    <p className="text-xs text-blue-600 mt-1">$500K commit, 20% discount</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border rounded-lg p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <ArrowUpRight className="w-4 h-4 text-green-500" />
+                  <h4 className="font-medium">Expansion Opportunities</h4>
+                </div>
+                <div className="space-y-2">
+                  <div className="p-3 bg-green-50 rounded-lg">
+                    <p className="text-sm font-medium">DataFlow Inc</p>
+                    <p className="text-xs text-gray-500">Usage at 85% of commit</p>
+                    <p className="text-xs text-green-600 mt-1">Overage upsell opportunity</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border rounded-lg p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <FileText className="w-4 h-4 text-purple-500" />
+                  <h4 className="font-medium">Co-term Amendments</h4>
+                </div>
+                <div className="space-y-2">
+                  <div className="p-3 bg-purple-50 rounded-lg">
+                    <p className="text-sm font-medium">TechStartup AI</p>
+                    <p className="text-xs text-gray-500">Add H100 reserved capacity</p>
+                    <p className="text-xs text-purple-600 mt-1">Co-term with existing contract</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p className="text-xs text-gray-500 mt-4 text-center">
+              Sample renewal data for demonstration. Real implementation would connect to contract management.
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Existing Quotes */}
       {quotes.length > 0 && !showQuoteBuilder && (
@@ -444,6 +510,77 @@ export default function QuotesPage() {
                   )}
                 </CardContent>
               </Card>
+
+              {/* P2: Deal Guidance */}
+              {currentQuote.dealGuidance && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Lightbulb className="w-5 h-5 text-amber-500" />
+                      Deal Guidance
+                      <Badge variant="proposed" className="text-xs">P2</Badge>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="p-3 bg-amber-50 rounded-lg">
+                      <p className="text-sm font-medium text-amber-900">
+                        Suggested Discount: {currentQuote.dealGuidance.suggestedDiscountMin}% - {currentQuote.dealGuidance.suggestedDiscountMax}%
+                      </p>
+                      <p className="text-xs text-amber-700 mt-1">
+                        {currentQuote.dealGuidance.confidence}% confidence based on comparable deals
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-gray-700 mb-2">Comparable Deals (illustrative)</p>
+                      <div className="space-y-2">
+                        {currentQuote.dealGuidance.comparableDeals.map((deal, i) => (
+                          <div key={i} className="flex items-center justify-between text-xs p-2 bg-gray-50 rounded">
+                            <span>TCV: {formatCurrency(deal.tcv)}</span>
+                            <span>{deal.discount}% discount</span>
+                            <Badge variant={deal.won ? 'success' : 'danger'} className="text-xs">
+                              {deal.won ? 'Won' : 'Lost'}
+                            </Badge>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* P1: Usage-based Forecast */}
+              {currentQuote.usageForecast && currentQuote.usageForecast.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <TrendingUp className="w-5 h-5" />
+                      Usage Forecast
+                      <Badge variant="proposed" className="text-xs">P1</Badge>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      {currentQuote.usageForecast.map((forecast) => (
+                        <div key={forecast.month} className="flex items-center justify-between text-sm">
+                          <span className="text-gray-600">Month {forecast.month}</span>
+                          <div className="flex items-center gap-2">
+                            <div className="w-24 bg-gray-100 rounded-full h-2">
+                              <div
+                                className="bg-indigo-500 h-2 rounded-full"
+                                style={{ width: `${Math.min((forecast.amount / 75000) * 100, 100)}%` }}
+                              />
+                            </div>
+                            <span className="font-medium w-20 text-right">{formatCurrency(forecast.amount)}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-xs text-gray-500 mt-3">
+                      Forecast based on similar customer ramps (illustrative)
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Actions */}
               <div className="space-y-2">

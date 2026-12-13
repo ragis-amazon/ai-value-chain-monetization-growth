@@ -12,6 +12,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatCurrency, WTP_SURVEYS } from '@/lib/data';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import {
   TrendingUp,
   TrendingDown,
@@ -21,6 +24,8 @@ import {
   DollarSign,
   Percent,
   BarChart3,
+  Calculator,
+  Play,
 } from 'lucide-react';
 
 export default function AnalyticsPage() {
@@ -300,6 +305,153 @@ export default function AnalyticsPage() {
               </div>
             ))}
           </div>
+        </CardContent>
+      </Card>
+
+      {/* P2: Price Simulator */}
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Calculator className="w-5 h-5" />
+            Price Simulator
+            <Badge variant="proposed" className="text-xs">P2</Badge>
+          </CardTitle>
+          <CardDescription>Re-rate the last 90 days under a draft price book</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <h4 className="font-medium text-gray-700">Simulation Parameters</h4>
+              <div>
+                <label className="text-sm text-gray-600 block mb-1">Price Change</label>
+                <Select
+                  options={[
+                    { value: 'increase_10', label: 'Increase all prices by 10%' },
+                    { value: 'decrease_10', label: 'Decrease all prices by 10%' },
+                    { value: 'gpu_increase_15', label: 'Increase GPU prices by 15%' },
+                    { value: 'tokens_decrease_20', label: 'Decrease token prices by 20%' },
+                  ]}
+                  defaultValue="increase_10"
+                />
+              </div>
+              <div>
+                <label className="text-sm text-gray-600 block mb-1">Lookback Period</label>
+                <Select
+                  options={[
+                    { value: '30', label: 'Last 30 days' },
+                    { value: '60', label: 'Last 60 days' },
+                    { value: '90', label: 'Last 90 days' },
+                  ]}
+                  defaultValue="90"
+                />
+              </div>
+              <Button className="w-full">
+                <Play className="w-4 h-4 mr-2" />
+                Run Simulation
+              </Button>
+            </div>
+
+            <div className="p-4 bg-gray-50 rounded-lg">
+              <h4 className="font-medium text-gray-700 mb-4">Simulation Results (Illustrative)</h4>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center p-3 bg-white rounded border">
+                  <span className="text-gray-600">Total Revenue (Before)</span>
+                  <span className="font-semibold">{formatCurrency(1250000)}</span>
+                </div>
+                <div className="flex justify-between items-center p-3 bg-white rounded border">
+                  <span className="text-gray-600">Total Revenue (After)</span>
+                  <span className="font-semibold">{formatCurrency(1375000)}</span>
+                </div>
+                <div className="flex justify-between items-center p-3 bg-green-50 rounded border border-green-200">
+                  <span className="text-green-700 font-medium">Revenue Delta</span>
+                  <span className="font-bold text-green-700">+{formatCurrency(125000)} (+10%)</span>
+                </div>
+              </div>
+
+              <div className="mt-4 pt-4 border-t">
+                <h5 className="text-sm font-medium text-gray-700 mb-2">Customer Impacts</h5>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span>MegaCorp Enterprise</span>
+                    <span className="text-red-600">+$45,000</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>DataFlow Inc</span>
+                    <span className="text-red-600">+$12,500</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>TechStartup AI</span>
+                    <span className="text-red-600">+$2,800</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="text-xs text-gray-500 mt-4 text-center">
+            Simulation uses sample historical data. Real implementation would re-rate actual usage events.
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* P2: Packaging Experiments */}
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Beaker className="w-5 h-5" />
+            Packaging Experiments
+            <Badge variant="proposed" className="text-xs">P2</Badge>
+          </CardTitle>
+          <CardDescription>Test different plan structures and feature bundles</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="font-semibold">Bundle vs. À La Carte</h4>
+                <Badge variant="default">Running</Badge>
+              </div>
+              <p className="text-sm text-gray-600 mb-3">
+                Test unified Grid+APIs bundle vs. separate product purchases
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 bg-gray-50 rounded">
+                  <p className="text-xs text-gray-500">Control</p>
+                  <p className="text-sm font-medium">Separate pricing</p>
+                  <p className="text-xs text-gray-500 mt-1">n=1,250</p>
+                </div>
+                <div className="p-3 bg-indigo-50 rounded">
+                  <p className="text-xs text-indigo-500">Variant</p>
+                  <p className="text-sm font-medium">Unified bundle</p>
+                  <p className="text-xs text-gray-500 mt-1">n=1,180</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="font-semibold">Freemium Tier Test</h4>
+                <Badge variant="success">Completed</Badge>
+              </div>
+              <p className="text-sm text-gray-600 mb-3">
+                Test $0 tier with 100K tokens/mo vs. trial-only
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 bg-gray-50 rounded">
+                  <p className="text-xs text-gray-500">Control</p>
+                  <p className="text-sm font-medium">14-day trial</p>
+                  <p className="text-xs text-green-600 mt-1">12% conversion</p>
+                </div>
+                <div className="p-3 bg-green-50 rounded ring-2 ring-green-500">
+                  <p className="text-xs text-green-500">Winner</p>
+                  <p className="text-sm font-medium">Free tier</p>
+                  <p className="text-xs text-green-600 mt-1">18% conversion</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="text-xs text-gray-500 mt-4 text-center">
+            Packaging experiment data is illustrative sample data.
+          </p>
         </CardContent>
       </Card>
 
