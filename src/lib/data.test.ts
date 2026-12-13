@@ -1,5 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { calculateEffectivePrice, formatCurrency, formatNumber, GPU_RATES, MODEL_API_RATES } from './data';
+import { 
+  calculateEffectivePrice, 
+  formatCurrency, 
+  formatNumber, 
+  GPU_RATES, 
+  MODEL_API_RATES,
+  calculateTieredPrice,
+  calculateProration,
+  calculateReservedWithBurst,
+  applyDiscountWithFloor,
+  convertCurrency,
+  calculateBreakage,
+  FX_RATES,
+} from './data';
 
 describe('calculateEffectivePrice', () => {
   it('returns list price when no modifiers applied', () => {
@@ -9,63 +22,46 @@ describe('calculateEffectivePrice', () => {
   });
 
   it('applies plan discount correctly', () => {
-    // 10% plan discount on $10 list = $9
     const result = calculateEffectivePrice(10, 10);
     expect(result.effectivePrice).toBe(9);
   });
 
   it('applies add-on markup correctly', () => {
-    // $10 list with 25% markup = $12.50
     const result = calculateEffectivePrice(10, 0, 25);
     expect(result.effectivePrice).toBe(12.5);
   });
 
   it('applies add-on discount (negative markup) correctly', () => {
-    // $10 list with -50% (batch discount as add-on) = $5
     const result = calculateEffectivePrice(10, 0, -50);
     expect(result.effectivePrice).toBe(5);
   });
 
   it('applies contract discount correctly', () => {
-    // $10 list with 20% contract discount = $8
     const result = calculateEffectivePrice(10, 0, 0, 20);
     expect(result.effectivePrice).toBe(8);
   });
 
   it('applies batch discount correctly', () => {
-    // $10 list with 50% batch discount = $5
     const result = calculateEffectivePrice(10, 0, 0, 0, 50);
     expect(result.effectivePrice).toBe(5);
   });
 
   it('applies modifiers in correct order: list → plan → add-on → contract → batch', () => {
-    // List: $100
-    // Plan discount 10%: $100 * 0.9 = $90
-    // Add-on markup 25%: $90 * 1.25 = $112.50
-    // Contract discount 20%: $112.50 * 0.8 = $90
-    // Batch discount 50%: $90 * 0.5 = $45
     const result = calculateEffectivePrice(100, 10, 25, 20, 50);
     expect(result.effectivePrice).toBe(45);
   });
 
   it('stacks plan and contract discounts correctly', () => {
-    // List: $1.40 (GLM-5.3 input)
-    // Plan discount 10% (Pro): $1.40 * 0.9 = $1.26
-    // Contract discount 20% (Enterprise): $1.26 * 0.8 = $1.008
     const result = calculateEffectivePrice(1.40, 10, 0, 20);
     expect(result.effectivePrice).toBeCloseTo(1.008, 3);
   });
 
   it('handles batch discount with contract discount', () => {
-    // List: $1.40 (GLM-5.3 input)
-    // Contract discount 20%: $1.40 * 0.8 = $1.12
-    // Batch discount 50%: $1.12 * 0.5 = $0.56
     const result = calculateEffectivePrice(1.40, 0, 0, 20, 50);
     expect(result.effectivePrice).toBeCloseTo(0.56, 2);
   });
 
   it('never returns negative price', () => {
-    // Even with excessive discounts, should return 0
     const result = calculateEffectivePrice(10, 100, 0, 100, 100);
     expect(result.effectivePrice).toBe(0);
   });
@@ -79,6 +75,199 @@ describe('calculateEffectivePrice', () => {
       contractDiscount: 20,
       batchDiscount: 50,
     });
+  });
+});
+
+describe('calculateTieredPrice (P1)', () => {
+  const tiers = [
+    { minQuantity: 0, maxQuantity: 100, unitAmount: 1.00 },
+    { minQuantity: 100, maxQuantity: 500, unitAmount: 0.80 },
+    { minQuantity: 500, unitAmount: 0.60 },
+  ];
+
+  describe('graduated pricing', () => {
+    it('calculates first tier correctly', () => {
+      const result = calculateTieredPrice(50, tiers, 'graduated');
+      expect(result.total).toBe(50);
+      expect(result.breakdown).toHaveLength(1);
+      expect(result.breakdown[0]).toEqual({ tier: 1, quantity: 50, rate: 1.00, amount: 50 });
+    });
+
+    it('calculates across two tiers correctly', () => {
+      const result = calculateTieredPrice(150, tiers, 'graduated');
+      // First 100 at $1.00 = $100, next 50 at $0.80 = $40
+      expect(result.total).toBe(140);
+      expect(result.breakdown).toHaveLength(2);
+    });
+
+    it('calculates across all tiers correctly', () => {
+      const result = calculateTieredPrice(600, tiers, 'graduated');
+      // First 100 at $1.00 = $100, next 400 at $0.80 = $320, next 100 at $0.60 = $60
+      expect(result.total).toBe(480);
+      expect(result.breakdown).toHaveLength(3);
+    });
+  });
+
+  describe('volume pricing', () => {
+    it('applies first tier rate to all units', () => {
+      const result = calculateTieredPrice(50, tiers, 'volume');
+      expect(result.total).toBe(50);
+      expect(result.breakdown[0].rate).toBe(1.00);
+    });
+
+    it('applies second tier rate to all units when in tier 2', () => {
+      const result = calculateTieredPrice(150, tiers, 'volume');
+      expect(result.total).toBe(120); // 150 * 0.80
+      expect(result.breakdown[0].rate).toBe(0.80);
+    });
+
+    it('applies third tier rate to all units when in tier 3', () => {
+      const result = calculateTieredPrice(600, tiers, 'volume');
+      expect(result.total).toBe(360); // 600 * 0.60
+      expect(result.breakdown[0].rate).toBe(0.60);
+    });
+  });
+});
+
+describe('calculateProration (P1)', () => {
+  it('calculates upgrade proration correctly', () => {
+    // Upgrading from $100/mo to $200/mo with 15 days remaining in a 30-day month
+    const result = calculateProration(100, 200, 15, 30);
+    expect(result.credit).toBeCloseTo(50, 2); // 15/30 * 100
+    expect(result.charge).toBeCloseTo(100, 2); // 15/30 * 200
+    expect(result.net).toBeCloseTo(50, 2);
+  });
+
+  it('calculates downgrade proration correctly', () => {
+    // Downgrading from $200/mo to $100/mo with 15 days remaining
+    const result = calculateProration(200, 100, 15, 30);
+    expect(result.credit).toBeCloseTo(100, 2);
+    expect(result.charge).toBeCloseTo(50, 2);
+    expect(result.net).toBeCloseTo(-50, 2);
+  });
+
+  it('handles full month remaining', () => {
+    const result = calculateProration(100, 200, 30, 30);
+    expect(result.credit).toBe(100);
+    expect(result.charge).toBe(200);
+    expect(result.net).toBe(100);
+  });
+});
+
+describe('calculateReservedWithBurst (P1)', () => {
+  it('calculates reserved cost with no burst', () => {
+    // 8 GPUs reserved at $4680/GPU/mo, used 100% of reserved
+    const reservedMinutes = 8 * 30 * 24 * 60;
+    const result = calculateReservedWithBurst(8, 4680, reservedMinutes, 0, 0.10833);
+    expect(result.reservedCost).toBe(37440);
+    expect(result.burstCost).toBe(0);
+    expect(result.utilization).toBe(100);
+  });
+
+  it('calculates burst usage correctly', () => {
+    // 8 GPUs reserved, used 50% + 1000 burst minutes
+    const reservedMinutes = 8 * 30 * 24 * 60;
+    const usedMinutes = reservedMinutes * 0.5;
+    const result = calculateReservedWithBurst(8, 4680, usedMinutes, 1000, 0.10833);
+    expect(result.reservedCost).toBe(37440);
+    expect(result.burstCost).toBeCloseTo(108.33, 1);
+    expect(result.utilization).toBe(50);
+  });
+
+  it('caps utilization at 100%', () => {
+    const reservedMinutes = 8 * 30 * 24 * 60;
+    const result = calculateReservedWithBurst(8, 4680, reservedMinutes * 1.5, 0, 0.10833);
+    expect(result.utilization).toBe(100);
+  });
+});
+
+describe('applyDiscountWithFloor (P1)', () => {
+  it('applies discount when margin floor is met', () => {
+    // List: $10, COGS: $4, 20% discount = $8, margin = 50% (above 35% floor)
+    const result = applyDiscountWithFloor(10, 20, 35, 4);
+    expect(result.finalPrice).toBe(8);
+    expect(result.actualDiscount).toBe(20);
+    expect(result.marginMet).toBe(true);
+  });
+
+  it('limits discount when margin floor would be violated', () => {
+    // List: $10, COGS: $6, 50% discount = $5, but min price for 35% margin = $9.23
+    const result = applyDiscountWithFloor(10, 50, 35, 6);
+    expect(result.finalPrice).toBeCloseTo(9.23, 2);
+    expect(result.actualDiscount).toBeCloseTo(7.69, 1);
+    expect(result.marginMet).toBe(false);
+  });
+
+  it('allows full discount when COGS is low', () => {
+    // List: $10, COGS: $1, 40% discount = $6, margin = 83% (way above floor)
+    const result = applyDiscountWithFloor(10, 40, 35, 1);
+    expect(result.finalPrice).toBe(6);
+    expect(result.actualDiscount).toBe(40);
+    expect(result.marginMet).toBe(true);
+  });
+});
+
+describe('convertCurrency (P1)', () => {
+  it('returns same amount for same currency', () => {
+    expect(convertCurrency(100, 'USD', 'USD')).toBe(100);
+  });
+
+  it('converts USD to EUR correctly', () => {
+    const result = convertCurrency(100, 'USD', 'EUR');
+    expect(result).toBeCloseTo(100 * FX_RATES.EUR, 2);
+  });
+
+  it('converts EUR to USD correctly', () => {
+    const result = convertCurrency(92, 'EUR', 'USD');
+    expect(result).toBeCloseTo(100, 0);
+  });
+
+  it('converts USD to GBP correctly', () => {
+    const result = convertCurrency(100, 'USD', 'GBP');
+    expect(result).toBeCloseTo(100 * FX_RATES.GBP, 2);
+  });
+
+  it('converts GBP to EUR correctly', () => {
+    // GBP to USD to EUR
+    const result = convertCurrency(79, 'GBP', 'EUR');
+    const expected = (79 / FX_RATES.GBP) * FX_RATES.EUR;
+    expect(result).toBeCloseTo(expected, 2);
+  });
+});
+
+describe('calculateBreakage (P1)', () => {
+  it('calculates expired credits correctly', () => {
+    const credits = [
+      { amount: 1000, expiresAt: '2024-01-01' },
+      { amount: 500, expiresAt: '2024-06-01' },
+      { amount: 2000, expiresAt: '2025-01-01' },
+    ];
+    const asOf = new Date('2024-07-01');
+    const result = calculateBreakage(credits, asOf);
+    expect(result.expired).toBe(1500); // First two expired
+    expect(result.remaining).toBe(2000);
+  });
+
+  it('handles no expired credits', () => {
+    const credits = [
+      { amount: 1000, expiresAt: '2025-01-01' },
+      { amount: 500, expiresAt: '2025-06-01' },
+    ];
+    const asOf = new Date('2024-07-01');
+    const result = calculateBreakage(credits, asOf);
+    expect(result.expired).toBe(0);
+    expect(result.remaining).toBe(1500);
+  });
+
+  it('handles all expired credits', () => {
+    const credits = [
+      { amount: 1000, expiresAt: '2024-01-01' },
+      { amount: 500, expiresAt: '2024-03-01' },
+    ];
+    const asOf = new Date('2024-07-01');
+    const result = calculateBreakage(credits, asOf);
+    expect(result.expired).toBe(1500);
+    expect(result.remaining).toBe(0);
   });
 });
 
@@ -96,6 +285,14 @@ describe('formatCurrency', () => {
 
   it('handles zero', () => {
     expect(formatCurrency(0)).toBe('$0.00');
+  });
+
+  it('formats EUR correctly', () => {
+    expect(formatCurrency(100, 2, 'EUR')).toBe('€100.00');
+  });
+
+  it('formats GBP correctly', () => {
+    expect(formatCurrency(100, 2, 'GBP')).toBe('£100.00');
   });
 });
 
@@ -134,6 +331,18 @@ describe('GPU Rates - Baseten Prices', () => {
     expect(b200?.unitAmount).toBe(0.16633);
     expect(b200?.isBaseten).toBe(true);
   });
+
+  it('has COGS data for margin visibility (P1)', () => {
+    const h100 = GPU_RATES.find(p => p.sku === 'H100');
+    expect(h100?.cogs).toBeDefined();
+    expect(h100?.cogs?.marginPercent).toBe(40);
+  });
+
+  it('has tiered pricing for some GPUs (P1)', () => {
+    const h100 = GPU_RATES.find(p => p.sku === 'H100');
+    expect(h100?.tiers).toBeDefined();
+    expect(h100?.tierType).toBe('volume');
+  });
 });
 
 describe('Model API Rates - Baseten Prices', () => {
@@ -163,21 +372,22 @@ describe('Model API Rates - Baseten Prices', () => {
     expect(dsOut?.unitAmount).toBe(1.20);
     expect(dsIn?.isBaseten).toBe(true);
   });
+
+  it('has graduated tiered pricing for GLM-5.3 (P1)', () => {
+    const glmIn = MODEL_API_RATES.find(p => p.sku === 'glm_5_3' && p.meterId === 'token_input');
+    expect(glmIn?.tiers).toBeDefined();
+    expect(glmIn?.tierType).toBe('graduated');
+    expect(glmIn?.tiers?.length).toBe(3);
+  });
 });
 
 describe('Batch Pricing Calculation', () => {
   it('calculates correct batch price at 50% discount', () => {
-    // GLM-5.3 input: $1.40 at 50% off = $0.70
     const result = calculateEffectivePrice(1.40, 0, 0, 0, 50);
     expect(result.effectivePrice).toBe(0.70);
   });
 
   it('calculates correct batch savings for a workload', () => {
-    // 10M input tokens + 2M output tokens on GLM-5.3
-    // Real-time: 10 * $1.40 + 2 * $4.40 = $14 + $8.80 = $22.80
-    // Batch (50% off): $22.80 * 0.5 = $11.40
-    // Savings: $11.40
-    
     const inputTokensM = 10;
     const outputTokensM = 2;
     const glmInputRate = 1.40;
@@ -194,11 +404,6 @@ describe('Batch Pricing Calculation', () => {
   });
 
   it('stacks batch with contract discount correctly', () => {
-    // Enterprise customer with 20% contract discount using batch
-    // GLM-5.3 input: $1.40
-    // After contract discount: $1.40 * 0.8 = $1.12
-    // After batch discount: $1.12 * 0.5 = $0.56
-    
     const result = calculateEffectivePrice(1.40, 0, 0, 20, 50);
     expect(result.effectivePrice).toBeCloseTo(0.56, 2);
   });
@@ -206,7 +411,6 @@ describe('Batch Pricing Calculation', () => {
 
 describe('Credit Drawdown Math', () => {
   it('calculates correct usage cost for token usage', () => {
-    // 2.5M input tokens at $1.40/1M = $3.50
     const inputTokens = 2500000;
     const ratePerMillion = 1.40;
     const cost = (inputTokens / 1000000) * ratePerMillion;
@@ -214,7 +418,6 @@ describe('Credit Drawdown Math', () => {
   });
 
   it('calculates correct usage cost for GPU minutes', () => {
-    // 120 minutes of H100 at $0.10833/min = $12.9996
     const minutes = 120;
     const ratePerMinute = 0.10833;
     const cost = minutes * ratePerMinute;
@@ -222,12 +425,6 @@ describe('Credit Drawdown Math', () => {
   });
 
   it('applies credit drawdown correctly', () => {
-    // Starting balance: $500
-    // Usage cost: $100
-    // Credits applied: $100
-    // New balance: $400
-    // Invoice total (before tax): $0
-    
     const startingBalance = 500;
     const usageCost = 100;
     const creditsApplied = Math.min(startingBalance, usageCost);
@@ -240,12 +437,6 @@ describe('Credit Drawdown Math', () => {
   });
 
   it('handles partial credit drawdown', () => {
-    // Starting balance: $50
-    // Usage cost: $100
-    // Credits applied: $50
-    // New balance: $0
-    // Invoice subtotal: $50
-    
     const startingBalance = 50;
     const usageCost = 100;
     const creditsApplied = Math.min(startingBalance, usageCost);

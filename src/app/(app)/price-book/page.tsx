@@ -14,11 +14,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatCurrency, METERS } from '@/lib/data';
-import { Edit2, Check, X, Layers, Cpu, MessageSquare, Database } from 'lucide-react';
+import { formatCurrency, METERS, BUNDLES, DISCOUNT_SCHEDULES } from '@/lib/data';
+import { Edit2, Check, X, Layers, Cpu, MessageSquare, Database, Tag, Package, Percent, TrendingUp } from 'lucide-react';
 
 export default function PriceBookPage() {
-  const { prices, plans, updatePrice, batchEnabled, completeStep } = useStore();
+  const { prices, plans, updatePrice, batchEnabled, completeStep, promotions, togglePromotion } = useStore();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<string>('');
 
@@ -372,6 +372,152 @@ export default function PriceBookPage() {
               </div>
             ))}
           </div>
+        </CardContent>
+      </Card>
+
+      {/* P1: Promotions */}
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Tag className="w-5 h-5" />
+            Active Promotions
+            <Badge variant="proposed" className="text-xs">P1</Badge>
+          </CardTitle>
+          <CardDescription>Time-boxed discounts with auto expiry</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {promotions.map((promo) => (
+              <div
+                key={promo.id}
+                className={`border rounded-lg p-4 ${promo.isActive ? 'border-green-300 bg-green-50' : 'border-gray-200'}`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-semibold">{promo.name}</h4>
+                  <Button
+                    size="sm"
+                    variant={promo.isActive ? 'success' : 'outline'}
+                    onClick={() => togglePromotion(promo.id)}
+                  >
+                    {promo.isActive ? 'Active' : 'Inactive'}
+                  </Button>
+                </div>
+                <p className="text-sm text-gray-600 mb-2">{promo.description}</p>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-500">
+                    {new Date(promo.startDate).toLocaleDateString()} - {new Date(promo.endDate).toLocaleDateString()}
+                  </span>
+                  <Badge variant="success">{promo.discountPercent}% off</Badge>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* P1: Bundles */}
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Package className="w-5 h-5" />
+            Product Bundles
+            <Badge variant="proposed" className="text-xs">P1</Badge>
+          </CardTitle>
+          <CardDescription>Cross-product bundles with unified spend pools</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {BUNDLES.map((bundle) => (
+              <div key={bundle.id} className="border rounded-lg p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-semibold">{bundle.name}</h4>
+                  <Badge variant="success">{bundle.discountPercent}% bundle discount</Badge>
+                </div>
+                <p className="text-sm text-gray-600 mb-3">{bundle.description}</p>
+                <div className="flex flex-wrap gap-2">
+                  {bundle.products.map((p, i) => (
+                    <Badge key={i} variant="outline">{p.productLine.replace('_', ' ')}</Badge>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* P1: Discount Schedules */}
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Percent className="w-5 h-5" />
+            Discount Schedules
+            <Badge variant="proposed" className="text-xs">P1</Badge>
+          </CardTitle>
+          <CardDescription>Volume-based discount ladders with margin floors</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {DISCOUNT_SCHEDULES.map((schedule) => (
+            <div key={schedule.id} className="mb-4 last:mb-0">
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="font-medium">{schedule.name}</h4>
+                <span className="text-sm text-gray-500">Floor: {schedule.floor}% margin</span>
+              </div>
+              <div className="flex gap-2 overflow-x-auto pb-2">
+                {schedule.tiers.map((tier, i) => (
+                  <div key={i} className="flex-shrink-0 p-3 bg-gray-50 rounded-lg text-center min-w-[120px]">
+                    <p className="text-xs text-gray-500">
+                      {tier.minCommit ? formatCurrency(tier.minCommit) : '$0'}
+                      {tier.maxCommit ? ` - ${formatCurrency(tier.maxCommit)}` : '+'}
+                    </p>
+                    <p className="text-lg font-bold text-indigo-600">{tier.discountPercent}%</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      {/* P1: COGS & Margin Preview */}
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <TrendingUp className="w-5 h-5" />
+            COGS & Margin Visibility
+            <Badge variant="proposed" className="text-xs">P1</Badge>
+          </CardTitle>
+          <CardDescription>Cost per meter and gross margin (illustrative sample data)</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>SKU</TableHead>
+                <TableHead className="text-right">List Price</TableHead>
+                <TableHead className="text-right">COGS</TableHead>
+                <TableHead className="text-right">Utilization</TableHead>
+                <TableHead className="text-right">Gross Margin</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {gpuPrices.filter(p => p.cogs).slice(0, 5).map((price) => (
+                <TableRow key={price.id}>
+                  <TableCell className="font-medium">{price.sku}</TableCell>
+                  <TableCell className="text-right">{formatCurrency(price.unitAmount, 5)}/min</TableCell>
+                  <TableCell className="text-right text-gray-500">{formatCurrency(price.cogs!.cogsPerUnit, 5)}/min</TableCell>
+                  <TableCell className="text-right">{price.cogs!.utilizationAssumption}%</TableCell>
+                  <TableCell className="text-right">
+                    <span className={price.cogs!.marginPercent >= 40 ? 'text-green-600' : 'text-yellow-600'}>
+                      {price.cogs!.marginPercent}%
+                    </span>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <p className="text-xs text-gray-500 mt-3 text-center">
+            COGS and utilization data is illustrative sample data for demonstration.
+          </p>
         </CardContent>
       </Card>
 

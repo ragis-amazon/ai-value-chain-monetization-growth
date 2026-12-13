@@ -10,6 +10,8 @@ import {
   Receipt,
   Rocket,
   BarChart3,
+  TrendingUp,
+  Link2,
 } from 'lucide-react';
 
 const navigation = [
@@ -17,6 +19,8 @@ const navigation = [
   { name: 'Price Book', href: '/price-book', icon: BookOpen },
   { name: 'Quotes (CPQ)', href: '/quotes', icon: FileText },
   { name: 'Usage & Billing', href: '/billing', icon: Receipt },
+  { name: 'Analytics', href: '/analytics', icon: TrendingUp, badge: 'P1' },
+  { name: 'Integrations', href: '/integrations', icon: Link2, badge: 'P1' },
   { name: 'Launch Batch', href: '/launch-batch', icon: Rocket },
 ];
 
@@ -58,6 +62,11 @@ export function Sidebar() {
                 )}
               />
               {item.name}
+              {'badge' in item && item.badge && (
+                <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300">
+                  {item.badge}
+                </span>
+              )}
             </Link>
           );
         })}

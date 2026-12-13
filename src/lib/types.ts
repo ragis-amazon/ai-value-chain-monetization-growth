@@ -1,4 +1,6 @@
 export type ProductLine = 'model_apis' | 'dedicated_inference' | 'training' | 'sandboxes' | 'serverless_loops' | 'grid';
+export type Currency = 'USD' | 'EUR' | 'GBP';
+export type FeaturePriority = 'P0' | 'P1' | 'P2';
 
 export interface Meter {
   id: string;
@@ -8,18 +10,65 @@ export interface Meter {
   dimensions?: string[];
 }
 
+// P1: Tiered pricing support
+export interface PriceTier {
+  minQuantity: number;
+  maxQuantity?: number;
+  unitAmount: number;
+}
+
+// P1: COGS per meter
+export interface CostData {
+  cogsPerUnit: number;
+  utilizationAssumption: number; // percentage
+  marginPercent: number;
+}
+
 export interface Price {
   id: string;
   meterId: string;
   sku: string;
   name: string;
   unitAmount: number;
-  currency: string;
+  currency: Currency;
   unit: string;
   dimensions?: Record<string, string>;
   effectiveFrom: string;
   effectiveTo?: string;
-  isBaseten: boolean; // true = real Baseten price, false = proposed
+  isBaseten: boolean;
+  // P1: Tiered pricing
+  tiers?: PriceTier[];
+  tierType?: 'graduated' | 'volume';
+  // P1: COGS
+  cogs?: CostData;
+  // P1: Multi-currency
+  currencyRates?: Record<Currency, number>;
+}
+
+// P1: Promotions
+export interface Promotion {
+  id: string;
+  name: string;
+  description: string;
+  discountPercent: number;
+  productLines?: ProductLine[];
+  skus?: string[];
+  startDate: string;
+  endDate: string;
+  autoExpiry: boolean;
+  isActive: boolean;
+  priority: FeaturePriority;
+}
+
+// P1: Bundles
+export interface Bundle {
+  id: string;
+  name: string;
+  description: string;
+  products: { productLine: ProductLine; sku?: string }[];
+  discountPercent: number;
+  isProposed: boolean;
+  priority: FeaturePriority;
 }
 
 export interface PlanDiscount {
@@ -37,6 +86,16 @@ export interface Entitlement {
   enabled: boolean;
 }
 
+// P1: Discount schedules
+export interface DiscountSchedule {
+  id: string;
+  name: string;
+  type: 'product_family' | 'commit_level' | 'sku';
+  tiers: { minCommit?: number; maxCommit?: number; discountPercent: number }[];
+  floor: number; // minimum margin floor
+  priority: FeaturePriority;
+}
+
 export interface Plan {
   id: string;
   name: string;
@@ -46,15 +105,54 @@ export interface Plan {
   discounts: PlanDiscount[];
   entitlements: Entitlement[];
   isProposed: boolean;
+  bundleIds?: string[];
 }
 
 export interface AddOn {
   id: string;
   name: string;
   description: string;
-  priceModifier?: number; // markup percentage
+  priceModifier?: number;
   entitlements: Entitlement[];
   isProposed: boolean;
+}
+
+// P1: Reserved capacity
+export interface ReservedCapacity {
+  id: string;
+  customerId: string;
+  gpuType: string;
+  region: string;
+  count: number;
+  termMonths: number;
+  monthlyFee: number;
+  startDate: string;
+  endDate: string;
+  utilizationPercent: number;
+  burstUsage: number; // GPU-minutes above reservation
+  priority: FeaturePriority;
+}
+
+// P1: Spend controls
+export interface SpendControl {
+  id: string;
+  customerId: string;
+  type: 'budget' | 'alert' | 'hard_cap';
+  scope: 'account' | 'project' | 'team';
+  scopeId?: string;
+  amount: number;
+  alertThresholds?: number[]; // e.g., [50, 80, 100]
+  currentSpend: number;
+  period: 'monthly' | 'quarterly' | 'annual';
+  priority: FeaturePriority;
+}
+
+// P1: Attribution tags
+export interface AttributionTag {
+  project?: string;
+  environment?: string;
+  team?: string;
+  apiKey?: string;
 }
 
 export interface Customer {
@@ -67,17 +165,52 @@ export interface Customer {
   contractId?: string;
   creditBalance: number;
   createdAt: string;
+  // P1: Multi-currency
+  currency: Currency;
+  // P1: Attribution
+  attributionTags?: AttributionTag;
+  // P1: Plan history
+  planHistory?: { planId: string; changedAt: string; reason: string }[];
+  // P2: Partner program
+  partnerProgramId?: string;
+}
+
+// P1: Salesforce sync (simulated)
+export interface SalesforceOpportunity {
+  id: string;
+  name: string;
+  accountId: string;
+  accountName: string;
+  stage: 'Prospecting' | 'Qualification' | 'Proposal' | 'Negotiation' | 'Closed Won' | 'Closed Lost';
+  amount: number;
+  closeDate: string;
+  quoteId?: string;
+  contractId?: string;
+  lastSynced: string;
+  priority: FeaturePriority;
 }
 
 export interface QuoteLineItem {
   id: string;
-  type: 'product' | 'commit' | 'reserved' | 'discount' | 'credit';
+  type: 'product' | 'commit' | 'reserved' | 'discount' | 'credit' | 'bundle';
   name: string;
   quantity: number;
   unit: string;
   unitPrice: number;
   discountPercent?: number;
   total: number;
+  // P1: COGS visibility
+  cogs?: number;
+  margin?: number;
+}
+
+// P2: Deal guidance
+export interface DealGuidance {
+  suggestedDiscountMin: number;
+  suggestedDiscountMax: number;
+  comparableDeals: { customerId: string; discount: number; tcv: number; won: boolean }[];
+  confidence: number;
+  priority: FeaturePriority;
 }
 
 export interface Quote {
@@ -90,7 +223,7 @@ export interface Quote {
   commitTermMonths: number;
   rampSchedule?: { month: number; amount: number }[];
   discountPercent: number;
-  reservedGPUs?: { type: string; count: number }[];
+  reservedGPUs?: { type: string; count: number; region: string }[];
   totalContractValue: number;
   marginPercent: number;
   approvalRequired: boolean;
@@ -98,6 +231,16 @@ export interface Quote {
   createdAt: string;
   approvedAt?: string;
   signedAt?: string;
+  // P1: Salesforce
+  salesforceOpportunityId?: string;
+  // P1: Usage forecast
+  usageForecast?: { month: number; amount: number }[];
+  // P2: Deal guidance
+  dealGuidance?: DealGuidance;
+  // P1: Renewal
+  isRenewal?: boolean;
+  isExpansion?: boolean;
+  previousContractId?: string;
 }
 
 export interface Contract {
@@ -113,6 +256,11 @@ export interface Contract {
   discountPercent: number;
   priceOverrides: { priceId: string; overrideAmount: number }[];
   entitlements: Entitlement[];
+  // P1: Reserved capacity
+  reservedCapacity?: ReservedCapacity[];
+  // P1: Renewal tracking
+  renewalDate?: string;
+  autoRenew?: boolean;
 }
 
 export interface UsageEvent {
@@ -124,17 +272,52 @@ export interface UsageEvent {
   timestamp: string;
   rated?: boolean;
   ratedAmount?: number;
+  // P1: Attribution
+  attribution?: AttributionTag;
+  // P1: Real-time
+  aggregatedAt?: string;
 }
 
 export interface CreditLedgerEntry {
   id: string;
   customerId: string;
-  type: 'grant' | 'purchase' | 'drawdown' | 'expiry' | 'promo';
+  type: 'grant' | 'purchase' | 'drawdown' | 'expiry' | 'promo' | 'credit_note' | 'breakage';
   amount: number;
   balance: number;
   description: string;
   timestamp: string;
   relatedInvoiceId?: string;
+  // P1: Credit notes
+  creditNoteId?: string;
+  // P1: Rev rec
+  recognitionSchedule?: { date: string; amount: number }[];
+}
+
+// P1: Credit notes and disputes
+export interface CreditNote {
+  id: string;
+  customerId: string;
+  invoiceId: string;
+  amount: number;
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected' | 'applied';
+  requestedAt: string;
+  resolvedAt?: string;
+  resolvedBy?: string;
+  priority: FeaturePriority;
+}
+
+// P1: Revenue recognition
+export interface RevenueRecognitionEntry {
+  id: string;
+  customerId: string;
+  contractId?: string;
+  type: 'commit' | 'usage' | 'breakage' | 'credit_expiry';
+  amount: number;
+  recognitionDate: string;
+  journalEntry?: string; // Simulated NetSuite journal
+  asc606Schedule?: { period: string; amount: number }[];
+  priority: FeaturePriority;
 }
 
 export interface InvoiceLineItem {
@@ -150,6 +333,11 @@ export interface InvoiceLineItem {
   finalPrice: number;
   total: number;
   usageEventIds?: string[];
+  // P1: COGS
+  cogs?: number;
+  margin?: number;
+  // P1: Attribution
+  attribution?: AttributionTag;
 }
 
 export interface Invoice {
@@ -157,7 +345,7 @@ export interface Invoice {
   customerId: string;
   customerName: string;
   period: { start: string; end: string };
-  status: 'draft' | 'finalized' | 'paid';
+  status: 'draft' | 'finalized' | 'paid' | 'disputed';
   lineItems: InvoiceLineItem[];
   subtotal: number;
   creditsApplied: number;
@@ -165,6 +353,80 @@ export interface Invoice {
   total: number;
   createdAt: string;
   paidAt?: string;
+  // P1: Multi-currency
+  currency: Currency;
+  exchangeRate?: number;
+  // P1: Multi-entity
+  billingEntity?: string;
+  // P2: Marketplace
+  marketplaceReported?: boolean;
+}
+
+// P2: Cloud marketplace
+export interface MarketplaceOffer {
+  id: string;
+  customerId: string;
+  provider: 'AWS' | 'GCP' | 'Azure';
+  commitAmount: number;
+  commitUsed: number;
+  expiresAt: string;
+  status: 'active' | 'expired';
+  priority: FeaturePriority;
+}
+
+// P2: Partner programs
+export interface PartnerProgram {
+  id: string;
+  name: string;
+  type: 'startup' | 'partner' | 'accelerator';
+  creditGrant: number;
+  eligibilityRules: string[];
+  graduationCriteria: string;
+  duration: number; // months
+  priority: FeaturePriority;
+}
+
+// P1: Pricing experiments
+export interface PricingExperiment {
+  id: string;
+  name: string;
+  type: 'ab' | 'geo' | 'cohort';
+  status: 'draft' | 'running' | 'completed';
+  variants: { id: string; name: string; priceModifier: number; sampleSize: number }[];
+  primaryMetric: string;
+  guardrailMetrics: string[];
+  startDate: string;
+  endDate?: string;
+  results?: { variantId: string; metric: string; value: number; lift: number }[];
+  priority: FeaturePriority;
+}
+
+// P2: WTP Research
+export interface WTPSurveyResult {
+  id: string;
+  segment: string;
+  method: 'van_westendorp' | 'gabor_granger';
+  pricePoints: { price: number; tooCheap?: number; cheap?: number; expensive?: number; tooExpensive?: number; willingness?: number }[];
+  optimalPrice?: number;
+  acceptableRange?: { min: number; max: number };
+  sampleSize: number;
+  priority: FeaturePriority;
+}
+
+// P2: Price simulator
+export interface PriceSimulation {
+  id: string;
+  name: string;
+  draftPriceBookId: string;
+  baselineDays: number;
+  status: 'pending' | 'running' | 'completed';
+  results?: {
+    totalRevenueBefore: number;
+    totalRevenueAfter: number;
+    revenueDelta: number;
+    customerImpacts: { customerId: string; name: string; before: number; after: number; delta: number }[];
+  };
+  priority: FeaturePriority;
 }
 
 export interface DemoStep {
@@ -174,4 +436,21 @@ export interface DemoStep {
   route: string;
   duration: string;
   completed: boolean;
+  isDeepDive?: boolean;
+  priority?: FeaturePriority;
+}
+
+// P1: Margin analytics
+export interface MarginAnalytics {
+  bySku: { sku: string; revenue: number; cogs: number; margin: number }[];
+  byCustomer: { customerId: string; name: string; revenue: number; cogs: number; margin: number }[];
+  byGpuType: { gpu: string; revenue: number; cogs: number; margin: number; utilization: number }[];
+  reservedUtilization: { customerId: string; reserved: number; used: number; utilization: number }[];
+}
+
+// P1: Discount leakage
+export interface DiscountLeakage {
+  byRep: { rep: string; deals: number; avgDiscount: number; leakage: number }[];
+  bySegment: { segment: string; deals: number; avgDiscount: number; leakage: number }[];
+  bySku: { sku: string; listPrice: number; avgRealized: number; leakage: number }[];
 }
