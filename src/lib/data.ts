@@ -739,3 +739,313 @@ export function formatNumber(num: number): string {
   }
   return num.toString();
 }
+
+// Product catalog item for quote builder
+export interface CatalogProduct {
+  id: string;
+  priceId: string;
+  sku: string;
+  name: string;
+  productFamily: string;
+  productFamilyLabel: string;
+  listPrice: number;
+  unit: string;
+  hasTerms?: boolean;
+  defaultQuantity?: number;
+  cogs?: number;
+}
+
+// Build product catalog from all prices for quote builder
+export function buildProductCatalog(prices: Price[], batchEnabled: boolean): CatalogProduct[] {
+  const catalog: CatalogProduct[] = [];
+  
+  // Add GPU products
+  const gpuPrices = prices.filter(p => p.meterId === 'gpu_minute');
+  gpuPrices.forEach(p => {
+    catalog.push({
+      id: `cat-gpu-${p.sku}`,
+      priceId: p.id,
+      sku: p.sku,
+      name: p.name,
+      productFamily: 'dedicated_inference',
+      productFamilyLabel: 'Dedicated Inference (GPU)',
+      listPrice: p.unitAmount * 60, // Convert to per hour for quotes
+      unit: 'GPU-hours',
+      defaultQuantity: 100,
+      cogs: p.cogs?.cogsPerUnit ? p.cogs.cogsPerUnit * 60 : undefined,
+    });
+  });
+  
+  // Add Model API products
+  const modelPrices = prices.filter(p => 
+    (p.meterId === 'token_input' || p.meterId === 'token_output') && 
+    !p.dimensions?.mode?.includes('batch')
+  );
+  const modelGroups = new Map<string, { input?: Price; output?: Price }>();
+  modelPrices.forEach(p => {
+    const model = p.dimensions?.model ?? 'unknown';
+    if (!modelGroups.has(model)) modelGroups.set(model, {});
+    const group = modelGroups.get(model)!;
+    if (p.meterId === 'token_input') group.input = p;
+    else group.output = p;
+  });
+  
+  modelGroups.forEach((group, model) => {
+    if (group.input) {
+      catalog.push({
+        id: `cat-model-in-${model}`,
+        priceId: group.input.id,
+        sku: group.input.sku,
+        name: `${group.input.name}`,
+        productFamily: 'model_apis',
+        productFamilyLabel: 'Model APIs',
+        listPrice: group.input.unitAmount,
+        unit: 'M tokens',
+        defaultQuantity: 100,
+        cogs: group.input.cogs?.cogsPerUnit,
+      });
+    }
+    if (group.output) {
+      catalog.push({
+        id: `cat-model-out-${model}`,
+        priceId: group.output.id,
+        sku: group.output.sku,
+        name: `${group.output.name}`,
+        productFamily: 'model_apis',
+        productFamilyLabel: 'Model APIs',
+        listPrice: group.output.unitAmount,
+        unit: 'M tokens',
+        defaultQuantity: 20,
+        cogs: group.output.cogs?.cogsPerUnit,
+      });
+    }
+  });
+  
+  // Add Batch Model API products (if enabled)
+  if (batchEnabled) {
+    const batchPrices = prices.filter(p => p.dimensions?.mode === 'batch');
+    const batchGroups = new Map<string, { input?: Price; output?: Price }>();
+    batchPrices.forEach(p => {
+      const model = p.dimensions?.model ?? 'unknown';
+      if (!batchGroups.has(model)) batchGroups.set(model, {});
+      const group = batchGroups.get(model)!;
+      if (p.meterId === 'token_input') group.input = p;
+      else group.output = p;
+    });
+    
+    batchGroups.forEach((group, model) => {
+      if (group.input) {
+        catalog.push({
+          id: `cat-batch-in-${model}`,
+          priceId: group.input.id,
+          sku: `${group.input.sku}_batch`,
+          name: `${group.input.name.replace(' Input', '')} Batch Input`,
+          productFamily: 'model_apis',
+          productFamilyLabel: 'Model APIs (Batch)',
+          listPrice: group.input.unitAmount,
+          unit: 'M tokens',
+          defaultQuantity: 500,
+        });
+      }
+      if (group.output) {
+        catalog.push({
+          id: `cat-batch-out-${model}`,
+          priceId: group.output.id,
+          sku: `${group.output.sku}_batch`,
+          name: `${group.output.name.replace(' Output', '')} Batch Output`,
+          productFamily: 'model_apis',
+          productFamilyLabel: 'Model APIs (Batch)',
+          listPrice: group.output.unitAmount,
+          unit: 'M tokens',
+          defaultQuantity: 100,
+        });
+      }
+    });
+  }
+  
+  // Add Training products
+  const trainingPrices = prices.filter(p => p.meterId === 'training_gpu_minute');
+  trainingPrices.forEach(p => {
+    catalog.push({
+      id: `cat-train-${p.sku}`,
+      priceId: p.id,
+      sku: p.sku,
+      name: `${p.name}`,
+      productFamily: 'training',
+      productFamilyLabel: 'Training',
+      listPrice: p.unitAmount * 60,
+      unit: 'GPU-hours',
+      defaultQuantity: 50,
+      cogs: p.cogs?.cogsPerUnit ? p.cogs.cogsPerUnit * 60 : undefined,
+    });
+  });
+  
+  // Add Sandbox products
+  const sandboxPrices = prices.filter(p => 
+    p.meterId === 'vcpu_hour' || p.meterId === 'gib_hour' || p.meterId === 'gib_month'
+  );
+  sandboxPrices.forEach(p => {
+    catalog.push({
+      id: `cat-sandbox-${p.sku}`,
+      priceId: p.id,
+      sku: p.sku,
+      name: p.name,
+      productFamily: 'sandboxes',
+      productFamilyLabel: 'Sandboxes & Storage',
+      listPrice: p.unitAmount,
+      unit: p.unit.replace('/', ''),
+      defaultQuantity: p.meterId === 'vcpu_hour' ? 100 : p.meterId === 'gib_hour' ? 256 : 50,
+      cogs: p.cogs?.cogsPerUnit,
+    });
+  });
+  
+  // Add Reserved Capacity options
+  ['H100', 'A100', 'L4'].forEach(gpu => {
+    const gpuPrice = gpuPrices.find(p => p.sku === gpu);
+    if (gpuPrice) {
+      const monthlyRate = gpuPrice.unitAmount * 60 * 24 * 30 * 0.7; // 30% discount for reserved
+      catalog.push({
+        id: `cat-reserved-${gpu}`,
+        priceId: gpuPrice.id,
+        sku: `reserved_${gpu}`,
+        name: `Reserved ${gpu} Capacity`,
+        productFamily: 'reserved',
+        productFamilyLabel: 'Reserved Capacity',
+        listPrice: monthlyRate,
+        unit: 'GPU/month',
+        hasTerms: true,
+        defaultQuantity: 4,
+        cogs: gpuPrice.cogs?.cogsPerUnit ? gpuPrice.cogs.cogsPerUnit * 60 * 24 * 30 * 0.7 : undefined,
+      });
+    }
+  });
+  
+  // Add Bundles
+  BUNDLES.forEach(bundle => {
+    catalog.push({
+      id: `cat-bundle-${bundle.id}`,
+      priceId: bundle.id,
+      sku: bundle.id,
+      name: bundle.name,
+      productFamily: 'bundle',
+      productFamilyLabel: 'Bundles',
+      listPrice: 0, // Bundles are discounts, not direct pricing
+      unit: 'bundle',
+      defaultQuantity: 1,
+    });
+  });
+  
+  // Add Commit options
+  [100000, 250000, 500000, 1000000].forEach(amount => {
+    catalog.push({
+      id: `cat-commit-${amount}`,
+      priceId: `commit-${amount}`,
+      sku: `commit_${amount}`,
+      name: `Annual Commit $${formatNumber(amount)}`,
+      productFamily: 'commit',
+      productFamilyLabel: 'Committed Spend',
+      listPrice: amount,
+      unit: 'year',
+      hasTerms: true,
+      defaultQuantity: 1,
+    });
+  });
+  
+  return catalog;
+}
+
+// Get grouped catalog for dropdown
+export function getGroupedCatalog(catalog: CatalogProduct[]): Map<string, CatalogProduct[]> {
+  const grouped = new Map<string, CatalogProduct[]>();
+  catalog.forEach(item => {
+    const family = item.productFamilyLabel;
+    if (!grouped.has(family)) grouped.set(family, []);
+    grouped.get(family)!.push(item);
+  });
+  return grouped;
+}
+
+// Calculate quote line item totals
+export function calculateQuoteLineTotal(
+  quantity: number,
+  listPrice: number,
+  lineDiscount: number,
+  termMonths?: number
+): { netPrice: number; total: number } {
+  const netPrice = listPrice * (1 - lineDiscount / 100);
+  const termMultiplier = termMonths ? termMonths / 12 : 1;
+  const total = quantity * netPrice * termMultiplier;
+  return { netPrice, total };
+}
+
+// Calculate quote totals and approval logic
+export function calculateQuoteTotals(
+  lineItems: { listPrice: number; quantity: number; discountPercent: number; total: number; termMonths?: number; cogs?: number }[],
+  overallDiscount: number,
+  commitAmount: number,
+  discountThreshold: number = 20
+): { 
+  subtotal: number; 
+  totalDiscount: number; 
+  tcv: number; 
+  blendedDiscount: number; 
+  marginPercent: number; 
+  approvalRequired: boolean; 
+  approvalReasons: string[];
+} {
+  const subtotal = lineItems.reduce((sum, item) => {
+    const termMultiplier = item.termMonths ? item.termMonths / 12 : 1;
+    return sum + (item.quantity * item.listPrice * termMultiplier);
+  }, 0);
+  
+  const lineDiscountTotal = lineItems.reduce((sum, item) => {
+    const termMultiplier = item.termMonths ? item.termMonths / 12 : 1;
+    const lineListTotal = item.quantity * item.listPrice * termMultiplier;
+    return sum + (lineListTotal * item.discountPercent / 100);
+  }, 0);
+  
+  const afterLineDiscounts = subtotal - lineDiscountTotal;
+  const overallDiscountAmount = afterLineDiscounts * (overallDiscount / 100);
+  const tcv = afterLineDiscounts - overallDiscountAmount;
+  const totalDiscount = lineDiscountTotal + overallDiscountAmount;
+  const blendedDiscount = subtotal > 0 ? (totalDiscount / subtotal) * 100 : 0;
+  
+  // Calculate margin
+  const totalCogs = lineItems.reduce((sum, item) => sum + (item.cogs ?? 0) * item.quantity, 0);
+  const marginPercent = tcv > 0 ? Math.round(((tcv - totalCogs) / tcv) * 100) : 65;
+  
+  // Approval logic
+  const approvalReasons: string[] = [];
+  
+  // Check blended discount threshold
+  if (blendedDiscount > discountThreshold) {
+    approvalReasons.push(`Blended discount ${blendedDiscount.toFixed(1)}% exceeds ${discountThreshold}% threshold`);
+  }
+  
+  // Check individual line discounts
+  lineItems.forEach((item, index) => {
+    if (item.discountPercent > discountThreshold) {
+      approvalReasons.push(`Line ${index + 1} discount ${item.discountPercent}% exceeds ${discountThreshold}% threshold`);
+    }
+  });
+  
+  // Check overall discount
+  if (overallDiscount > discountThreshold) {
+    approvalReasons.push(`Overall discount ${overallDiscount}% exceeds ${discountThreshold}% threshold`);
+  }
+  
+  // Check margin floor
+  if (marginPercent < 35) {
+    approvalReasons.push(`Estimated margin ${marginPercent}% below 35% floor`);
+  }
+  
+  return {
+    subtotal,
+    totalDiscount,
+    tcv,
+    blendedDiscount,
+    marginPercent,
+    approvalRequired: approvalReasons.length > 0,
+    approvalReasons,
+  };
+}

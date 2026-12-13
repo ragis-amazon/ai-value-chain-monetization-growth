@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useStore } from '@/lib/store';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -15,22 +15,30 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatCurrency } from '@/lib/data';
+import {
+  formatCurrency,
+  buildProductCatalog,
+  getGroupedCatalog,
+  calculateQuoteLineTotal,
+  calculateQuoteTotals,
+  CatalogProduct,
+} from '@/lib/data';
 import {
   Plus,
   FileText,
   AlertTriangle,
   CheckCircle2,
-  Clock,
   PenLine,
   Send,
   Trash2,
+  Copy,
   TrendingUp,
   Lightbulb,
   RefreshCw,
   ArrowUpRight,
+  Search,
 } from 'lucide-react';
-import type { Quote, QuoteLineItem } from '@/lib/types';
+import type { Quote, QuoteLineItem, ProductLine } from '@/lib/types';
 
 export default function QuotesPage() {
   const {
@@ -49,8 +57,26 @@ export default function QuotesPage() {
   } = useStore();
 
   const [showQuoteBuilder, setShowQuoteBuilder] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedFamily, setSelectedFamily] = useState<string>('all');
 
   const enterpriseCustomers = customers.filter((c) => c.segment === 'enterprise' || c.segment === 'startup');
+
+  // Build product catalog
+  const catalog = useMemo(() => buildProductCatalog(prices, batchEnabled), [prices, batchEnabled]);
+  const groupedCatalog = useMemo(() => getGroupedCatalog(catalog), [catalog]);
+  const productFamilies = useMemo(() => ['all', ...Array.from(groupedCatalog.keys())], [groupedCatalog]);
+
+  // Filter catalog by search and family
+  const filteredCatalog = useMemo(() => {
+    return catalog.filter(item => {
+      const matchesSearch = searchTerm === '' || 
+        item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.sku.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesFamily = selectedFamily === 'all' || item.productFamilyLabel === selectedFamily;
+      return matchesSearch && matchesFamily;
+    });
+  }, [catalog, searchTerm, selectedFamily]);
 
   const handleCreateQuote = (customerId: string) => {
     const customer = customers.find((c) => c.id === customerId);
@@ -61,92 +87,261 @@ export default function QuotesPage() {
     }
   };
 
-  const handleAddLineItem = (type: 'product' | 'commit' | 'reserved') => {
+  const handleAddLineItem = (product: CatalogProduct) => {
     if (!currentQuote) return;
 
-    let newItem: QuoteLineItem;
-    
-    if (type === 'commit') {
-      newItem = {
-        id: Math.random().toString(36).substring(7),
-        type: 'commit',
-        name: 'Annual Committed Spend',
-        quantity: 1,
-        unit: 'year',
-        unitPrice: 600000,
-        total: 600000,
-      };
-    } else if (type === 'reserved') {
-      newItem = {
-        id: Math.random().toString(36).substring(7),
-        type: 'reserved',
-        name: 'Reserved H100 GPUs',
-        quantity: 8,
-        unit: 'GPUs',
-        unitPrice: 6.50 * 24 * 30, // hourly rate × 24hrs × 30 days
-        total: 8 * 6.50 * 24 * 30,
-      };
-    } else {
-      newItem = {
-        id: Math.random().toString(36).substring(7),
-        type: 'product',
-        name: 'Model APIs - GLM-5.3',
-        quantity: 100,
-        unit: 'M tokens/mo',
-        unitPrice: 1.40,
-        total: 140,
-      };
-    }
+    const { netPrice, total } = calculateQuoteLineTotal(
+      product.defaultQuantity ?? 1,
+      product.listPrice,
+      0,
+      product.hasTerms ? currentQuote.commitTermMonths : undefined
+    );
+
+    const newItem: QuoteLineItem = {
+      id: Math.random().toString(36).substring(7),
+      type: product.productFamily === 'commit' ? 'commit' : 
+            product.productFamily === 'reserved' ? 'reserved' :
+            product.productFamily === 'bundle' ? 'bundle' : 'product',
+      productFamily: product.productFamily as ProductLine | 'commit' | 'reserved' | 'bundle',
+      priceId: product.priceId,
+      sku: product.sku,
+      name: product.name,
+      quantity: product.defaultQuantity ?? 1,
+      unit: product.unit,
+      termMonths: product.hasTerms ? currentQuote.commitTermMonths : undefined,
+      listPrice: product.listPrice,
+      discountPercent: 0,
+      netPrice,
+      total,
+      cogs: product.cogs,
+    };
 
     const updatedLineItems = [...currentQuote.lineItems, newItem];
-    const totalValue = updatedLineItems.reduce((sum, item) => sum + item.total, 0);
-    
-    updateQuote({
-      ...currentQuote,
-      lineItems: updatedLineItems,
-      commitAmount: updatedLineItems
-        .filter((i) => i.type === 'commit')
-        .reduce((sum, i) => sum + i.total, 0),
-      totalContractValue: totalValue,
-    });
+    recalculateQuote(updatedLineItems, currentQuote.discountPercent, currentQuote.commitTermMonths);
+    setSearchTerm('');
   };
 
-  const handleUpdateDiscount = (discount: number) => {
+  const handleUpdateLineItem = (itemId: string, field: string, value: number) => {
     if (!currentQuote) return;
-    
-    const totalBeforeDiscount = currentQuote.lineItems.reduce((sum, item) => sum + item.total, 0);
-    const totalAfterDiscount = totalBeforeDiscount * (1 - discount / 100);
-    
-    updateQuote({
-      ...currentQuote,
-      discountPercent: discount,
-      totalContractValue: totalAfterDiscount,
-    });
-  };
 
-  const handleUpdateCommitTerm = (months: number) => {
-    if (!currentQuote) return;
-    updateQuote({
-      ...currentQuote,
-      commitTermMonths: months,
+    const updatedLineItems = currentQuote.lineItems.map(item => {
+      if (item.id !== itemId) return item;
+
+      const updated = { ...item, [field]: value };
+      
+      // Recalculate line totals
+      const { netPrice, total } = calculateQuoteLineTotal(
+        updated.quantity,
+        updated.listPrice,
+        updated.discountPercent,
+        updated.termMonths
+      );
+      
+      return { ...updated, netPrice, total };
     });
+
+    recalculateQuote(updatedLineItems, currentQuote.discountPercent, currentQuote.commitTermMonths);
   };
 
   const handleRemoveLineItem = (itemId: string) => {
     if (!currentQuote) return;
+    const updatedLineItems = currentQuote.lineItems.filter(item => item.id !== itemId);
+    recalculateQuote(updatedLineItems, currentQuote.discountPercent, currentQuote.commitTermMonths);
+  };
+
+  const handleDuplicateLineItem = (itemId: string) => {
+    if (!currentQuote) return;
+    const item = currentQuote.lineItems.find(i => i.id === itemId);
+    if (!item) return;
+
+    const duplicate: QuoteLineItem = {
+      ...item,
+      id: Math.random().toString(36).substring(7),
+    };
+
+    const updatedLineItems = [...currentQuote.lineItems, duplicate];
+    recalculateQuote(updatedLineItems, currentQuote.discountPercent, currentQuote.commitTermMonths);
+  };
+
+  const handleUpdateOverallDiscount = (discount: number) => {
+    if (!currentQuote) return;
+    recalculateQuote(currentQuote.lineItems, discount, currentQuote.commitTermMonths);
+  };
+
+  const handleUpdateCommitTerm = (months: number) => {
+    if (!currentQuote) return;
     
-    const updatedLineItems = currentQuote.lineItems.filter((i) => i.id !== itemId);
-    const totalValue = updatedLineItems.reduce((sum, item) => sum + item.total, 0);
-    const discountedTotal = totalValue * (1 - currentQuote.discountPercent / 100);
-    
-    updateQuote({
-      ...currentQuote,
-      lineItems: updatedLineItems,
-      commitAmount: updatedLineItems
-        .filter((i) => i.type === 'commit')
-        .reduce((sum, i) => sum + i.total, 0),
-      totalContractValue: discountedTotal,
+    // Update term months for applicable line items
+    const updatedLineItems = currentQuote.lineItems.map(item => {
+      if (item.termMonths !== undefined) {
+        const { netPrice, total } = calculateQuoteLineTotal(
+          item.quantity,
+          item.listPrice,
+          item.discountPercent,
+          months
+        );
+        return { ...item, termMonths: months, netPrice, total };
+      }
+      return item;
     });
+    
+    recalculateQuote(updatedLineItems, currentQuote.discountPercent, months);
+  };
+
+  const recalculateQuote = (lineItems: QuoteLineItem[], overallDiscount: number, commitTermMonths: number) => {
+    const totals = calculateQuoteTotals(
+      lineItems.map(li => ({
+        listPrice: li.listPrice,
+        quantity: li.quantity,
+        discountPercent: li.discountPercent,
+        total: li.total,
+        termMonths: li.termMonths,
+        cogs: li.cogs,
+      })),
+      overallDiscount,
+      lineItems.filter(li => li.type === 'commit').reduce((sum, li) => sum + li.total, 0)
+    );
+
+    const commitAmount = lineItems
+      .filter(li => li.type === 'commit')
+      .reduce((sum, li) => sum + li.total, 0);
+
+    const reservedGPUs = lineItems
+      .filter(li => li.type === 'reserved')
+      .map(li => ({
+        type: li.sku?.replace('reserved_', '') ?? 'H100',
+        count: li.quantity,
+        region: 'us-east',
+      }));
+
+    updateQuote({
+      ...currentQuote!,
+      lineItems,
+      discountPercent: overallDiscount,
+      commitTermMonths,
+      commitAmount,
+      reservedGPUs,
+      totalContractValue: totals.tcv,
+      marginPercent: totals.marginPercent,
+      approvalRequired: totals.approvalRequired,
+      approvalReason: totals.approvalReasons.join('; '),
+    });
+  };
+
+  const handleLoadDemoQuote = () => {
+    if (!currentQuote) return;
+
+    // Create a realistic multi-line enterprise deal
+    const demoLines: QuoteLineItem[] = [
+      {
+        id: 'demo-1',
+        type: 'commit',
+        productFamily: 'commit',
+        priceId: 'commit-1200000',
+        sku: 'commit_annual',
+        name: 'Annual Committed Spend - Year 1',
+        quantity: 1,
+        unit: 'year',
+        termMonths: 24,
+        listPrice: 600000,
+        discountPercent: 0,
+        netPrice: 600000,
+        total: 600000,
+      },
+      {
+        id: 'demo-2',
+        type: 'commit',
+        productFamily: 'commit',
+        priceId: 'commit-1200000-y2',
+        sku: 'commit_annual',
+        name: 'Annual Committed Spend - Year 2 (Ramp)',
+        quantity: 1,
+        unit: 'year',
+        termMonths: 24,
+        listPrice: 650000,
+        discountPercent: 0,
+        netPrice: 650000,
+        total: 650000,
+      },
+      {
+        id: 'demo-3',
+        type: 'reserved',
+        productFamily: 'reserved' as 'reserved',
+        priceId: 'gpu-h100',
+        sku: 'reserved_H100',
+        name: 'Reserved H100 Capacity',
+        quantity: 8,
+        unit: 'GPU/month',
+        termMonths: 24,
+        listPrice: 4680,
+        discountPercent: 15,
+        netPrice: 3978,
+        total: 8 * 3978 * 2,
+        cogs: 2808,
+      },
+      {
+        id: 'demo-4',
+        type: 'product',
+        productFamily: 'model_apis',
+        priceId: 'model-glm53-in',
+        sku: 'glm_5_3',
+        name: 'GLM-5.3 Input',
+        quantity: 500,
+        unit: 'M tokens',
+        listPrice: 1.40,
+        discountPercent: 18,
+        netPrice: 1.148,
+        total: 574,
+        cogs: 0.56,
+      },
+      {
+        id: 'demo-5',
+        type: 'product',
+        productFamily: 'model_apis',
+        priceId: 'model-glm53-out',
+        sku: 'glm_5_3',
+        name: 'GLM-5.3 Output',
+        quantity: 100,
+        unit: 'M tokens',
+        listPrice: 4.40,
+        discountPercent: 18,
+        netPrice: 3.608,
+        total: 360.8,
+        cogs: 1.76,
+      },
+      {
+        id: 'demo-6',
+        type: 'product',
+        productFamily: 'dedicated_inference',
+        priceId: 'gpu-a100',
+        sku: 'A100',
+        name: 'A100 80 GiB (On-demand)',
+        quantity: 200,
+        unit: 'GPU-hours',
+        listPrice: 4.00,
+        discountPercent: 20,
+        netPrice: 3.20,
+        total: 640,
+        cogs: 2.40,
+      },
+      {
+        id: 'demo-7',
+        type: 'product',
+        productFamily: 'training',
+        priceId: 'train-b200',
+        sku: 'B200',
+        name: 'B200 Training',
+        quantity: 100,
+        unit: 'GPU-hours',
+        listPrice: 9.98,
+        discountPercent: 15,
+        netPrice: 8.48,
+        total: 848,
+        cogs: 6.00,
+      },
+    ];
+
+    recalculateQuote(demoLines, 5, 24);
   };
 
   const statusColors = {
@@ -157,13 +352,30 @@ export default function QuotesPage() {
     signed: 'bg-indigo-100 text-indigo-700',
   };
 
+  // Calculate quote totals for display
+  const quoteTotals = useMemo(() => {
+    if (!currentQuote) return null;
+    return calculateQuoteTotals(
+      currentQuote.lineItems.map(li => ({
+        listPrice: li.listPrice,
+        quantity: li.quantity,
+        discountPercent: li.discountPercent,
+        total: li.total,
+        termMonths: li.termMonths,
+        cogs: li.cogs,
+      })),
+      currentQuote.discountPercent,
+      currentQuote.commitAmount
+    );
+  }, [currentQuote]);
+
   return (
     <div className="p-8">
       <div className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Custom Quotes (CPQ)</h1>
           <p className="text-gray-500 mt-1">
-            Build enterprise quotes with commits, reserved capacity, and volume discounts
+            Build enterprise quotes with multiple line items, commits, reserved capacity, and volume discounts
           </p>
         </div>
         {!showQuoteBuilder && (
@@ -257,6 +469,7 @@ export default function QuotesPage() {
                 <TableRow>
                   <TableHead>Quote ID</TableHead>
                   <TableHead>Customer</TableHead>
+                  <TableHead>Lines</TableHead>
                   <TableHead>TCV</TableHead>
                   <TableHead>Discount</TableHead>
                   <TableHead>Status</TableHead>
@@ -268,6 +481,7 @@ export default function QuotesPage() {
                   <TableRow key={quote.id}>
                     <TableCell className="font-mono text-sm">{quote.id.slice(0, 8)}</TableCell>
                     <TableCell>{quote.customerName}</TableCell>
+                    <TableCell>{quote.lineItems.length} items</TableCell>
                     <TableCell>{formatCurrency(quote.totalContractValue)}</TableCell>
                     <TableCell>{quote.discountPercent}%</TableCell>
                     <TableCell>
@@ -307,7 +521,7 @@ export default function QuotesPage() {
                     Quote for {currentQuote.customerName}
                   </h2>
                   <p className="text-sm text-gray-500">
-                    Quote ID: {currentQuote.id}
+                    Quote ID: {currentQuote.id} • {currentQuote.lineItems.length} line items
                   </p>
                 </div>
                 <div className="flex items-center gap-4">
@@ -322,160 +536,270 @@ export default function QuotesPage() {
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-3 gap-6">
-            {/* Line Items */}
-            <div className="col-span-2 space-y-4">
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle>Line Items</CardTitle>
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="outline" onClick={() => handleAddLineItem('commit')}>
-                        <Plus className="w-4 h-4 mr-1" /> Commit
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={() => handleAddLineItem('reserved')}>
-                        <Plus className="w-4 h-4 mr-1" /> Reserved GPUs
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={() => handleAddLineItem('product')}>
-                        <Plus className="w-4 h-4 mr-1" /> Product
-                      </Button>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  {currentQuote.lineItems.length === 0 ? (
-                    <div className="text-center py-8 text-gray-500">
-                      <FileText className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                      <p>Add line items to build the quote</p>
-                    </div>
-                  ) : (
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Item</TableHead>
-                          <TableHead className="text-right">Qty</TableHead>
-                          <TableHead className="text-right">Unit Price</TableHead>
-                          <TableHead className="text-right">Total</TableHead>
-                          <TableHead></TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {currentQuote.lineItems.map((item) => (
-                          <TableRow key={item.id}>
-                            <TableCell>
-                              <div>
-                                <span className="font-medium">{item.name}</span>
-                                <Badge variant="outline" className="ml-2 text-xs">
-                                  {item.type}
-                                </Badge>
-                              </div>
-                            </TableCell>
-                            <TableCell className="text-right">
-                              {item.quantity} {item.unit}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              {formatCurrency(item.unitPrice)}
-                            </TableCell>
-                            <TableCell className="text-right font-medium">
-                              {formatCurrency(item.total)}
-                            </TableCell>
-                            <TableCell>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => handleRemoveLineItem(item.id)}
-                              >
-                                <Trash2 className="w-4 h-4 text-red-500" />
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  )}
-                </CardContent>
-              </Card>
+          {/* Add Line Item */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Plus className="w-5 h-5" />
+                Add Line Item
+              </CardTitle>
+              <CardDescription>Search and select products from the price book</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-4 mb-4">
+                <div className="flex-1 relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Input
+                    placeholder="Search products by name or SKU..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+                <Select
+                  options={productFamilies.map(f => ({ value: f, label: f === 'all' ? 'All Categories' : f }))}
+                  value={selectedFamily}
+                  onChange={(e) => setSelectedFamily(e.target.value)}
+                  className="w-64"
+                />
+              </div>
 
-              {/* Terms */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Contract Terms</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Contract Term
-                      </label>
-                      <Select
-                        options={[
-                          { value: '12', label: '12 months' },
-                          { value: '24', label: '24 months' },
-                          { value: '36', label: '36 months' },
-                        ]}
-                        value={currentQuote.commitTermMonths.toString()}
-                        onChange={(e) => handleUpdateCommitTerm(parseInt(e.target.value))}
-                      />
+              {searchTerm && filteredCatalog.length > 0 && (
+                <div className="border rounded-lg max-h-64 overflow-auto">
+                  {Array.from(getGroupedCatalog(filteredCatalog).entries()).map(([family, products]) => (
+                    <div key={family}>
+                      <div className="px-3 py-2 bg-gray-50 text-xs font-semibold text-gray-600 uppercase tracking-wide sticky top-0">
+                        {family}
+                      </div>
+                      {products.map(product => (
+                        <button
+                          key={product.id}
+                          onClick={() => handleAddLineItem(product)}
+                          className="w-full px-3 py-2 text-left hover:bg-indigo-50 flex items-center justify-between border-b last:border-b-0"
+                        >
+                          <div>
+                            <span className="font-medium">{product.name}</span>
+                            <span className="text-xs text-gray-500 ml-2">{product.sku}</span>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-sm font-medium">{formatCurrency(product.listPrice)}</span>
+                            <span className="text-xs text-gray-500 ml-1">/{product.unit}</span>
+                          </div>
+                        </button>
+                      ))}
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Discount %
-                      </label>
-                      <Input
-                        type="number"
-                        min="0"
-                        max="50"
-                        value={currentQuote.discountPercent}
-                        onChange={(e) => handleUpdateDiscount(parseInt(e.target.value) || 0)}
-                      />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Quick add buttons */}
+              <div className="flex flex-wrap gap-2 mt-4">
+                <span className="text-sm text-gray-500">Quick add:</span>
+                {catalog.filter(p => ['commit_500000', 'reserved_H100', 'glm_5_3', 'H100'].includes(p.sku) && p.productFamily !== 'bundle').slice(0, 5).map(product => (
+                  <Button
+                    key={product.id}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleAddLineItem(product)}
+                  >
+                    <Plus className="w-3 h-3 mr-1" />
+                    {product.name.split(' ').slice(0, 2).join(' ')}
+                  </Button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Line Items Table */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Line Items ({currentQuote.lineItems.length})</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {currentQuote.lineItems.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <FileText className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                  <p>No line items yet. Use the search above to add products.</p>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[250px]">Product</TableHead>
+                      <TableHead className="text-right w-[100px]">Quantity</TableHead>
+                      <TableHead className="w-[80px]">Unit</TableHead>
+                      <TableHead className="text-right w-[80px]">Term</TableHead>
+                      <TableHead className="text-right w-[100px]">List Price</TableHead>
+                      <TableHead className="text-right w-[80px]">Disc %</TableHead>
+                      <TableHead className="text-right w-[100px]">Net Price</TableHead>
+                      <TableHead className="text-right w-[120px]">Line Total</TableHead>
+                      <TableHead className="w-[80px]"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {currentQuote.lineItems.map((item) => (
+                      <TableRow key={item.id}>
+                        <TableCell>
+                          <div>
+                            <span className="font-medium">{item.name}</span>
+                            <div className="flex gap-1 mt-1">
+                              <Badge variant="outline" className="text-xs">{item.productFamily}</Badge>
+                              {item.type === 'commit' && <Badge variant="success" className="text-xs">Commit</Badge>}
+                              {item.type === 'reserved' && <Badge variant="default" className="text-xs">Reserved</Badge>}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Input
+                            type="number"
+                            min="1"
+                            value={item.quantity}
+                            onChange={(e) => handleUpdateLineItem(item.id, 'quantity', parseInt(e.target.value) || 1)}
+                            className="w-20 text-right"
+                          />
+                        </TableCell>
+                        <TableCell className="text-sm text-gray-500">{item.unit}</TableCell>
+                        <TableCell className="text-right">
+                          {item.termMonths !== undefined ? (
+                            <span className="text-sm">{item.termMonths}mo</span>
+                          ) : (
+                            <span className="text-gray-400">-</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {formatCurrency(item.listPrice)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Input
+                            type="number"
+                            min="0"
+                            max="50"
+                            value={item.discountPercent}
+                            onChange={(e) => handleUpdateLineItem(item.id, 'discountPercent', parseInt(e.target.value) || 0)}
+                            className="w-16 text-right"
+                          />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <span className={item.discountPercent > 0 ? 'text-green-600' : ''}>
+                            {formatCurrency(item.netPrice)}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right font-semibold">
+                          {formatCurrency(item.total)}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-1">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleDuplicateLineItem(item.id)}
+                              title="Duplicate"
+                            >
+                              <Copy className="w-4 h-4 text-gray-400" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleRemoveLineItem(item.id)}
+                              title="Remove"
+                            >
+                              <Trash2 className="w-4 h-4 text-red-500" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+
+          <div className="grid grid-cols-3 gap-6">
+            {/* Contract Terms */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Contract Terms</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Contract Term
+                  </label>
+                  <Select
+                    options={[
+                      { value: '12', label: '12 months' },
+                      { value: '24', label: '24 months' },
+                      { value: '36', label: '36 months' },
+                    ]}
+                    value={currentQuote.commitTermMonths.toString()}
+                    onChange={(e) => handleUpdateCommitTerm(parseInt(e.target.value))}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Overall Discount %
+                  </label>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="50"
+                    value={currentQuote.discountPercent}
+                    onChange={(e) => handleUpdateOverallDiscount(parseInt(e.target.value) || 0)}
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Applied after line-level discounts</p>
+                </div>
+              </CardContent>
+            </Card>
 
             {/* Deal Economics */}
-            <div className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Deal Economics</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Subtotal</span>
-                    <span className="font-medium">
-                      {formatCurrency(currentQuote.lineItems.reduce((sum, i) => sum + i.total, 0))}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Discount</span>
-                    <span className="font-medium text-green-600">
-                      -{currentQuote.discountPercent}%
-                    </span>
-                  </div>
-                  <div className="border-t pt-4 flex justify-between">
-                    <span className="font-semibold">Total Contract Value</span>
-                    <span className="font-bold text-lg">
-                      {formatCurrency(currentQuote.totalContractValue)}
-                    </span>
-                  </div>
-                  <div className="border-t pt-4">
-                    <div className="flex justify-between mb-2">
-                      <span className="text-gray-500">Est. Margin</span>
-                      <span className={`font-medium ${currentQuote.marginPercent < 50 ? 'text-red-600' : 'text-green-600'}`}>
-                        {currentQuote.marginPercent}%
+            <Card>
+              <CardHeader>
+                <CardTitle>Deal Economics</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {quoteTotals && (
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Subtotal (List)</span>
+                      <span className="font-medium">{formatCurrency(quoteTotals.subtotal)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Total Discounts</span>
+                      <span className="font-medium text-green-600">-{formatCurrency(quoteTotals.totalDiscount)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Blended Discount</span>
+                      <span className={`font-medium ${quoteTotals.blendedDiscount > 20 ? 'text-orange-600' : 'text-green-600'}`}>
+                        {quoteTotals.blendedDiscount.toFixed(1)}%
                       </span>
                     </div>
-                    <div className="w-full bg-gray-100 rounded-full h-2">
-                      <div
-                        className={`h-2 rounded-full ${currentQuote.marginPercent < 50 ? 'bg-red-500' : 'bg-green-500'}`}
-                        style={{ width: `${currentQuote.marginPercent}%` }}
-                      />
+                    <div className="border-t pt-3 flex justify-between">
+                      <span className="font-semibold">Total Contract Value</span>
+                      <span className="font-bold text-lg">{formatCurrency(quoteTotals.tcv)}</span>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
+                    <div className="border-t pt-3">
+                      <div className="flex justify-between mb-2">
+                        <span className="text-gray-500">Est. Margin</span>
+                        <span className={`font-medium ${quoteTotals.marginPercent < 35 ? 'text-red-600' : quoteTotals.marginPercent < 50 ? 'text-yellow-600' : 'text-green-600'}`}>
+                          {quoteTotals.marginPercent}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-100 rounded-full h-2">
+                        <div
+                          className={`h-2 rounded-full ${quoteTotals.marginPercent < 35 ? 'bg-red-500' : quoteTotals.marginPercent < 50 ? 'bg-yellow-500' : 'bg-green-500'}`}
+                          style={{ width: `${quoteTotals.marginPercent}%` }}
+                        />
+                      </div>
+                      <p className="text-xs text-gray-500 mt-1">Margin data is illustrative</p>
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            </Card>
 
+            {/* Approval & Actions */}
+            <div className="space-y-4">
               {/* Approval Status */}
               <Card className={currentQuote.approvalRequired ? 'ring-2 ring-yellow-400' : ''}>
                 <CardHeader>
@@ -496,16 +820,16 @@ export default function QuotesPage() {
                 <CardContent>
                   {currentQuote.approvalRequired ? (
                     <div className="space-y-3">
-                      <p className="text-sm text-yellow-700 bg-yellow-50 p-3 rounded-lg">
-                        {currentQuote.approvalReason}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        Routes to: Deal Desk, Finance
-                      </p>
+                      {currentQuote.approvalReason?.split('; ').map((reason, i) => (
+                        <p key={i} className="text-sm text-yellow-700 bg-yellow-50 p-2 rounded">
+                          {reason}
+                        </p>
+                      ))}
+                      <p className="text-xs text-gray-500">Routes to: Deal Desk, Finance</p>
                     </div>
                   ) : (
                     <p className="text-sm text-gray-500">
-                      This quote is within standard discount thresholds and can be submitted directly.
+                      This quote is within standard thresholds and can be submitted directly.
                     </p>
                   )}
                 </CardContent>
@@ -521,34 +845,20 @@ export default function QuotesPage() {
                       <Badge variant="proposed" className="text-xs">P2</Badge>
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="space-y-3">
                     <div className="p-3 bg-amber-50 rounded-lg">
                       <p className="text-sm font-medium text-amber-900">
-                        Suggested Discount: {currentQuote.dealGuidance.suggestedDiscountMin}% - {currentQuote.dealGuidance.suggestedDiscountMax}%
+                        Suggested: {currentQuote.dealGuidance.suggestedDiscountMin}% - {currentQuote.dealGuidance.suggestedDiscountMax}%
                       </p>
                       <p className="text-xs text-amber-700 mt-1">
-                        {currentQuote.dealGuidance.confidence}% confidence based on comparable deals
+                        {currentQuote.dealGuidance.confidence}% confidence
                       </p>
-                    </div>
-                    <div>
-                      <p className="text-xs font-medium text-gray-700 mb-2">Comparable Deals (illustrative)</p>
-                      <div className="space-y-2">
-                        {currentQuote.dealGuidance.comparableDeals.map((deal, i) => (
-                          <div key={i} className="flex items-center justify-between text-xs p-2 bg-gray-50 rounded">
-                            <span>TCV: {formatCurrency(deal.tcv)}</span>
-                            <span>{deal.discount}% discount</span>
-                            <Badge variant={deal.won ? 'success' : 'danger'} className="text-xs">
-                              {deal.won ? 'Won' : 'Lost'}
-                            </Badge>
-                          </div>
-                        ))}
-                      </div>
                     </div>
                   </CardContent>
                 </Card>
               )}
 
-              {/* P1: Usage-based Forecast */}
+              {/* P1: Usage Forecast */}
               {currentQuote.usageForecast && currentQuote.usageForecast.length > 0 && (
                 <Card>
                   <CardHeader>
@@ -560,24 +870,14 @@ export default function QuotesPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-2">
-                      {currentQuote.usageForecast.map((forecast) => (
-                        <div key={forecast.month} className="flex items-center justify-between text-sm">
-                          <span className="text-gray-600">Month {forecast.month}</span>
-                          <div className="flex items-center gap-2">
-                            <div className="w-24 bg-gray-100 rounded-full h-2">
-                              <div
-                                className="bg-indigo-500 h-2 rounded-full"
-                                style={{ width: `${Math.min((forecast.amount / 75000) * 100, 100)}%` }}
-                              />
-                            </div>
-                            <span className="font-medium w-20 text-right">{formatCurrency(forecast.amount)}</span>
-                          </div>
+                      {currentQuote.usageForecast.slice(0, 4).map((f) => (
+                        <div key={f.month} className="flex items-center justify-between text-sm">
+                          <span className="text-gray-500">Mo {f.month}</span>
+                          <span className="font-medium">{formatCurrency(f.amount)}</span>
                         </div>
                       ))}
                     </div>
-                    <p className="text-xs text-gray-500 mt-3">
-                      Forecast based on similar customer ramps (illustrative)
-                    </p>
+                    <p className="text-xs text-gray-500 mt-2">Forecast is illustrative</p>
                   </CardContent>
                 </Card>
               )}
@@ -618,7 +918,7 @@ export default function QuotesPage() {
                     <CheckCircle2 className="w-8 h-8 text-green-500 mx-auto mb-2" />
                     <p className="text-green-700 font-medium">Contract Created!</p>
                     <p className="text-sm text-green-600 mt-1">
-                      {formatCurrency(currentQuote.commitAmount)} committed spend activated
+                      {currentQuote.lineItems.length} line items • {formatCurrency(currentQuote.totalContractValue)} TCV
                     </p>
                   </div>
                 )}
@@ -626,28 +926,21 @@ export default function QuotesPage() {
             </div>
           </div>
 
-          {/* Pre-filled Enterprise Demo */}
+          {/* Load Demo Quote */}
           {currentQuote.lineItems.length === 0 && (
             <Card className="bg-indigo-50 border-indigo-200">
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="font-semibold text-indigo-900">
-                      Quick Demo: $1.2M Enterprise Deal
+                      Quick Demo: Multi-Line Enterprise Deal
                     </h3>
                     <p className="text-sm text-indigo-700 mt-1">
-                      Pre-fill a 2-year ramp commit with 8 reserved H100s and 22% discount
+                      Pre-fill a 24-month deal with 8 reserved H100s, committed spend ramp, GLM-5.3 tokens, 
+                      on-demand A100s, and B200 training - with varying per-line discounts
                     </p>
                   </div>
-                  <Button
-                    onClick={() => {
-                      handleAddLineItem('commit');
-                      handleAddLineItem('commit');
-                      handleAddLineItem('reserved');
-                      setTimeout(() => handleUpdateDiscount(22), 100);
-                      setTimeout(() => handleUpdateCommitTerm(24), 100);
-                    }}
-                  >
+                  <Button onClick={handleLoadDemoQuote}>
                     Load Demo Quote
                   </Button>
                 </div>
@@ -664,7 +957,7 @@ export default function QuotesPage() {
             <FileText className="w-16 h-16 mx-auto mb-4 text-gray-300" />
             <h3 className="text-lg font-semibold text-gray-900 mb-2">No quotes yet</h3>
             <p className="text-gray-500 mb-4">
-              Select a customer above to create an enterprise quote
+              Select a customer above to create an enterprise quote with multiple line items
             </p>
           </CardContent>
         </Card>

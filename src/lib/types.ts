@@ -193,11 +193,16 @@ export interface SalesforceOpportunity {
 export interface QuoteLineItem {
   id: string;
   type: 'product' | 'commit' | 'reserved' | 'discount' | 'credit' | 'bundle';
+  productFamily: ProductLine | 'commit' | 'reserved' | 'bundle';
+  priceId?: string;
+  sku?: string;
   name: string;
   quantity: number;
   unit: string;
-  unitPrice: number;
-  discountPercent?: number;
+  termMonths?: number;
+  listPrice: number;
+  discountPercent: number;
+  netPrice: number;
   total: number;
   // P1: COGS visibility
   cogs?: number;

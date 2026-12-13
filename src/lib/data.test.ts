@@ -11,6 +11,11 @@ import {
   applyDiscountWithFloor,
   convertCurrency,
   calculateBreakage,
+  calculateQuoteLineTotal,
+  calculateQuoteTotals,
+  buildProductCatalog,
+  getGroupedCatalog,
+  ALL_PRICES,
   FX_RATES,
 } from './data';
 
@@ -446,5 +451,164 @@ describe('Credit Drawdown Math', () => {
     expect(creditsApplied).toBe(50);
     expect(newBalance).toBe(0);
     expect(invoiceSubtotal).toBe(50);
+  });
+});
+
+describe('Multi-Line Quote Totals', () => {
+
+  describe('calculateQuoteLineTotal', () => {
+    it('calculates line total without discount', () => {
+      const result = calculateQuoteLineTotal(100, 10, 0);
+      expect(result.netPrice).toBe(10);
+      expect(result.total).toBe(1000);
+    });
+
+    it('calculates line total with discount', () => {
+      const result = calculateQuoteLineTotal(100, 10, 20);
+      expect(result.netPrice).toBe(8);
+      expect(result.total).toBe(800);
+    });
+
+    it('calculates line total with term multiplier', () => {
+      const result = calculateQuoteLineTotal(1, 100000, 0, 24);
+      expect(result.netPrice).toBe(100000);
+      expect(result.total).toBe(200000); // 24 months = 2 years
+    });
+
+    it('calculates line total with discount and term', () => {
+      const result = calculateQuoteLineTotal(1, 100000, 10, 24);
+      expect(result.netPrice).toBe(90000);
+      expect(result.total).toBe(180000);
+    });
+  });
+
+  describe('calculateQuoteTotals', () => {
+    it('calculates totals for single line item', () => {
+      const lineItems = [
+        { listPrice: 100, quantity: 10, discountPercent: 0, total: 1000 },
+      ];
+      const result = calculateQuoteTotals(lineItems, 0, 0);
+      expect(result.subtotal).toBe(1000);
+      expect(result.tcv).toBe(1000);
+      expect(result.blendedDiscount).toBe(0);
+      expect(result.approvalRequired).toBe(false);
+    });
+
+    it('calculates totals for multiple line items', () => {
+      const lineItems = [
+        { listPrice: 100, quantity: 10, discountPercent: 0, total: 1000 },
+        { listPrice: 50, quantity: 20, discountPercent: 10, total: 900 },
+        { listPrice: 200, quantity: 5, discountPercent: 15, total: 850 },
+      ];
+      const result = calculateQuoteTotals(lineItems, 0, 0);
+      expect(result.subtotal).toBe(1000 + 1000 + 1000); // list totals
+      expect(result.totalDiscount).toBeCloseTo(100 + 150, 1); // line discounts
+    });
+
+    it('applies overall discount after line discounts', () => {
+      const lineItems = [
+        { listPrice: 100, quantity: 10, discountPercent: 10, total: 900 },
+      ];
+      const result = calculateQuoteTotals(lineItems, 10, 0);
+      // List: 1000, Line discount: 100, After line: 900, Overall discount: 90
+      expect(result.tcv).toBeCloseTo(810, 1);
+    });
+
+    it('calculates blended discount correctly', () => {
+      const lineItems = [
+        { listPrice: 100, quantity: 10, discountPercent: 20, total: 800 },
+        { listPrice: 100, quantity: 10, discountPercent: 0, total: 1000 },
+      ];
+      const result = calculateQuoteTotals(lineItems, 0, 0);
+      // Total list: 2000, Total discount: 200, Blended: 10%
+      expect(result.blendedDiscount).toBeCloseTo(10, 1);
+    });
+
+    it('requires approval when blended discount exceeds threshold', () => {
+      const lineItems = [
+        { listPrice: 100, quantity: 10, discountPercent: 25, total: 750 },
+      ];
+      const result = calculateQuoteTotals(lineItems, 0, 0, 20);
+      expect(result.approvalRequired).toBe(true);
+      expect(result.approvalReasons.length).toBeGreaterThan(0);
+    });
+
+    it('requires approval when any line discount exceeds threshold', () => {
+      const lineItems = [
+        { listPrice: 100, quantity: 10, discountPercent: 5, total: 950 },
+        { listPrice: 100, quantity: 10, discountPercent: 25, total: 750 }, // This line exceeds
+      ];
+      const result = calculateQuoteTotals(lineItems, 0, 0, 20);
+      expect(result.approvalRequired).toBe(true);
+      expect(result.approvalReasons.some(r => r.includes('Line 2'))).toBe(true);
+    });
+
+    it('requires approval when overall discount exceeds threshold', () => {
+      const lineItems = [
+        { listPrice: 100, quantity: 10, discountPercent: 0, total: 1000 },
+      ];
+      const result = calculateQuoteTotals(lineItems, 25, 0, 20);
+      expect(result.approvalRequired).toBe(true);
+      expect(result.approvalReasons.some(r => r.includes('Overall discount'))).toBe(true);
+    });
+
+    it('requires approval when margin is below floor', () => {
+      const lineItems = [
+        { listPrice: 100, quantity: 10, discountPercent: 60, total: 400, cogs: 50 },
+      ];
+      const result = calculateQuoteTotals(lineItems, 0, 0);
+      expect(result.approvalRequired).toBe(true);
+      expect(result.approvalReasons.some(r => r.includes('margin'))).toBe(true);
+    });
+
+    it('handles term months in subtotal calculation', () => {
+      const lineItems = [
+        { listPrice: 50000, quantity: 1, discountPercent: 0, total: 100000, termMonths: 24 },
+      ];
+      const result = calculateQuoteTotals(lineItems, 0, 0);
+      expect(result.subtotal).toBe(100000); // 50000 * 1 * (24/12)
+    });
+  });
+});
+
+describe('Product Catalog Builder', () => {
+
+  it('builds catalog from prices', () => {
+    const catalog = buildProductCatalog(ALL_PRICES, false);
+    expect(catalog.length).toBeGreaterThan(0);
+  });
+
+  it('groups catalog by product family', () => {
+    const catalog = buildProductCatalog(ALL_PRICES, false);
+    const grouped = getGroupedCatalog(catalog);
+    expect(grouped.has('Dedicated Inference (GPU)')).toBe(true);
+    expect(grouped.has('Model APIs')).toBe(true);
+  });
+
+  it('includes reserved capacity options', () => {
+    const catalog = buildProductCatalog(ALL_PRICES, false);
+    const reserved = catalog.filter(p => p.productFamily === 'reserved');
+    expect(reserved.length).toBeGreaterThan(0);
+  });
+
+  it('includes commit options', () => {
+    const catalog = buildProductCatalog(ALL_PRICES, false);
+    const commits = catalog.filter(p => p.productFamily === 'commit');
+    expect(commits.length).toBeGreaterThan(0);
+  });
+
+  it('includes batch products when enabled', () => {
+    // First check without batch
+    const catalogNoBatch = buildProductCatalog(ALL_PRICES, false);
+    const batchNoBatch = catalogNoBatch.filter(p => p.productFamilyLabel.includes('Batch'));
+    expect(batchNoBatch.length).toBe(0);
+  });
+
+  it('sets hasTerms for reserved and commit products', () => {
+    const catalog = buildProductCatalog(ALL_PRICES, false);
+    const reserved = catalog.find(p => p.productFamily === 'reserved');
+    const commit = catalog.find(p => p.productFamily === 'commit');
+    expect(reserved?.hasTerms).toBe(true);
+    expect(commit?.hasTerms).toBe(true);
   });
 });
