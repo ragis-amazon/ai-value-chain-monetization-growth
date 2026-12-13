@@ -1,0 +1,388 @@
+'use client';
+
+import { useState } from 'react';
+import { useStore } from '@/lib/store';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { formatCurrency, METERS } from '@/lib/data';
+import { Edit2, Check, X, Layers, Cpu, MessageSquare, Database } from 'lucide-react';
+
+export default function PriceBookPage() {
+  const { prices, plans, updatePrice, batchEnabled, completeStep } = useStore();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState<string>('');
+
+  const handleEdit = (id: string, currentValue: number) => {
+    setEditingId(id);
+    setEditValue(currentValue.toString());
+  };
+
+  const handleSave = (id: string) => {
+    const newAmount = parseFloat(editValue);
+    if (!isNaN(newAmount) && newAmount >= 0) {
+      updatePrice(id, newAmount);
+    }
+    setEditingId(null);
+  };
+
+  const handleCancel = () => {
+    setEditingId(null);
+    setEditValue('');
+  };
+
+  // Group prices by product line
+  const gpuPrices = prices.filter((p) => p.meterId === 'gpu_minute');
+  const modelPrices = prices.filter(
+    (p) => (p.meterId === 'token_input' || p.meterId === 'token_output') && !p.dimensions?.mode?.includes('batch')
+  );
+  const batchPrices = prices.filter(
+    (p) => p.dimensions?.mode === 'batch'
+  );
+  const trainingPrices = prices.filter((p) => p.meterId === 'training_gpu_minute');
+  const sandboxPrices = prices.filter(
+    (p) => p.meterId === 'vcpu_hour' || p.meterId === 'gib_hour' || p.meterId === 'gib_month'
+  );
+
+  // Mark demo step as complete on first visit
+  useState(() => {
+    completeStep('step-0');
+  });
+
+  return (
+    <div className="p-8">
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-gray-900">Price Book & Catalog</h1>
+        <p className="text-gray-500 mt-1">
+          Unified catalog of products, meters, and rates. Edit a price to see it flow through to all plans.
+        </p>
+      </div>
+
+      {/* Meters Overview */}
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Layers className="w-5 h-5" />
+            Meters
+          </CardTitle>
+          <CardDescription>Value metrics that drive pricing</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {METERS.map((meter) => (
+              <div
+                key={meter.id}
+                className="p-3 bg-gray-50 rounded-lg border border-gray-100"
+              >
+                <p className="font-medium text-gray-900 text-sm">{meter.name}</p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Unit: {meter.unit}
+                </p>
+                {meter.dimensions && (
+                  <p className="text-xs text-gray-400 mt-1">
+                    Dims: {meter.dimensions.join(', ')}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* GPU Rates */}
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Cpu className="w-5 h-5" />
+            Dedicated Inference (GPU)
+            <Badge variant="baseten">Baseten Prices</Badge>
+          </CardTitle>
+          <CardDescription>Per-minute rates by GPU type</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>GPU</TableHead>
+                <TableHead>VRAM</TableHead>
+                <TableHead className="text-right">$/min</TableHead>
+                <TableHead className="text-right">≈ $/hr</TableHead>
+                <TableHead className="w-24"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {gpuPrices.map((price) => (
+                <TableRow key={price.id}>
+                  <TableCell className="font-medium">{price.sku}</TableCell>
+                  <TableCell>{price.dimensions?.vram} GiB</TableCell>
+                  <TableCell className="text-right">
+                    {editingId === price.id ? (
+                      <Input
+                        type="number"
+                        step="0.00001"
+                        value={editValue}
+                        onChange={(e) => setEditValue(e.target.value)}
+                        className="w-24 text-right"
+                      />
+                    ) : (
+                      <span>{price.unitAmount.toFixed(5)}</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right text-gray-500">
+                    {(price.unitAmount * 60).toFixed(2)}
+                  </TableCell>
+                  <TableCell>
+                    {editingId === price.id ? (
+                      <div className="flex gap-1">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleSave(price.id)}
+                        >
+                          <Check className="w-4 h-4 text-green-600" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={handleCancel}
+                        >
+                          <X className="w-4 h-4 text-red-600" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleEdit(price.id, price.unitAmount)}
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Model API Rates */}
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <MessageSquare className="w-5 h-5" />
+            Model APIs
+            <Badge variant="baseten">Baseten Prices</Badge>
+          </CardTitle>
+          <CardDescription>Per 1M token rates by model</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Model</TableHead>
+                <TableHead className="text-right">Input $/1M</TableHead>
+                <TableHead className="text-right">Output $/1M</TableHead>
+                <TableHead className="w-24"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {/* Group by model */}
+              {Array.from(new Set(modelPrices.map((p) => p.dimensions?.model))).map(
+                (modelId) => {
+                  const inputPrice = modelPrices.find(
+                    (p) => p.dimensions?.model === modelId && p.meterId === 'token_input'
+                  );
+                  const outputPrice = modelPrices.find(
+                    (p) => p.dimensions?.model === modelId && p.meterId === 'token_output'
+                  );
+                  if (!inputPrice || !outputPrice) return null;
+                  
+                  return (
+                    <TableRow key={modelId}>
+                      <TableCell className="font-medium">
+                        {inputPrice.name.replace(' Input', '')}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {editingId === inputPrice.id ? (
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={editValue}
+                            onChange={(e) => setEditValue(e.target.value)}
+                            className="w-24 text-right"
+                          />
+                        ) : (
+                          <span>{formatCurrency(inputPrice.unitAmount)}</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {editingId === outputPrice.id ? (
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={editValue}
+                            onChange={(e) => setEditValue(e.target.value)}
+                            className="w-24 text-right"
+                          />
+                        ) : (
+                          <span>{formatCurrency(outputPrice.unitAmount)}</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleEdit(inputPrice.id, inputPrice.unitAmount)}
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                }
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Batch Prices (if enabled) */}
+      {batchEnabled && batchPrices.length > 0 && (
+        <Card className="mb-6 ring-2 ring-green-500">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <MessageSquare className="w-5 h-5" />
+              Model APIs - Batch
+              <Badge variant="proposed">Proposed</Badge>
+              <Badge variant="success">New!</Badge>
+            </CardTitle>
+            <CardDescription>
+              50% discount for 24-hour completion window
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Model</TableHead>
+                  <TableHead className="text-right">Batch Input $/1M</TableHead>
+                  <TableHead className="text-right">Batch Output $/1M</TableHead>
+                  <TableHead className="text-right">Savings vs Real-time</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {Array.from(new Set(batchPrices.map((p) => p.dimensions?.model))).map(
+                  (modelId) => {
+                    const batchInput = batchPrices.find(
+                      (p) => p.dimensions?.model === modelId && p.meterId === 'token_input'
+                    );
+                    const batchOutput = batchPrices.find(
+                      (p) => p.dimensions?.model === modelId && p.meterId === 'token_output'
+                    );
+                    const rtInput = modelPrices.find(
+                      (p) => p.dimensions?.model === modelId && p.meterId === 'token_input'
+                    );
+                    if (!batchInput || !batchOutput || !rtInput) return null;
+
+                    return (
+                      <TableRow key={modelId}>
+                        <TableCell className="font-medium">
+                          {batchInput.name.replace(' Input (Batch)', '')}
+                        </TableCell>
+                        <TableCell className="text-right text-green-600 font-medium">
+                          {formatCurrency(batchInput.unitAmount)}
+                        </TableCell>
+                        <TableCell className="text-right text-green-600 font-medium">
+                          {formatCurrency(batchOutput.unitAmount)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Badge variant="success">50% off</Badge>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  }
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Plans Overview */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Plans & Packaging</CardTitle>
+          <CardDescription>
+            <Badge variant="proposed" className="mr-2">Proposed</Badge>
+            Illustrative plan tiers (not Baseten&apos;s actual plans)
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {plans.map((plan) => (
+              <div
+                key={plan.id}
+                className="border rounded-lg p-4 hover:border-indigo-300 transition-colors"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-semibold text-gray-900">{plan.name}</h3>
+                  {plan.discounts.length > 0 && (
+                    <Badge variant="success">
+                      {plan.discounts[0].discountPercent}% off
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-sm text-gray-500 mb-4">{plan.description}</p>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-gray-700 uppercase tracking-wide">
+                    Entitlements
+                  </p>
+                  {plan.entitlements.slice(0, 5).map((ent) => (
+                    <div
+                      key={ent.id}
+                      className="flex items-center justify-between text-sm"
+                    >
+                      <span className="text-gray-600">{ent.name}</span>
+                      {ent.limit && (
+                        <span className="text-gray-400">
+                          {ent.limit.toLocaleString()} {ent.unit}
+                        </span>
+                      )}
+                      {!ent.limit && ent.enabled && (
+                        <Check className="w-4 h-4 text-green-500" />
+                      )}
+                    </div>
+                  ))}
+                  {plan.entitlements.length > 5 && (
+                    <p className="text-xs text-gray-400">
+                      +{plan.entitlements.length - 5} more
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Footer */}
+      <div className="mt-8 p-4 bg-gray-50 rounded-lg">
+        <p className="text-xs text-gray-500 text-center">
+          GPU and Model API prices are from{' '}
+          <span className="font-medium">baseten.co/pricing</span> (Dec 2026).
+          Plans and packaging are proposed/illustrative.
+        </p>
+      </div>
+    </div>
+  );
+}
