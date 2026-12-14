@@ -58,6 +58,7 @@ export default function QuotesPage() {
     updateQuote,
     submitQuoteForApproval,
     approveQuote,
+    rejectQuote,
     signQuote,
     completeStep,
   } = useStore();
@@ -69,6 +70,8 @@ export default function QuotesPage() {
   const [showQuoteBuilder, setShowQuoteBuilder] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedFamily, setSelectedFamily] = useState<string>('all');
+  const [approvalComment, setApprovalComment] = useState('');
+  const [listRejectComments, setListRejectComments] = useState<Record<string, string>>({});
 
   const enterpriseCustomers = customers.filter((c) => c.segment === 'enterprise' || c.segment === 'startup');
 
@@ -573,6 +576,11 @@ export default function QuotesPage() {
             <CardTitle>
               <HeaderWithTip label="Recent Quotes" tipKey="recent_quotes" />
             </CardTitle>
+            {quotes.some((q) => q.id === 'quote-megacorp-seed') && (
+              <CardDescription>
+                Or open the seeded MegaCorp deal below
+              </CardDescription>
+            )}
           </CardHeader>
           <CardContent>
             <Table>
@@ -601,16 +609,77 @@ export default function QuotesPage() {
                       </span>
                     </TableCell>
                     <TableCell>
-                      {quote.status === 'pending_approval' && (
-                        <Button size="sm" variant="success" onClick={() => approveQuote(quote.id)}>
-                          Approve
+                      <div className="space-y-2 min-w-[220px]">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            updateQuote(quote);
+                            setShowQuoteBuilder(true);
+                            setApprovalComment(quote.approvalComment ?? '');
+                          }}
+                        >
+                          Open
                         </Button>
-                      )}
-                      {quote.status === 'approved' && (
-                        <Button size="sm" onClick={() => signQuote(quote.id)}>
-                          Sign
-                        </Button>
-                      )}
+                        {quote.status === 'pending_approval' && (
+                          <>
+                            <textarea
+                              className="w-full text-xs border border-gray-200 rounded-md p-2"
+                              rows={2}
+                              placeholder="Approval / rejection comment"
+                              value={listRejectComments[quote.id] ?? ''}
+                              onChange={(e) =>
+                                setListRejectComments((prev) => ({
+                                  ...prev,
+                                  [quote.id]: e.target.value,
+                                }))
+                              }
+                            />
+                            <div className="flex gap-2">
+                              <Button
+                                size="sm"
+                                variant="success"
+                                onClick={() => {
+                                  approveQuote(quote.id, listRejectComments[quote.id] || undefined);
+                                  setListRejectComments((prev) => {
+                                    const next = { ...prev };
+                                    delete next[quote.id];
+                                    return next;
+                                  });
+                                }}
+                              >
+                                Approve
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  const comment = listRejectComments[quote.id]?.trim();
+                                  if (!comment) return;
+                                  rejectQuote(quote.id, comment);
+                                  setListRejectComments((prev) => {
+                                    const next = { ...prev };
+                                    delete next[quote.id];
+                                    return next;
+                                  });
+                                }}
+                              >
+                                Reject
+                              </Button>
+                            </div>
+                          </>
+                        )}
+                        {quote.status === 'approved' && (
+                          <Button size="sm" onClick={() => signQuote(quote.id)}>
+                            Sign
+                          </Button>
+                        )}
+                        {quote.approvalComment && (
+                          <p className="text-xs text-gray-500 max-w-[200px]">
+                            <HeaderWithTip label="Comment" tipKey="approval_comment" />: {quote.approvalComment}
+                          </p>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -1030,14 +1099,48 @@ export default function QuotesPage() {
                   </Button>
                 )}
                 {currentQuote.status === 'pending_approval' && (
-                  <Button
-                    className="w-full"
-                    variant="success"
-                    onClick={() => approveQuote(currentQuote.id)}
-                  >
-                    <CheckCircle2 className="w-4 h-4 mr-2" />
-                    Approve (Deal Desk)
-                  </Button>
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700">
+                      <HeaderWithTip label="Approval comment" tipKey="approval_comment" />
+                    </label>
+                    <textarea
+                      className="w-full text-sm border border-gray-200 rounded-md p-2"
+                      rows={3}
+                      placeholder="Optional note for approve; required for reject"
+                      value={approvalComment}
+                      onChange={(e) => setApprovalComment(e.target.value)}
+                    />
+                    <Button
+                      className="w-full"
+                      variant="success"
+                      onClick={() => {
+                        approveQuote(currentQuote.id, approvalComment || undefined);
+                        setApprovalComment('');
+                      }}
+                    >
+                      <CheckCircle2 className="w-4 h-4 mr-2" />
+                      Approve (Deal Desk)
+                    </Button>
+                    <Button
+                      className="w-full"
+                      variant="outline"
+                      disabled={!approvalComment.trim()}
+                      onClick={() => {
+                        rejectQuote(currentQuote.id, approvalComment.trim());
+                        setApprovalComment('');
+                      }}
+                    >
+                      Reject Quote
+                    </Button>
+                  </div>
+                )}
+                {currentQuote.approvalComment && (
+                  <div className="bg-gray-50 p-3 rounded-lg text-sm">
+                    <p className="font-medium text-gray-700">
+                      <HeaderWithTip label="Approval comment" tipKey="approval_comment" />
+                    </p>
+                    <p className="text-gray-600 mt-1">{currentQuote.approvalComment}</p>
+                  </div>
                 )}
                 {currentQuote.status === 'approved' && (
                   <Button
@@ -1047,6 +1150,17 @@ export default function QuotesPage() {
                     <PenLine className="w-4 h-4 mr-2" />
                     Sign & Create Contract
                   </Button>
+                )}
+                {currentQuote.status === 'rejected' && (
+                  <div className="bg-red-50 p-4 rounded-lg text-center">
+                    <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-2" />
+                    <p className="text-red-700 font-medium">Quote Rejected</p>
+                    {currentQuote.rejectedAt && (
+                      <p className="text-xs text-red-500 mt-1">
+                        {new Date(currentQuote.rejectedAt).toLocaleString()}
+                      </p>
+                    )}
+                  </div>
                 )}
                 {currentQuote.status === 'signed' && (
                   <div className="bg-green-50 p-4 rounded-lg text-center">
@@ -1091,8 +1205,11 @@ export default function QuotesPage() {
           <CardContent className="py-16 text-center">
             <FileText className="w-16 h-16 mx-auto mb-4 text-gray-300" />
             <h3 className="text-lg font-semibold text-gray-900 mb-2">No quotes yet</h3>
-            <p className="text-gray-500 mb-4">
+            <p className="text-gray-500 mb-2">
               Select a customer above to create an enterprise quote with multiple line items
+            </p>
+            <p className="text-sm text-indigo-600">
+              Or open the seeded MegaCorp deal below
             </p>
           </CardContent>
         </Card>

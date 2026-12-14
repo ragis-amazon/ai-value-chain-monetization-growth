@@ -38,6 +38,7 @@ import {
   SAMPLE_CUSTOMERS,
   DEMO_STEPS,
   calculateEffectivePrice,
+  applyCommitDrawdown,
   METERS,
   PROMOTIONS,
   BUNDLES,
@@ -141,7 +142,7 @@ interface StoreState {
   updatePriceWithLog: (priceId: string, newAmount: number, user: string, note?: string) => void;
   bulkUpdatePrices: (priceIds: string[], percentChange: number, user: string, note?: string) => void;
   saveDraftPrice: (priceId: string, draftPrice: Price) => void;
-  publishDraftPrice: (priceId: string, user: string) => void;
+  publishDraftPrice: (priceId: string, user: string, note?: string) => void;
   discardDraftPrice: (priceId: string) => void;
   updateApprovalThreshold: (thresholdId: string, updates: Partial<ApprovalThreshold>) => void;
   updateDiscountFloor: (floorId: string, updates: Partial<DiscountFloor>) => void;
@@ -165,7 +166,8 @@ interface StoreState {
   createQuote: (customerId: string, customerName: string) => void;
   updateQuote: (quote: Quote) => void;
   submitQuoteForApproval: (quoteId: string) => void;
-  approveQuote: (quoteId: string) => void;
+  approveQuote: (quoteId: string, comment?: string) => void;
+  rejectQuote: (quoteId: string, comment: string) => void;
   signQuote: (quoteId: string) => void;
   
   // Actions - Credit Notes
@@ -174,7 +176,10 @@ interface StoreState {
   
   // Actions - Usage & Billing
   addUsageEvent: (event: Omit<UsageEvent, 'id' | 'rated' | 'ratedAmount'>) => void;
-  simulateUsage: (customerId: string) => void;
+  simulateUsage: (
+    customerId: string,
+    opts?: { inputTokensM?: number; outputTokensM?: number; gpuMinutes?: number }
+  ) => void;
   generateInvoice: (customerId: string) => void;
   
   // Actions - Demo
@@ -329,10 +334,109 @@ const INITIAL_CONTRACTS = [
 ];
 
 const INITIAL_LEDGER: CreditLedgerEntry[] = [
-  { id: 'led-1', customerId: 'cust-1', type: 'purchase', amount: 500, balance: 500, description: 'Initial credit purchase', timestamp: '2025-06-01' },
-  { id: 'led-2', customerId: 'cust-2', type: 'purchase', amount: 2500, balance: 2500, description: 'Pro plan credit pack', timestamp: '2025-03-15' },
-  { id: 'led-3', customerId: 'cust-3', type: 'grant', amount: 150000, balance: 150000, description: 'Enterprise commit prepayment', timestamp: '2026-01-01' },
+  {
+    id: 'led-1',
+    customerId: 'cust-1',
+    type: 'purchase',
+    amount: 500,
+    balance: 500,
+    description: 'Initial credit purchase',
+    timestamp: '2025-06-01',
+    debitAccount: 'Cash',
+    creditAccount: 'Customer Credits',
+  },
+  {
+    id: 'led-2',
+    customerId: 'cust-2',
+    type: 'purchase',
+    amount: 2500,
+    balance: 2500,
+    description: 'Pro plan credit pack',
+    timestamp: '2025-03-15',
+    debitAccount: 'Cash',
+    creditAccount: 'Customer Credits',
+  },
+  {
+    id: 'led-3',
+    customerId: 'cust-3',
+    type: 'grant',
+    amount: 150000,
+    balance: 150000,
+    description: 'Enterprise commit prepayment',
+    timestamp: '2026-01-01',
+    debitAccount: 'Cash',
+    creditAccount: 'Customer Credits',
+  },
 ];
+
+const SEEDED_MEGACORP_QUOTE: Quote = {
+  id: 'quote-megacorp-seed',
+  customerId: 'cust-3',
+  customerName: 'MegaCorp Enterprise',
+  status: 'pending_approval',
+  lineItems: [
+    {
+      id: 'qli-seed-1',
+      type: 'reserved',
+      productFamily: 'reserved',
+      priceId: 'gpu-h100',
+      sku: 'gpu-h100',
+      name: 'H100 Dedicated Inference (8× reserved)',
+      quantity: 8,
+      unit: '/min',
+      termMonths: 24,
+      listPrice: 4680,
+      discountPercent: 25,
+      netPrice: 3510,
+      total: 280800,
+      cogs: 1800,
+      margin: 48.7,
+    },
+    {
+      id: 'qli-seed-2',
+      type: 'product',
+      productFamily: 'model_apis',
+      priceId: 'model-glm53-in',
+      sku: 'model-glm53-in',
+      name: 'GLM-5.3 Input Tokens',
+      quantity: 100,
+      unit: '/1M tokens',
+      termMonths: 24,
+      listPrice: 0.8,
+      discountPercent: 25,
+      netPrice: 0.6,
+      total: 120000,
+      cogs: 0.2,
+      margin: 66.7,
+    },
+    {
+      id: 'qli-seed-3',
+      type: 'product',
+      productFamily: 'model_apis',
+      priceId: 'model-glm53-out',
+      sku: 'model-glm53-out',
+      name: 'GLM-5.3 Output Tokens',
+      quantity: 40,
+      unit: '/1M tokens',
+      termMonths: 24,
+      listPrice: 2.4,
+      discountPercent: 25,
+      netPrice: 1.8,
+      total: 144000,
+      cogs: 0.6,
+      margin: 66.7,
+    },
+  ],
+  commitAmount: 500000,
+  commitTermMonths: 24,
+  discountPercent: 25,
+  reservedGPUs: [{ type: 'H100', count: 8, region: 'us-east' }],
+  totalContractValue: 544800,
+  marginPercent: 32,
+  approvalRequired: true,
+  approvalReason: 'Blended discount 25% exceeds manager threshold; estimated margin 32% is under the 35% floor',
+  createdAt: '2026-12-01T10:00:00Z',
+};
 
 export const useStore = create<StoreState>()(
   persist(
@@ -362,7 +466,7 @@ export const useStore = create<StoreState>()(
       customers: [...SAMPLE_CUSTOMERS],
       selectedCustomerId: SAMPLE_CUSTOMERS[0]?.id ?? null,
       spendControls: [...SAMPLE_SPEND_CONTROLS],
-      quotes: [],
+      quotes: [SEEDED_MEGACORP_QUOTE],
       currentQuote: null,
       contracts: [...INITIAL_CONTRACTS],
       usageEvents: [],
@@ -591,12 +695,17 @@ export const useStore = create<StoreState>()(
         });
       },
 
-      publishDraftPrice: (priceId, user) => {
+      publishDraftPrice: (priceId, user, note) => {
         set((state) => {
           const draft = state.draftPrices.get(priceId);
           if (!draft) return state;
           
           const originalPrice = state.prices.find((p) => p.id === priceId);
+          const today = new Date().toISOString().split('T')[0];
+          const published: Price = {
+            ...draft,
+            effectiveFrom: draft.effectiveFrom || today,
+          };
           const logEntry: PriceChangeLog = {
             id: generateId(),
             priceId,
@@ -604,15 +713,15 @@ export const useStore = create<StoreState>()(
             user,
             action: 'publish',
             oldValue: originalPrice?.unitAmount,
-            newValue: draft.unitAmount,
-            note: 'Published draft price',
+            newValue: published.unitAmount,
+            note: note ?? `Published draft price effective ${today}`,
           };
           
           const newDrafts = new Map(state.draftPrices);
           newDrafts.delete(priceId);
           
           return {
-            prices: state.prices.map((p) => (p.id === priceId ? draft : p)),
+            prices: state.prices.map((p) => (p.id === priceId ? published : p)),
             draftPrices: newDrafts,
             priceChangeLog: [logEntry, ...state.priceChangeLog],
           };
@@ -698,6 +807,8 @@ export const useStore = create<StoreState>()(
             balance: newBalance,
             description: type === 'purchase' ? 'Credit purchase' : 'Promotional credit',
             timestamp: new Date().toISOString(),
+            debitAccount: type === 'purchase' ? 'Cash' : 'Marketing Expense',
+            creditAccount: 'Customer Credits',
           };
           
           return {
@@ -809,16 +920,52 @@ export const useStore = create<StoreState>()(
         });
       },
 
-      approveQuote: (quoteId) => {
+      approveQuote: (quoteId, comment) => {
+        const approvedAt = new Date().toISOString();
         set((state) => ({
           quotes: state.quotes.map((q) =>
             q.id === quoteId
-              ? { ...q, status: 'approved' as const, approvedAt: new Date().toISOString() }
+              ? {
+                  ...q,
+                  status: 'approved' as const,
+                  approvedAt,
+                  ...(comment !== undefined ? { approvalComment: comment } : {}),
+                }
               : q
           ),
           currentQuote:
             state.currentQuote?.id === quoteId
-              ? { ...state.currentQuote, status: 'approved' as const, approvedAt: new Date().toISOString() }
+              ? {
+                  ...state.currentQuote,
+                  status: 'approved' as const,
+                  approvedAt,
+                  ...(comment !== undefined ? { approvalComment: comment } : {}),
+                }
+              : state.currentQuote,
+        }));
+      },
+
+      rejectQuote: (quoteId, comment) => {
+        const rejectedAt = new Date().toISOString();
+        set((state) => ({
+          quotes: state.quotes.map((q) =>
+            q.id === quoteId
+              ? {
+                  ...q,
+                  status: 'rejected' as const,
+                  rejectedAt,
+                  approvalComment: comment,
+                }
+              : q
+          ),
+          currentQuote:
+            state.currentQuote?.id === quoteId
+              ? {
+                  ...state.currentQuote,
+                  status: 'rejected' as const,
+                  rejectedAt,
+                  approvalComment: comment,
+                }
               : state.currentQuote,
         }));
       },
@@ -1026,16 +1173,21 @@ export const useStore = create<StoreState>()(
         }
       },
 
-      simulateUsage: (customerId) => {
+      simulateUsage: (customerId, opts) => {
         const state = get();
         const customer = state.customers.find((c) => c.id === customerId);
         if (!customer) return;
+
+        const inputTokensM = opts?.inputTokensM ?? 2.5;
+        const outputTokensM = opts?.outputTokensM ?? 0.5;
+        const gpuMinutes = opts?.gpuMinutes ?? 120;
+        const beforeCount = state.usageEvents.length;
         
         const events: Omit<UsageEvent, 'id' | 'rated' | 'ratedAmount'>[] = [
           {
             customerId,
             meterId: 'token_input',
-            quantity: 2500000,
+            quantity: inputTokensM * 1e6,
             dimensions: { model: 'glm_5_3', mode: 'realtime' },
             timestamp: new Date().toISOString(),
             attribution: customer.attributionTags,
@@ -1043,7 +1195,7 @@ export const useStore = create<StoreState>()(
           {
             customerId,
             meterId: 'token_output',
-            quantity: 500000,
+            quantity: outputTokensM * 1e6,
             dimensions: { model: 'glm_5_3', mode: 'realtime' },
             timestamp: new Date().toISOString(),
             attribution: customer.attributionTags,
@@ -1051,7 +1203,7 @@ export const useStore = create<StoreState>()(
           {
             customerId,
             meterId: 'gpu_minute',
-            quantity: 120,
+            quantity: gpuMinutes,
             dimensions: { gpu: 'H100', region: 'us-east' },
             timestamp: new Date().toISOString(),
             attribution: customer.attributionTags,
@@ -1077,7 +1229,48 @@ export const useStore = create<StoreState>()(
           });
         }
         
-        events.forEach((event) => state.addUsageEvent(event));
+        events.forEach((event) => get().addUsageEvent(event));
+
+        // Draw down commit against newly rated events
+        const after = get();
+        const newEvents = after.usageEvents.slice(beforeCount);
+        const ratedTotal = newEvents.reduce((sum, e) => sum + (e.ratedAmount ?? 0), 0);
+        const contract = after.contracts.find((c) => c.id === customer.contractId);
+        if (contract && ratedTotal > 0) {
+          const { applied, overage, newUsed } = applyCommitDrawdown(
+            contract.commitAmount,
+            contract.commitUsed,
+            ratedTotal
+          );
+          const ledgerEntries: CreditLedgerEntry[] = [];
+          const customerBalance =
+            after.customers.find((c) => c.id === customerId)?.creditBalance ?? 0;
+
+          if (overage > 0) {
+            ledgerEntries.push({
+              id: generateId(),
+              customerId,
+              type: 'overage',
+              amount: overage,
+              balance: customerBalance,
+              description: `Commit overage from simulated usage ($${overage.toFixed(2)})`,
+              timestamp: new Date().toISOString(),
+              debitAccount: 'Accounts Receivable',
+              creditAccount: 'Usage Revenue',
+            });
+          }
+
+          set({
+            contracts: after.contracts.map((c) =>
+              c.id === contract.id ? { ...c, commitUsed: newUsed } : c
+            ),
+            creditLedger:
+              ledgerEntries.length > 0
+                ? [...after.creditLedger, ...ledgerEntries]
+                : after.creditLedger,
+          });
+          void applied;
+        }
       },
 
       generateInvoice: (customerId) => {
@@ -1156,22 +1349,58 @@ export const useStore = create<StoreState>()(
         });
         
         const subtotal = lineItems.reduce((sum, item) => sum + item.total, 0);
-        const creditsApplied = Math.min(customer.creditBalance, subtotal);
-        const tax = (subtotal - creditsApplied) * 0.0875;
-        const total = subtotal - creditsApplied + tax;
+
+        // Commit coverage vs overage
+        let overageAmount = 0;
+        let updatedContracts = state.contracts;
+        if (contract) {
+          const drawdown = applyCommitDrawdown(contract.commitAmount, contract.commitUsed, subtotal);
+          overageAmount = drawdown.overage;
+          updatedContracts = state.contracts.map((c) =>
+            c.id === contract.id ? { ...c, commitUsed: drawdown.newUsed } : c
+          );
+          if (overageAmount > 0) {
+            lineItems.push({
+              id: generateId(),
+              description: `Commit overage ($${overageAmount.toFixed(2)} above remaining commit)`,
+              quantity: 1,
+              unit: 'fee',
+              unitPrice: overageAmount,
+              listPrice: overageAmount,
+              finalPrice: overageAmount,
+              total: overageAmount,
+            });
+          }
+        }
+
+        // Credits apply to amounts due after commit coverage (overage / uncovered)
+        const amountBeforeCredits = contract ? overageAmount : subtotal;
+        const creditsApplied = Math.min(customer.creditBalance, amountBeforeCredits);
+        const tax = (amountBeforeCredits - creditsApplied) * 0.0875;
+        const total = amountBeforeCredits - creditsApplied + tax;
+
+        const invoiceId = generateId();
+        const periodEnd = new Date().toISOString().split('T')[0];
+        const periodStart = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+        const dueDateObj = new Date(periodEnd);
+        dueDateObj.setDate(dueDateObj.getDate() + 30);
+        const dueDate = dueDateObj.toISOString().split('T')[0];
         
         const invoice: Invoice = {
-          id: generateId(),
+          id: invoiceId,
+          invoiceNumber: `INV-${invoiceId.slice(0, 8).toUpperCase()}`,
           customerId,
           customerName: customer.name,
           period: {
-            start: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-            end: new Date().toISOString().split('T')[0],
+            start: periodStart,
+            end: periodEnd,
           },
+          dueDate,
           status: 'draft',
           lineItems,
           subtotal,
           creditsApplied,
+          overageAmount: overageAmount > 0 ? overageAmount : undefined,
           tax,
           total,
           createdAt: new Date().toISOString(),
@@ -1180,32 +1409,47 @@ export const useStore = create<StoreState>()(
         };
         
         const newCreditBalance = customer.creditBalance - creditsApplied;
-        
-        const creditEntry: CreditLedgerEntry = {
-          id: generateId(),
-          customerId,
-          type: 'drawdown',
-          amount: -creditsApplied,
-          balance: newCreditBalance,
-          description: `Invoice ${invoice.id} payment`,
-          timestamp: new Date().toISOString(),
-          relatedInvoiceId: invoice.id,
-        };
-        
-        const updatedContracts = contract
-          ? state.contracts.map((c) =>
-              c.id === contract.id
-                ? { ...c, commitUsed: c.commitUsed + subtotal }
-                : c
-            )
-          : state.contracts;
+        const ledgerEntries: CreditLedgerEntry[] = [];
+
+        if (creditsApplied > 0) {
+          ledgerEntries.push({
+            id: generateId(),
+            customerId,
+            type: 'drawdown',
+            amount: -creditsApplied,
+            balance: newCreditBalance,
+            description: `Invoice ${invoice.invoiceNumber} payment`,
+            timestamp: new Date().toISOString(),
+            relatedInvoiceId: invoice.id,
+            debitAccount: 'Customer Credits',
+            creditAccount: 'Accounts Receivable',
+          });
+        }
+
+        if (overageAmount > 0) {
+          ledgerEntries.push({
+            id: generateId(),
+            customerId,
+            type: 'overage',
+            amount: overageAmount,
+            balance: newCreditBalance,
+            description: `Commit overage on ${invoice.invoiceNumber}`,
+            timestamp: new Date().toISOString(),
+            relatedInvoiceId: invoice.id,
+            debitAccount: 'Accounts Receivable',
+            creditAccount: 'Usage Revenue',
+          });
+        }
         
         set({
           invoices: [...state.invoices, invoice],
           customers: state.customers.map((c) =>
             c.id === customerId ? { ...c, creditBalance: newCreditBalance } : c
           ),
-          creditLedger: creditsApplied > 0 ? [...state.creditLedger, creditEntry] : state.creditLedger,
+          creditLedger:
+            ledgerEntries.length > 0
+              ? [...state.creditLedger, ...ledgerEntries]
+              : state.creditLedger,
           contracts: updatedContracts,
         });
       },
@@ -1267,7 +1511,7 @@ export const useStore = create<StoreState>()(
           customers: [...SAMPLE_CUSTOMERS],
           selectedCustomerId: SAMPLE_CUSTOMERS[0]?.id ?? null,
           spendControls: [...SAMPLE_SPEND_CONTROLS],
-          quotes: [],
+          quotes: [{ ...SEEDED_MEGACORP_QUOTE, lineItems: SEEDED_MEGACORP_QUOTE.lineItems.map((li) => ({ ...li })) }],
           currentQuote: null,
           contracts: [...INITIAL_CONTRACTS],
           usageEvents: [],

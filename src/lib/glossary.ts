@@ -122,6 +122,12 @@ export const GLOSSARY = {
   budget_alert: 'Spend-control alert when period usage crosses the configured percent threshold (e.g. 80%).',
   current_plan: 'The plan currently assigned to the selected customer.',
   preview_proration: 'Estimated charge or credit from switching plans mid-period based on remaining days.',
+  debit_account: 'Account debited in the double-entry credit ledger (e.g. Cash on purchase, Customer Credits on drawdown).',
+  credit_account: 'Account credited in the double-entry credit ledger (e.g. Customer Credits on purchase, Accounts Receivable on drawdown).',
+  due_date: 'Payment due date for the invoice, typically period end plus net terms (demo uses +30 days).',
+  invoice_number: 'Human-readable invoice identifier (e.g. INV-XXXXXXXX) shown on the invoice header.',
+  overage: 'Usage or invoice amount above remaining prepaid commit. Billed as commit overage after commit is exhausted.',
+  approval_comment: 'Deal-desk note recorded when a quote is approved or rejected. Shown on the quote after the decision.',
 
   // ── Capacity ────────────────────────────────────────────────────
   reserved_gpu_capacity: 'Prepaid reserved GPU capacity for a customer. Reserved fee covers the reservation; usage above it bills as burst.',

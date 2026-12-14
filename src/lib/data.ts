@@ -911,6 +911,19 @@ export function calculateBreakage(
   return { expired, remaining };
 }
 
+/** Apply a usage/invoice charge against remaining commit. */
+export function applyCommitDrawdown(
+  commitAmount: number,
+  commitUsed: number,
+  charge: number
+): { applied: number; overage: number; newUsed: number } {
+  const remaining = Math.max(0, commitAmount - commitUsed);
+  const applied = Math.min(Math.max(0, charge), remaining);
+  const overage = Math.max(0, charge - applied);
+  const newUsed = Math.min(commitAmount, commitUsed + applied);
+  return { applied, overage, newUsed };
+}
+
 // Format currency
 export function formatCurrency(amount: number, decimals: number = 2, currency: Currency = 'USD'): string {
   const symbols: Record<Currency, string> = { USD: '$', EUR: '€', GBP: '£' };

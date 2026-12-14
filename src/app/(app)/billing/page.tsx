@@ -56,6 +56,9 @@ export default function BillingPage() {
   } = useStore();
 
   const [creditAmount, setCreditAmount] = useState('500');
+  const [inputTokensM, setInputTokensM] = useState('2.5');
+  const [outputTokensM, setOutputTokensM] = useState('0.5');
+  const [gpuMinutes, setGpuMinutes] = useState('120');
   const [prorationFromPlanId, setProrationFromPlanId] = useState<string | null>(null);
   const [prorationToPlanId, setProrationToPlanId] = useState<string | null>(null);
   const [prorationPreview, setProrationPreview] = useState<string | null>(null);
@@ -74,10 +77,21 @@ export default function BillingPage() {
 
   const handleSimulateUsage = () => {
     if (selectedCustomerId) {
-      simulateUsage(selectedCustomerId);
+      simulateUsage(selectedCustomerId, {
+        inputTokensM: parseFloat(inputTokensM) || 2.5,
+        outputTokensM: parseFloat(outputTokensM) || 0.5,
+        gpuMinutes: parseFloat(gpuMinutes) || 120,
+      });
       completeStep('step-1');
     }
   };
+
+  const commitRemaining = customerContract
+    ? Math.max(0, customerContract.commitAmount - customerContract.commitUsed)
+    : 0;
+  const commitUtilizationPct = customerContract && customerContract.commitAmount > 0
+    ? Math.min(100, (customerContract.commitUsed / customerContract.commitAmount) * 100)
+    : 0;
 
   const handleGenerateInvoice = () => {
     if (selectedCustomerId) {
@@ -177,15 +191,31 @@ export default function BillingPage() {
               <Card>
                 <CardContent className="pt-6">
                   <div className="flex items-center justify-between">
-                    <div>
+                    <div className="flex-1">
                       <p className="text-sm text-gray-500">
                         <HeaderWithTip label="Commit Remaining" tipKey="commit_remaining" />
                       </p>
                       <p className="text-2xl font-bold text-gray-900 mt-1">
-                        {formatCurrency(customerContract.commitAmount - customerContract.commitUsed)}
+                        {formatCurrency(commitRemaining)}
                       </p>
+                      <div className="mt-3 w-full bg-gray-100 rounded-full h-2">
+                        <div
+                          className={`h-2 rounded-full transition-all ${
+                            commitRemaining <= 0 ? 'bg-orange-500' : 'bg-indigo-500'
+                          }`}
+                          style={{ width: `${commitUtilizationPct}%` }}
+                        />
+                      </div>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {formatCurrency(customerContract.commitUsed)} / {formatCurrency(customerContract.commitAmount)} used
+                      </p>
+                      {commitRemaining <= 0 && (
+                        <p className="text-xs text-orange-600 mt-1">
+                          <HeaderWithTip label="Overage" tipKey="overage" />: commit exhausted — further usage bills as overage
+                        </p>
+                      )}
                     </div>
-                    <TrendingDown className="w-8 h-8 text-purple-500" />
+                    <TrendingDown className="w-8 h-8 text-purple-500 ml-3" />
                   </div>
                 </CardContent>
               </Card>
@@ -265,6 +295,38 @@ export default function BillingPage() {
                     Generate sample usage events for GLM-5.3 tokens and H100 GPU minutes
                     {batchEnabled && ', including batch inference'}
                   </p>
+                  <div className="grid grid-cols-3 gap-2 mb-3">
+                    <div>
+                      <label className="block text-xs text-gray-600 mb-1">
+                        <HeaderWithTip label="Input tokens (M)" tipKey="input_tokens_m" />
+                      </label>
+                      <Input
+                        type="number"
+                        step="0.1"
+                        value={inputTokensM}
+                        onChange={(e) => setInputTokensM(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-gray-600 mb-1">
+                        <HeaderWithTip label="Output tokens (M)" tipKey="output_tokens_m" />
+                      </label>
+                      <Input
+                        type="number"
+                        step="0.1"
+                        value={outputTokensM}
+                        onChange={(e) => setOutputTokensM(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-gray-600 mb-1">GPU minutes</label>
+                      <Input
+                        type="number"
+                        value={gpuMinutes}
+                        onChange={(e) => setGpuMinutes(e.target.value)}
+                      />
+                    </div>
+                  </div>
                   <Button onClick={handleSimulateUsage} className="w-full">
                     <Zap className="w-4 h-4 mr-2" /> Generate Usage Events
                   </Button>
@@ -302,32 +364,51 @@ export default function BillingPage() {
                 {customerLedger.length === 0 ? (
                   <p className="text-gray-500 text-center py-8">No transactions yet</p>
                 ) : (
-                  <div className="space-y-3 max-h-80 overflow-auto">
-                    {customerLedger.slice().reverse().map((entry) => (
-                      <div
-                        key={entry.id}
-                        className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
-                      >
-                        <div>
-                          <p className="font-medium text-sm">{entry.description}</p>
-                          <p className="text-xs text-gray-500">
-                            {new Date(entry.timestamp).toLocaleDateString()}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p
-                            className={`font-semibold ${
-                              entry.amount >= 0 ? 'text-green-600' : 'text-red-600'
-                            }`}
-                          >
-                            {entry.amount >= 0 ? '+' : ''}{formatCurrency(entry.amount)}
-                          </p>
-                          <p className="text-xs text-gray-500">
-                            Balance: {formatCurrency(entry.balance)}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
+                  <div className="max-h-80 overflow-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Description</TableHead>
+                          <TableHead>
+                            <HeaderWithTip label="Debit Account" tipKey="debit_account" />
+                          </TableHead>
+                          <TableHead>
+                            <HeaderWithTip label="Credit Account" tipKey="credit_account" />
+                          </TableHead>
+                          <TableHead className="text-right">Amount</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {customerLedger.slice().reverse().map((entry) => (
+                          <TableRow key={entry.id}>
+                            <TableCell>
+                              <p className="font-medium text-sm">{entry.description}</p>
+                              <p className="text-xs text-gray-500">
+                                {new Date(entry.timestamp).toLocaleDateString()}
+                              </p>
+                            </TableCell>
+                            <TableCell className="text-sm text-gray-600">
+                              {entry.debitAccount ?? '—'}
+                            </TableCell>
+                            <TableCell className="text-sm text-gray-600">
+                              {entry.creditAccount ?? '—'}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <p
+                                className={`font-semibold ${
+                                  entry.amount >= 0 ? 'text-green-600' : 'text-red-600'
+                                }`}
+                              >
+                                {entry.amount >= 0 ? '+' : ''}{formatCurrency(entry.amount)}
+                              </p>
+                              <p className="text-xs text-gray-500">
+                                Bal: {formatCurrency(entry.balance)}
+                              </p>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
                   </div>
                 )}
               </CardContent>
@@ -561,10 +642,24 @@ export default function BillingPage() {
                   <div key={invoice.id} className="border rounded-lg overflow-hidden mb-4">
                     <div className="bg-gray-50 p-4 flex items-center justify-between">
                       <div>
-                        <p className="font-semibold">Invoice #{invoice.id.slice(0, 8)}</p>
+                        <p className="font-semibold">
+                          <HeaderWithTip label="Invoice" tipKey="invoice_number" />{' '}
+                          {invoice.invoiceNumber ?? `#${invoice.id.slice(0, 8)}`}
+                        </p>
                         <p className="text-sm text-gray-500">
                           {invoice.period.start} - {invoice.period.end}
                         </p>
+                        {invoice.dueDate && (
+                          <p className="text-sm text-gray-500">
+                            <HeaderWithTip label="Due" tipKey="due_date" />: {invoice.dueDate}
+                          </p>
+                        )}
+                        {invoice.overageAmount != null && invoice.overageAmount > 0 && (
+                          <p className="text-sm text-orange-600 mt-1">
+                            <HeaderWithTip label="Overage" tipKey="overage" />:{' '}
+                            {formatCurrency(invoice.overageAmount)}
+                          </p>
+                        )}
                         <div className="flex items-center gap-3 mt-1">
                           {invoice.billingEntity && (
                             <span className="text-xs text-gray-400 flex items-center gap-1">

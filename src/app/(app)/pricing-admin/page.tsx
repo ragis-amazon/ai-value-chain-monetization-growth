@@ -87,6 +87,7 @@ export default function PricingAdminPage() {
   const [selectedFamily, setSelectedFamily] = useState<string>('all');
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<string>('');
+  const [publishNotes, setPublishNotes] = useState<Record<string, string>>({});
   const [bulkEditPercent, setBulkEditPercent] = useState<string>('');
   const [expandedCustomer, setExpandedCustomer] = useState<string | null>(null);
 
@@ -98,8 +99,12 @@ export default function PricingAdminPage() {
     costSettings,
     customerUsageRecords,
     discountAnalytics,
+    draftPrices,
     updatePriceWithLog,
     bulkUpdatePrices,
+    saveDraftPrice,
+    publishDraftPrice,
+    discardDraftPrice,
     updateApprovalThreshold,
     updateDiscountFloor,
     updateGpuCost,
@@ -210,13 +215,44 @@ export default function PricingAdminPage() {
 
   const waterfallData = generateMarginWaterfall(totals.totalList, totals.lineDiscounts, 0, totals.totalCogs);
 
-  const handleSavePrice = (priceId: string) => {
+  const handleSaveDraft = (priceId: string) => {
+    const newAmount = parseFloat(editValue);
+    const price = prices.find((p) => p.id === priceId);
+    if (!price || isNaN(newAmount) || newAmount <= 0) {
+      setEditingPriceId(null);
+      setEditValue('');
+      return;
+    }
+    const today = new Date().toISOString().split('T')[0];
+    saveDraftPrice(priceId, {
+      ...price,
+      unitAmount: newAmount,
+      effectiveFrom: today,
+    });
+    setEditingPriceId(null);
+    setEditValue('');
+  };
+
+  const handleQuickLiveEdit = (priceId: string) => {
     const newAmount = parseFloat(editValue);
     if (!isNaN(newAmount) && newAmount > 0) {
-      updatePriceWithLog(priceId, newAmount, 'Demo User', 'Manual price update');
+      updatePriceWithLog(priceId, newAmount, 'Demo User', 'Quick live edit');
     }
     setEditingPriceId(null);
     setEditValue('');
+  };
+
+  const handleRollback = (priceId: string) => {
+    const latest = priceChangeLog.find(
+      (log) => log.priceId === priceId && typeof log.oldValue === 'number'
+    );
+    if (!latest || typeof latest.oldValue !== 'number') return;
+    updatePriceWithLog(
+      priceId,
+      latest.oldValue,
+      'Demo User',
+      `Rolled back to previous value from ${latest.timestamp.slice(0, 10)}`
+    );
   };
 
   const handleBulkUpdate = () => {
@@ -333,7 +369,7 @@ export default function PricingAdminPage() {
                 <HeaderWithTip label="Price Book" tipKey="price_book_admin" />
               </CardTitle>
               <CardDescription>
-                Edit prices directly. Changes flow live to Quotes, Billing, and Analytics.
+                Primary path: Edit → save draft → Approve &amp; Publish. Secondary: Quick live edit bypasses draft.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -357,13 +393,24 @@ export default function PricingAdminPage() {
                     const family = price.meterId === 'gpu_minute' ? 'dedicated_inference' :
                                    price.meterId === 'token_input' || price.meterId === 'token_output' ? 'model_apis' :
                                    price.meterId === 'training_gpu_minute' ? 'training' : 'sandboxes';
-                    const margin = price.cogs ? Math.round(((price.unitAmount - price.cogs.cogsPerUnit) / price.unitAmount) * 100) : null;
+                    const draft = draftPrices instanceof Map ? draftPrices.get(price.id) : undefined;
+                    const displayAmount = draft?.unitAmount ?? price.unitAmount;
+                    const margin = price.cogs ? Math.round(((displayAmount - price.cogs.cogsPerUnit) / displayAmount) * 100) : null;
                     const isEditing = editingPriceId === price.id;
+                    const hasDraft = !!draft;
+                    const canRollback = priceChangeLog.some(
+                      (log) => log.priceId === price.id && typeof log.oldValue === 'number'
+                    );
 
                     return (
                       <TableRow key={price.id}>
                         <TableCell className="font-mono text-sm">{price.sku}</TableCell>
-                        <TableCell className="font-medium">{price.name}</TableCell>
+                        <TableCell className="font-medium">
+                          <div className="flex items-center gap-2">
+                            {price.name}
+                            {hasDraft && <Badge variant="warning" className="text-xs">Draft</Badge>}
+                          </div>
+                        </TableCell>
                         <TableCell>
                           <Badge variant="outline" className="text-xs">
                             {PRODUCT_FAMILY_LABELS[family] ?? family}
@@ -380,7 +427,14 @@ export default function PricingAdminPage() {
                               autoFocus
                             />
                           ) : (
-                            <span className="font-mono">{formatCurrency(price.unitAmount, 5)}</span>
+                            <div>
+                              <span className="font-mono">{formatCurrency(displayAmount, 5)}</span>
+                              {hasDraft && draft.unitAmount !== price.unitAmount && (
+                                <p className="text-xs text-gray-400 line-through">
+                                  {formatCurrency(price.unitAmount, 5)}
+                                </p>
+                              )}
+                            </div>
                           )}
                         </TableCell>
                         <TableCell className="text-gray-500">{price.unit}</TableCell>
@@ -404,29 +458,98 @@ export default function PricingAdminPage() {
                           ) : '—'}
                         </TableCell>
                         <TableCell className="text-gray-500 text-xs">
-                          {price.effectiveFrom}
+                          {draft?.effectiveFrom ?? price.effectiveFrom}
                         </TableCell>
                         <TableCell>
                           {isEditing ? (
-                            <div className="flex gap-1">
-                              <Button size="sm" variant="ghost" onClick={() => handleSavePrice(price.id)}>
-                                <Save className="w-4 h-4" />
+                            <div className="flex flex-col gap-1 min-w-[160px]">
+                              <Button size="sm" onClick={() => handleSaveDraft(price.id)}>
+                                <Save className="w-4 h-4 mr-1" /> Save draft
                               </Button>
-                              <Button size="sm" variant="ghost" onClick={() => setEditingPriceId(null)}>
-                                <X className="w-4 h-4" />
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleQuickLiveEdit(price.id)}
+                              >
+                                Quick live edit
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => {
+                                  setEditingPriceId(null);
+                                  setEditValue('');
+                                }}
+                              >
+                                <X className="w-4 h-4" /> Cancel
                               </Button>
                             </div>
+                          ) : hasDraft ? (
+                            <div className="flex flex-col gap-1 min-w-[180px]">
+                              <Input
+                                placeholder="Publish note"
+                                value={publishNotes[price.id] ?? ''}
+                                onChange={(e) =>
+                                  setPublishNotes((prev) => ({ ...prev, [price.id]: e.target.value }))
+                                }
+                                className="text-xs h-8"
+                              />
+                              <p className="text-xs text-gray-500">
+                                Effective: {draft.effectiveFrom || new Date().toISOString().split('T')[0]}
+                              </p>
+                              <div className="flex gap-1">
+                                <Button
+                                  size="sm"
+                                  variant="success"
+                                  onClick={() => {
+                                    publishDraftPrice(
+                                      price.id,
+                                      'Demo User',
+                                      publishNotes[price.id] ||
+                                        `Approve & publish effective ${draft.effectiveFrom || new Date().toISOString().split('T')[0]}`
+                                    );
+                                    setPublishNotes((prev) => {
+                                      const next = { ...prev };
+                                      delete next[price.id];
+                                      return next;
+                                    });
+                                    completeStep('step-4');
+                                  }}
+                                >
+                                  <CheckCircle2 className="w-4 h-4 mr-1" /> Approve &amp; Publish
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => discardDraftPrice(price.id)}
+                                >
+                                  Discard
+                                </Button>
+                              </div>
+                            </div>
                           ) : (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => {
-                                setEditingPriceId(price.id);
-                                setEditValue(price.unitAmount.toString());
-                              }}
-                            >
-                              <Edit3 className="w-4 h-4" />
-                            </Button>
+                            <div className="flex gap-1">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                title="Edit (saves as draft)"
+                                onClick={() => {
+                                  setEditingPriceId(price.id);
+                                  setEditValue(price.unitAmount.toString());
+                                }}
+                              >
+                                <Edit3 className="w-4 h-4" />
+                              </Button>
+                              {canRollback && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleRollback(price.id)}
+                                >
+                                  Roll back
+                                </Button>
+                              )}
+                            </div>
                           )}
                         </TableCell>
                       </TableRow>

@@ -9,6 +9,7 @@ import {
   calculateProration,
   calculateReservedWithBurst,
   applyDiscountWithFloor,
+  applyCommitDrawdown,
   convertCurrency,
   calculateBreakage,
   calculateQuoteLineTotal,
@@ -836,6 +837,35 @@ describe('Pricing Admin Math', () => {
       // Margin: (900 - 200) / 900 ≈ 78%
       const result = calculateQuoteTotals(lineItems, 0, 0, 20, 35);
       expect(result.approvalReasons.some(r => r.includes('margin'))).toBe(false);
+    });
+  });
+
+  describe('applyCommitDrawdown', () => {
+    it('applies full charge when remaining commit covers it', () => {
+      const result = applyCommitDrawdown(100000, 20000, 15000);
+      expect(result.applied).toBe(15000);
+      expect(result.overage).toBe(0);
+      expect(result.newUsed).toBe(35000);
+    });
+
+    it('splits applied and overage when charge exceeds remaining', () => {
+      const result = applyCommitDrawdown(100000, 95000, 10000);
+      expect(result.applied).toBe(5000);
+      expect(result.overage).toBe(5000);
+      expect(result.newUsed).toBe(100000);
+    });
+
+    it('treats exhausted commit as all overage', () => {
+      const result = applyCommitDrawdown(50000, 50000, 1200);
+      expect(result.applied).toBe(0);
+      expect(result.overage).toBe(1200);
+      expect(result.newUsed).toBe(50000);
+    });
+
+    it('caps newUsed at commitAmount', () => {
+      const result = applyCommitDrawdown(1000, 900, 500);
+      expect(result.newUsed).toBe(1000);
+      expect(result.applied + result.overage).toBe(500);
     });
   });
 });

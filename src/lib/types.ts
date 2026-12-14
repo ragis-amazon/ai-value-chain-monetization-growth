@@ -233,8 +233,11 @@ export interface Quote {
   marginPercent: number;
   approvalRequired: boolean;
   approvalReason?: string;
+  /** Deal-desk comment on approve/reject */
+  approvalComment?: string;
   createdAt: string;
   approvedAt?: string;
+  rejectedAt?: string;
   signedAt?: string;
   // P1: Salesforce
   salesforceOpportunityId?: string;
@@ -286,7 +289,7 @@ export interface UsageEvent {
 export interface CreditLedgerEntry {
   id: string;
   customerId: string;
-  type: 'grant' | 'purchase' | 'drawdown' | 'expiry' | 'promo' | 'credit_note' | 'breakage';
+  type: 'grant' | 'purchase' | 'drawdown' | 'expiry' | 'promo' | 'credit_note' | 'overage' | 'breakage';
   amount: number;
   balance: number;
   description: string;
@@ -296,6 +299,10 @@ export interface CreditLedgerEntry {
   creditNoteId?: string;
   // P1: Rev rec
   recognitionSchedule?: { date: string; amount: number }[];
+  /** Double-entry debit account label */
+  debitAccount?: string;
+  /** Double-entry credit account label */
+  creditAccount?: string;
 }
 
 // P1: Credit notes and disputes
@@ -349,11 +356,16 @@ export interface Invoice {
   id: string;
   customerId: string;
   customerName: string;
+  /** Human-readable invoice number */
+  invoiceNumber?: string;
   period: { start: string; end: string };
+  dueDate?: string;
   status: 'draft' | 'finalized' | 'paid' | 'disputed';
   lineItems: InvoiceLineItem[];
   subtotal: number;
   creditsApplied: number;
+  /** Amount billed above remaining commit */
+  overageAmount?: number;
   tax: number;
   total: number;
   createdAt: string;
