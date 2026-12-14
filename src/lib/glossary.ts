@@ -371,6 +371,59 @@ export const GLOSSARY = {
   doc_reserved_burst: 'Reserved fee for prepaid capacity plus burst charges for usage above the reservation at on-demand rates.',
   doc_fx: 'Convert via USD: amount_in_usd = amount ÷ FX[from]; result = amount_in_usd × FX[to]. Demo rates: EUR 0.92, GBP 0.79.',
   doc_approval_logic: 'Approval triggers when blended/line/overall discount exceeds the tier threshold or estimated margin is below the floor.',
+
+  // ── Client onboarding ───────────────────────────────────────────
+  onboarding_readiness:
+    'Weighted completion of onboarding checklist items by estimated minutes. 100% means every track item is done.',
+  time_to_first_invoice:
+    'North-star estimate of calendar days until the first production invoice, from remaining checklist minutes at ~4 focused hours/day.',
+  onboarding_blockers:
+    'Critical-path checklist items still open (pricing validation/preview, metering tests, cutover, first-invoice dry-run).',
+  onboarding_track_pricing:
+    'Pricing setup track: inference templates or CSV import → column mapping → validation → price book preview.',
+  onboarding_track_customers:
+    'Existing-customer migration: import, dedupe, map commits/discounts, shadow-bill, cut over when variance < 1%.',
+  onboarding_track_sales:
+    'Sales readiness: invites, roles tied to approval thresholds, quote playbook, sandbox discount exercise.',
+  onboarding_track_new_customers:
+    'Self-serve path: hosted pricing page, signup → plan → payment placeholder → free credits → usage alerts → first invoice.',
+  onboarding_track_metering:
+    'Metering: connect sources, map event schema, validate test events, enable live stream with transaction_id dedupe.',
+  inference_pricing_template:
+    'Starter price-list CSV for an inference business model (dedicated GPU, Model APIs, or hybrid + commit).',
+  price_list_csv_import:
+    'Upload or paste a CSV of SKUs; map columns to meter/SKU/unit amount; validation errors show per row.',
+  csv_column_mapping:
+    'Maps source CSV headers to canonical fields (sku, name, meter_id, unit, unit_amount, currency, cogs).',
+  csv_validation_errors:
+    'Inline parse/validation failures (missing required fields, bad numbers, unsupported currency).',
+  price_book_preview: 'Generated catalog rows from a valid mapped CSV before applying to the live price book.',
+  import_sku: 'Product SKU code used as the rate-card identity in Quotes and Billing.',
+  import_meter: 'Billable meter id the SKU rates against (e.g. gpu_minute, token_input).',
+  import_unit_amount: 'List unit price in the row currency for one billable unit.',
+  import_cogs: 'Optional cost per unit used for margin preview; utilization assumed at 70% when imported.',
+  customer_import_source: 'CSV upload (ready) or mock connectors for Stripe, Salesforce, and HubSpot.',
+  customer_contract_csv:
+    'Bulk customers with optional commit_amount, discount_percent, and contract dates mapped to platform contracts.',
+  customer_dedupe: 'Rejects duplicate customer_id or email within the import file so accounts are not double-created.',
+  import_commit_amount: 'Prepaid/committed contract value mapped onto Contract.commitAmount (USD).',
+  import_discount_percent: 'Contract-level off-list discount percent applied after list/plan stacking.',
+  shadow_billing:
+    'Side-by-side legacy vs platform invoice for the same period. Cutover when |variance| < 1% (parallel-run best practice).',
+  sales_onboarding: 'Invite reps and bind discount authority to Pricing & Margin Manager approval tiers.',
+  quote_playbook: 'Stacking order and escalation rules sales should follow when building quotes.',
+  sandbox_quote_exercise:
+    'Practice quote: proposed discount checked against manager max discount from approval thresholds.',
+  self_serve_first_invoice: 'End-to-end new-logo path from hosted pricing page through first billed invoice.',
+  free_credit_grant: 'Promotional credits granted at signup, applied before cash charges on early invoices.',
+  usage_alert_thresholds: 'Spend or usage alert notches (e.g. 50/80/100%) that notify the customer before overage.',
+  metering_sources: 'Ways to send usage: SDK, API/webhook, S3/warehouse batch, or OpenTelemetry attributes.',
+  meter_event_validator:
+    'Checks transaction_id, event_type, customer_id, timestamp, and required meter properties before ingest.',
+  live_event_stream:
+    'Recent accepted events; duplicate transaction_id is idempotent (deduped, not double-billed).',
+  coming_up_value_chain:
+    'Roadmap teaser: expanding monetization patterns beyond inference platforms into apps, personal agents, and physical AI.',
 } as const;
 
 export type GlossaryKey = keyof typeof GLOSSARY;

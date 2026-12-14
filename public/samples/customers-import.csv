@@ -1,0 +1,4 @@
+customer_id,name,email,segment,plan_id,commit_amount,discount_percent,contract_start,contract_end
+imp-1,Northstar Labs,billing@northstar.labs,startup,pro,12000,10,2026-03-01,2027-02-28
+imp-2,Helios Health,ap@helios.health,enterprise,enterprise,180000,18,2026-01-15,2027-01-14
+imp-3,Pixelwright,hello@pixelwright.dev,self_serve,payg,0,0,2026-06-01,2027-05-31

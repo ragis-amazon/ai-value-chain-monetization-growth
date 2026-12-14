@@ -7,6 +7,7 @@ import { HeaderWithTip } from '@/components/info-tip';
 import { CommitBreakevenCalculator } from '@/components/commit-breakeven-calculator';
 import { formatCurrency } from '@/lib/data';
 import type { GlossaryKey } from '@/lib/glossary';
+import Link from 'next/link';
 import {
   TrendingUp,
   Users,
@@ -14,6 +15,7 @@ import {
   Clock,
   CheckCircle,
   AlertTriangle,
+  Sparkles,
 } from 'lucide-react';
 
 const revenueByProduct = [
@@ -419,6 +421,44 @@ export default function DashboardPage() {
               <p className="text-xs text-purple-500">Contracted</p>
             </div>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card className="mb-8 border-indigo-100 bg-indigo-50/40">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Sparkles className="h-4 w-4 text-indigo-600" />
+            <HeaderWithTip label="Coming up next: across the AI value chain" tipKey="coming_up_value_chain" />
+          </CardTitle>
+          <CardDescription>
+            Monetization patterns beyond inference platforms — roadmap, not live data yet.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm text-gray-700">
+          <p>
+            <span className="font-semibold text-gray-900">AI applications</span>
+            {' — '}
+            Sintra-style AI employees, Quivly seat packs, and voice calling apps: seats/plans plus
+            usage credits, per-minute voice, and outcome pricing with LLM/TTS/STT pass-through COGS.
+          </p>
+          <p>
+            <span className="font-semibold text-gray-900">Personal agents</span>
+            {' — '}
+            Consumer subscriptions with credit allowances, overage packs, and agent-action metering
+            for free-to-paid conversion.
+          </p>
+          <p>
+            <span className="font-semibold text-gray-900">Physical AI</span>
+            {' — '}
+            Robotics/autonomy RaaS per robot-month, per-task or per-hour usage, fleet tiers, uptime
+            SLAs, and maintenance add-ons.
+          </p>
+          <Link
+            href="/docs#coming-up-value-chain"
+            className="inline-block text-indigo-600 underline underline-offset-2"
+          >
+            Read more in Docs →
+          </Link>
         </CardContent>
       </Card>
 

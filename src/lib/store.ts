@@ -30,6 +30,7 @@ import {
   CustomerUsageRecord,
   DiscountAnalyticsData,
   ProductLaunch,
+  OnboardingTrackId,
 } from './types';
 import {
   CATALOG_PRICES,
@@ -39,7 +40,6 @@ import {
   DEMO_STEPS,
   calculateEffectivePrice,
   applyCommitDrawdown,
-  METERS,
   PROMOTIONS,
   BUNDLES,
   DISCOUNT_SCHEDULES,
@@ -61,8 +61,19 @@ import {
   createBlankLaunch,
   buildLaunchPrices,
 } from './product-launches';
+import { emptyOnboardingProgress } from './onboarding';
 
 interface StoreState {
+  // Onboarding
+  onboardingProgress: Record<OnboardingTrackId, { completedItemIds: string[] }>;
+  toggleOnboardingItem: (trackId: OnboardingTrackId, itemId: string) => void;
+  resetOnboardingProgress: () => void;
+  applyImportedPrices: (prices: Price[]) => void;
+  applyImportedCustomers: (
+    customers: Customer[],
+    contracts: Contract[]
+  ) => void;
+
   // Catalog
   prices: Price[];
   plans: Plan[];
@@ -443,6 +454,7 @@ export const useStore = create<StoreState>()(
   persist(
     (set, get) => ({
       // Initial State
+      onboardingProgress: emptyOnboardingProgress(),
       prices: [...CATALOG_PRICES],
       plans: [...PLANS],
       addOns: [...ADD_ONS],
@@ -492,6 +504,49 @@ export const useStore = create<StoreState>()(
       demoSteps: [...DEMO_STEPS],
       currentStepIndex: 0,
       demoMode: true,
+
+      toggleOnboardingItem: (trackId, itemId) => {
+        set((state) => {
+          const current = state.onboardingProgress[trackId]?.completedItemIds ?? [];
+          const completedItemIds = current.includes(itemId)
+            ? current.filter((id) => id !== itemId)
+            : [...current, itemId];
+          return {
+            onboardingProgress: {
+              ...state.onboardingProgress,
+              [trackId]: { completedItemIds },
+            },
+          };
+        });
+      },
+
+      resetOnboardingProgress: () => {
+        set({ onboardingProgress: emptyOnboardingProgress() });
+      },
+
+      applyImportedPrices: (imported) => {
+        set((state) => ({
+          prices: [...imported, ...state.prices.filter((p) => !imported.some((i) => i.sku === p.sku))],
+        }));
+      },
+
+      applyImportedCustomers: (customers, contracts) => {
+        set((state) => {
+          const ids = new Set(customers.map((c) => c.id));
+          const emails = new Set(customers.map((c) => c.email.toLowerCase()));
+          const keptCustomers = state.customers.filter(
+            (c) => !ids.has(c.id) && !emails.has(c.email.toLowerCase())
+          );
+          const keptContracts = state.contracts.filter(
+            (c) => !contracts.some((n) => n.id === c.id || n.customerId === c.customerId)
+          );
+          return {
+            customers: [...keptCustomers, ...customers],
+            contracts: [...keptContracts, ...contracts],
+            selectedCustomerId: customers[0]?.id ?? state.selectedCustomerId,
+          };
+        });
+      },
 
       // Catalog Actions
       updatePrice: (priceId, newAmount) => {
@@ -1492,6 +1547,7 @@ export const useStore = create<StoreState>()(
 
       resetDemo: () => {
         set({
+          onboardingProgress: emptyOnboardingProgress(),
           prices: [...CATALOG_PRICES],
           plans: [...PLANS],
           addOns: [...ADD_ONS],

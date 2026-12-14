@@ -16,10 +16,12 @@ import {
   HelpCircle,
   Settings,
   Play,
+  UserPlus,
 } from 'lucide-react';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { name: 'Onboarding', href: '/onboarding', icon: UserPlus, badge: 'P0' },
   { name: 'Price Book', href: '/price-book', icon: BookOpen },
   { name: 'Pricing & Margin Manager', href: '/pricing-admin', icon: Settings, badge: 'P1' },
   { name: 'Quotes (CPQ)', href: '/quotes', icon: FileText },

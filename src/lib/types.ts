@@ -2,6 +2,44 @@ export type ProductLine = 'model_apis' | 'dedicated_inference' | 'training' | 's
 export type Currency = 'USD' | 'EUR' | 'GBP';
 export type FeaturePriority = 'P0' | 'P1' | 'P2';
 
+export type OnboardingTrackId =
+  | 'pricing'
+  | 'customers'
+  | 'sales'
+  | 'new_customers'
+  | 'metering';
+
+export interface OnboardingChecklistItem {
+  id: string;
+  label: string;
+  estimatedMinutes: number;
+  /** Optional glossary tip for the checklist row */
+  tipKey?: string;
+}
+
+export interface OnboardingTrack {
+  id: OnboardingTrackId;
+  name: string;
+  description: string;
+  estimatedMinutes: number;
+  items: OnboardingChecklistItem[];
+}
+
+export interface ShadowInvoiceLine {
+  description: string;
+  quantity: number;
+  unitAmount: number;
+  total: number;
+}
+
+export interface ShadowInvoice {
+  source: 'legacy' | 'platform';
+  customerId: string;
+  periodLabel: string;
+  lines: ShadowInvoiceLine[];
+  total: number;
+}
+
 export interface Meter {
   id: string;
   name: string;

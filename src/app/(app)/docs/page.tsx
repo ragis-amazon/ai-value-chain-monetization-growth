@@ -24,6 +24,8 @@ import {
   ExternalLink,
   ArrowRight,
   Settings,
+  UserPlus,
+  Sparkles,
 } from 'lucide-react';
 
 const GLOSSARY_TERM_TIPS: Record<string, GlossaryKey> = {
@@ -134,6 +136,12 @@ const DOC_SECTIONS: DocSection[] = [
     { id: 'breakage', title: 'Credit Breakage' },
     { id: 'approval-logic', title: 'Approval Logic' },
   ]},
+  { id: 'onboarding', title: 'Client Onboarding', icon: UserPlus, priority: 'P0', subsections: [
+    { id: 'onboarding-practices', title: 'Best practices' },
+    { id: 'onboarding-tracks', title: 'Five tracks' },
+    { id: 'onboarding-shadow', title: 'Shadow billing & cutover' },
+  ]},
+  { id: 'coming-up-value-chain', title: 'Coming up next', icon: Sparkles },
   { id: 'faq', title: 'FAQ', icon: HelpCircle },
 ];
 
@@ -1292,6 +1300,100 @@ export default function DocsPage() {
                 </p>
               </CardContent>
             </Card>
+          </section>
+
+          <section id="onboarding" data-section="onboarding" className="mb-16">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+              <UserPlus className="w-6 h-6" />
+              Client Onboarding
+              <Badge variant="proposed" className="text-xs">P0</Badge>
+            </h2>
+            <p className="text-gray-600 mb-6">
+              Low-friction setup for an inference provider adopting the platform. The north-star
+              metric is <HeaderWithTip label="time to first invoice" tipKey="time_to_first_invoice" />.
+              Patterns follow usage-billing migrations (sandbox → parallel/shadow run → cutover) used
+              by Stripe Billing + Metronome, Orb, and m3ter-style pricing platforms, plus progressive
+              CPQ enablement.
+            </p>
+
+            <div id="onboarding-practices" data-section="onboarding-practices" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Best practices</h3>
+              <ul className="list-disc list-inside text-gray-600 space-y-2 ml-2">
+                <li>
+                  <strong>Progressive setup</strong> — catalog and meters before customers; customers
+                  before sales invites; metering validation before cutover.
+                </li>
+                <li>
+                  <strong>Templates first</strong> — inference starter catalogs (dedicated GPU, Model
+                  APIs, hybrid + commit) beat blank rate cards; CSV import with mapping when migrating
+                  an existing price list.
+                </li>
+                <li>
+                  <strong>Import with validation</strong> — show mapping and row-level errors inline;
+                  dedupe accounts on id/email before writing contracts.
+                </li>
+                <li>
+                  <strong>Shadow / parallel billing</strong> — compare legacy vs platform invoices on
+                  the same period; recommend &lt;1% variance before production cutover (Stripe ↔
+                  Metronome parallel-run guidance).
+                </li>
+                <li>
+                  <strong>Idempotent metering</strong> — require <code className="text-sm bg-gray-100 px-1 rounded">transaction_id</code> so
+                  retries never double-bill.
+                </li>
+              </ul>
+            </div>
+
+            <div id="onboarding-tracks" data-section="onboarding-tracks" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Five tracks</h3>
+              <ol className="list-decimal list-inside text-gray-600 space-y-2 ml-2">
+                <li>Pricing setup — templates or CSV → mapping → preview</li>
+                <li>Existing customers — import, contracts, shadow billing, cutover</li>
+                <li>Sales team — invites, approval limits, playbook, sandbox quote</li>
+                <li>New customers — hosted pricing page → signup → first invoice</li>
+                <li>Metering — sources, schema map, test validator, live stream</li>
+              </ol>
+            </div>
+
+            <div id="onboarding-shadow" data-section="onboarding-shadow" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Shadow billing &amp; cutover</h3>
+              <p className="text-gray-600 mb-4">
+                Run the platform in parallel against production usage. Automate checks for invoice
+                totals, line quantities, credit application, and event aggregation parity. Only
+                cancel legacy subscriptions end-of-period after parity holds.
+              </p>
+              <Link href="/onboarding" className="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-medium">
+                Open Onboarding <ExternalLink className="w-4 h-4" />
+              </Link>
+            </div>
+          </section>
+
+          <section id="coming-up-value-chain" data-section="coming-up-value-chain" className="mb-16">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+              <Sparkles className="w-6 h-6" />
+              Coming up next: across the AI value chain
+            </h2>
+            <p className="text-gray-600 mb-6">
+              This demo is centered on inference platforms today. Next we&apos;ll explore how
+              monetization changes at other layers of the AI stack (roadmap only — no live catalogs yet).
+            </p>
+            <ul className="space-y-4 text-gray-700">
+              <li>
+                <strong className="text-gray-900">AI applications</strong> (e.g. Sintra AI employees,
+                Quivly, voice AI calling) — seat/plan subscriptions plus usage credits, per-minute
+                voice, outcome/task pricing, with COGS passed through from underlying LLM/TTS/STT.
+              </li>
+              <li>
+                <strong className="text-gray-900">Personal agents</strong> — consumer subscriptions with
+                credit allowances, overage packs, and agent-action or task metering for free-to-paid
+                conversion.
+              </li>
+              <li>
+                <strong className="text-gray-900">Physical AI</strong> — robotics/autonomy: hardware plus
+                software subscription, robot-as-a-service per unit per month, per-task or per-hour
+                usage, fleet tiers, uptime SLAs, and maintenance add-ons.
+              </li>
+            </ul>
           </section>
 
           {/* Footer */}

@@ -1,0 +1,5 @@
+sku,name,meter_id,unit,unit_amount,currency,cogs_per_unit,margin_percent
+H100,H100 80 GiB,gpu_minute,min,0.10833,USD,0.065,40
+glm_5_3_in,GLM-5.3 Input,token_input,1M tokens,1.40,USD,0.56,60
+glm_5_3_out,GLM-5.3 Output,token_output,1M tokens,4.40,USD,1.76,60
+L4,L4 24 GiB,gpu_minute,min,0.01414,USD,0.008,43
