@@ -39,6 +39,7 @@ import {
   Search,
 } from 'lucide-react';
 import type { Quote, QuoteLineItem, ProductLine } from '@/lib/types';
+import { HeaderWithTip } from '@/components/info-tip';
 
 export default function QuotesPage() {
   const {
@@ -389,19 +390,23 @@ export default function QuotesPage() {
           </p>
         </div>
         {!showQuoteBuilder && (
-          <Select
-            label="Create Quote for"
-            options={[
-              { value: '', label: 'Select customer...' },
-              ...enterpriseCustomers.map((c) => ({ value: c.id, label: c.name })),
-            ]}
-            onChange={(e) => {
-              if (e.target.value) {
-                handleCreateQuote(e.target.value);
-              }
-            }}
-            className="w-64"
-          />
+          <div className="w-64">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              <HeaderWithTip label="Create Quote for" tipKey="customer" />
+            </label>
+            <Select
+              options={[
+                { value: '', label: 'Select customer...' },
+                ...enterpriseCustomers.map((c) => ({ value: c.id, label: c.name })),
+              ]}
+              onChange={(e) => {
+                if (e.target.value) {
+                  handleCreateQuote(e.target.value);
+                }
+              }}
+              className="w-64"
+            />
+          </div>
         )}
       </div>
 
@@ -411,7 +416,7 @@ export default function QuotesPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <RefreshCw className="w-5 h-5" />
-              Renewals & Expansions
+              <HeaderWithTip label="Renewals & Expansions" tipKey="renewals_expansions" />
               <Badge variant="proposed" className="text-xs">P1</Badge>
             </CardTitle>
             <CardDescription>Amendment, co-term, and overage upsell opportunities</CardDescription>
@@ -421,7 +426,9 @@ export default function QuotesPage() {
               <div className="border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <RefreshCw className="w-4 h-4 text-blue-500" />
-                  <h4 className="font-medium">Upcoming Renewals</h4>
+                  <h4 className="font-medium">
+                    <HeaderWithTip label="Upcoming Renewals" tipKey="upcoming_renewals" />
+                  </h4>
                 </div>
                 <div className="space-y-2">
                   <div className="p-3 bg-blue-50 rounded-lg">
@@ -435,7 +442,9 @@ export default function QuotesPage() {
               <div className="border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <ArrowUpRight className="w-4 h-4 text-green-500" />
-                  <h4 className="font-medium">Expansion Opportunities</h4>
+                  <h4 className="font-medium">
+                    <HeaderWithTip label="Expansion Opportunities" tipKey="expansion_opportunities" />
+                  </h4>
                 </div>
                 <div className="space-y-2">
                   <div className="p-3 bg-green-50 rounded-lg">
@@ -449,7 +458,9 @@ export default function QuotesPage() {
               <div className="border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <FileText className="w-4 h-4 text-purple-500" />
-                  <h4 className="font-medium">Co-term Amendments</h4>
+                  <h4 className="font-medium">
+                    <HeaderWithTip label="Co-term Amendments" tipKey="coterm_amendments" />
+                  </h4>
                 </div>
                 <div className="space-y-2">
                   <div className="p-3 bg-purple-50 rounded-lg">
@@ -471,19 +482,21 @@ export default function QuotesPage() {
       {quotes.length > 0 && !showQuoteBuilder && (
         <Card className="mb-6">
           <CardHeader>
-            <CardTitle>Recent Quotes</CardTitle>
+            <CardTitle>
+              <HeaderWithTip label="Recent Quotes" tipKey="recent_quotes" />
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Quote ID</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Lines</TableHead>
-                  <TableHead>TCV</TableHead>
-                  <TableHead>Discount</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableHead><HeaderWithTip label="Quote ID" tipKey="quote_id" /></TableHead>
+                  <TableHead><HeaderWithTip label="Customer" tipKey="customer" /></TableHead>
+                  <TableHead><HeaderWithTip label="Lines" tipKey="lines" /></TableHead>
+                  <TableHead><HeaderWithTip label="TCV" tipKey="tcv" /></TableHead>
+                  <TableHead><HeaderWithTip label="Discount" tipKey="discount" /></TableHead>
+                  <TableHead><HeaderWithTip label="Status" tipKey="status" /></TableHead>
+                  <TableHead><HeaderWithTip label="Actions" tipKey="actions" /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -551,7 +564,7 @@ export default function QuotesPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Plus className="w-5 h-5" />
-                Add Line Item
+                <HeaderWithTip label="Add Line Item" tipKey="add_line_item" />
               </CardTitle>
               <CardDescription>Search and select products from the price book</CardDescription>
             </CardHeader>
@@ -623,7 +636,9 @@ export default function QuotesPage() {
           {/* Line Items Table */}
           <Card>
             <CardHeader>
-              <CardTitle>Line Items ({currentQuote.lineItems.length})</CardTitle>
+              <CardTitle>
+                <HeaderWithTip label={`Line Items (${currentQuote.lineItems.length})`} tipKey="line_items" />
+              </CardTitle>
             </CardHeader>
             <CardContent>
               {currentQuote.lineItems.length === 0 ? (
@@ -635,14 +650,14 @@ export default function QuotesPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-[250px]">Product</TableHead>
-                      <TableHead className="text-right w-[100px]">Quantity</TableHead>
-                      <TableHead className="w-[80px]">Unit</TableHead>
-                      <TableHead className="text-right w-[80px]">Term</TableHead>
-                      <TableHead className="text-right w-[100px]">List Price</TableHead>
-                      <TableHead className="text-right w-[80px]">Disc %</TableHead>
-                      <TableHead className="text-right w-[100px]">Net Price</TableHead>
-                      <TableHead className="text-right w-[120px]">Line Total</TableHead>
+                      <TableHead className="w-[250px]"><HeaderWithTip label="Product" tipKey="product" /></TableHead>
+                      <TableHead className="text-right w-[100px]"><HeaderWithTip label="Quantity" tipKey="quantity" className="justify-end" /></TableHead>
+                      <TableHead className="w-[80px]"><HeaderWithTip label="Unit" tipKey="unit" /></TableHead>
+                      <TableHead className="text-right w-[80px]"><HeaderWithTip label="Term" tipKey="term" className="justify-end" /></TableHead>
+                      <TableHead className="text-right w-[100px]"><HeaderWithTip label="List Price" tipKey="list_price" className="justify-end" /></TableHead>
+                      <TableHead className="text-right w-[80px]"><HeaderWithTip label="Disc %" tipKey="disc_pct" className="justify-end" /></TableHead>
+                      <TableHead className="text-right w-[100px]"><HeaderWithTip label="Net Price" tipKey="net_price" className="justify-end" /></TableHead>
+                      <TableHead className="text-right w-[120px]"><HeaderWithTip label="Line Total" tipKey="line_total" className="justify-end" /></TableHead>
                       <TableHead className="w-[80px]"></TableHead>
                     </TableRow>
                   </TableHeader>
@@ -729,12 +744,14 @@ export default function QuotesPage() {
             {/* Contract Terms */}
             <Card>
               <CardHeader>
-                <CardTitle>Contract Terms</CardTitle>
+                <CardTitle>
+                  <HeaderWithTip label="Contract Terms" tipKey="contract_terms" />
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Contract Term
+                    <HeaderWithTip label="Contract Term" tipKey="contract_term" />
                   </label>
                   <Select
                     options={[
@@ -748,7 +765,7 @@ export default function QuotesPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Overall Discount %
+                    <HeaderWithTip label="Overall Discount %" tipKey="overall_discount" />
                   </label>
                   <Input
                     type="number"
@@ -765,32 +782,44 @@ export default function QuotesPage() {
             {/* Deal Economics */}
             <Card>
               <CardHeader>
-                <CardTitle>Deal Economics</CardTitle>
+                <CardTitle>
+                  <HeaderWithTip label="Deal Economics" tipKey="deal_economics" />
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {quoteTotals && (
                   <>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Subtotal (List)</span>
+                      <span className="text-gray-500">
+                        <HeaderWithTip label="Subtotal (List)" tipKey="subtotal_list" />
+                      </span>
                       <span className="font-medium">{formatCurrency(quoteTotals.subtotal)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Total Discounts</span>
+                      <span className="text-gray-500">
+                        <HeaderWithTip label="Total Discounts" tipKey="total_discounts" />
+                      </span>
                       <span className="font-medium text-green-600">-{formatCurrency(quoteTotals.totalDiscount)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Blended Discount</span>
+                      <span className="text-gray-500">
+                        <HeaderWithTip label="Blended Discount" tipKey="blended_discount" />
+                      </span>
                       <span className={`font-medium ${quoteTotals.blendedDiscount > 20 ? 'text-orange-600' : 'text-green-600'}`}>
                         {quoteTotals.blendedDiscount.toFixed(1)}%
                       </span>
                     </div>
                     <div className="border-t pt-3 flex justify-between">
-                      <span className="font-semibold">Total Contract Value</span>
+                      <span className="font-semibold">
+                        <HeaderWithTip label="Total Contract Value" tipKey="tcv" />
+                      </span>
                       <span className="font-bold text-lg">{formatCurrency(quoteTotals.tcv)}</span>
                     </div>
                     <div className="border-t pt-3">
                       <div className="flex justify-between mb-2">
-                        <span className="text-gray-500">Est. Margin</span>
+                        <span className="text-gray-500">
+                          <HeaderWithTip label="Est. Margin" tipKey="est_margin" />
+                        </span>
                         <span className={`font-medium ${quoteTotals.marginPercent < 35 ? 'text-red-600' : quoteTotals.marginPercent < 50 ? 'text-yellow-600' : 'text-green-600'}`}>
                           {quoteTotals.marginPercent}%
                         </span>
@@ -817,12 +846,12 @@ export default function QuotesPage() {
                     {currentQuote.approvalRequired ? (
                       <>
                         <AlertTriangle className="w-5 h-5 text-yellow-500" />
-                        Approval Required
+                        <HeaderWithTip label="Approval Required" tipKey="approval_required" />
                       </>
                     ) : (
                       <>
                         <CheckCircle2 className="w-5 h-5 text-green-500" />
-                        Auto-Approved
+                        <HeaderWithTip label="Auto-Approved" tipKey="approval_required" />
                       </>
                     )}
                   </CardTitle>
@@ -851,7 +880,7 @@ export default function QuotesPage() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Lightbulb className="w-5 h-5 text-amber-500" />
-                      Deal Guidance
+                      <HeaderWithTip label="Deal Guidance" tipKey="deal_guidance" />
                       <Badge variant="proposed" className="text-xs">P2</Badge>
                     </CardTitle>
                   </CardHeader>
@@ -874,7 +903,7 @@ export default function QuotesPage() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <TrendingUp className="w-5 h-5" />
-                      Usage Forecast
+                      <HeaderWithTip label="Usage Forecast" tipKey="usage_forecast" />
                       <Badge variant="proposed" className="text-xs">P1</Badge>
                     </CardTitle>
                   </CardHeader>

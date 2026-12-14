@@ -3,21 +3,30 @@
 import { useStore } from '@/lib/store';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { HeaderWithTip } from '@/components/info-tip';
 import { formatCurrency } from '@/lib/data';
+import type { GlossaryKey } from '@/lib/glossary';
 import {
   TrendingUp,
-  TrendingDown,
   Users,
   DollarSign,
   Clock,
   CheckCircle,
   AlertTriangle,
-  Percent,
 } from 'lucide-react';
 
-const kpis = [
+const kpis: {
+  name: string;
+  tipKey: GlossaryKey;
+  value: string;
+  change: string;
+  trend: 'up' | 'down';
+  icon: typeof TrendingUp;
+  description: string;
+}[] = [
   {
     name: 'Net Revenue Retention',
+    tipKey: 'nrr',
     value: '124%',
     change: '+8%',
     trend: 'up',
@@ -26,6 +35,7 @@ const kpis = [
   },
   {
     name: 'ARPU',
+    tipKey: 'arpu',
     value: '$2,847',
     change: '+12%',
     trend: 'up',
@@ -34,6 +44,7 @@ const kpis = [
   },
   {
     name: 'Quote Cycle Time',
+    tipKey: 'quote_cycle_time',
     value: '3.2 days',
     change: '-45%',
     trend: 'down',
@@ -42,6 +53,7 @@ const kpis = [
   },
   {
     name: 'Billing Accuracy',
+    tipKey: 'billing_accuracy',
     value: '99.94%',
     change: '+0.02%',
     trend: 'up',
@@ -50,6 +62,7 @@ const kpis = [
   },
   {
     name: 'Discount Leakage',
+    tipKey: 'discount_leakage',
     value: '2.1%',
     change: '-0.8%',
     trend: 'down',
@@ -58,6 +71,7 @@ const kpis = [
   },
   {
     name: 'Self-Serve → Commit',
+    tipKey: 'self_serve_commit',
     value: '8.3%',
     change: '+1.2%',
     trend: 'up',
@@ -75,7 +89,7 @@ const revenueByProduct = [
 ];
 
 export default function DashboardPage() {
-  const { batchEnabled, customers, contracts, invoices, quotes } = useStore();
+  const { batchEnabled, customers, contracts, quotes } = useStore();
 
   const totalRevenue = revenueByProduct.reduce((sum, p) => sum + p.revenue, 0);
   const activeContracts = contracts.filter((c) => c.status === 'active').length;
@@ -96,7 +110,9 @@ export default function DashboardPage() {
             <CardContent className="pt-6">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-500">{kpi.name}</p>
+                  <p className="text-sm font-medium text-gray-500">
+                    <HeaderWithTip label={kpi.name} tipKey={kpi.tipKey} />
+                  </p>
                   <p className="text-2xl font-bold text-gray-900 mt-1">{kpi.value}</p>
                   <div className="flex items-center mt-2">
                     <span
@@ -130,7 +146,9 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <Card>
           <CardHeader>
-            <CardTitle>Revenue by Product Line</CardTitle>
+            <CardTitle>
+              <HeaderWithTip label="Revenue by Product Line" tipKey="revenue_by_product_line" />
+            </CardTitle>
             <CardDescription>Monthly recurring revenue breakdown</CardDescription>
           </CardHeader>
           <CardContent>
@@ -155,7 +173,9 @@ export default function DashboardPage() {
               ))}
               <div className="pt-4 border-t mt-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-gray-900">Total MRR</span>
+                  <span className="font-semibold text-gray-900">
+                    <HeaderWithTip label="Total MRR" tipKey="total_mrr" />
+                  </span>
                   <span className="font-bold text-lg text-gray-900">
                     {formatCurrency(totalRevenue)}
                   </span>
@@ -167,29 +187,39 @@ export default function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Contract Summary</CardTitle>
+            <CardTitle>
+              <HeaderWithTip label="Contract Summary" tipKey="contract_summary" />
+            </CardTitle>
             <CardDescription>Active commitments and utilization</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <p className="text-sm font-medium text-gray-500">Active Contracts</p>
+                <p className="text-sm font-medium text-gray-500">
+                  <HeaderWithTip label="Active Contracts" tipKey="active_contracts" />
+                </p>
                 <p className="text-3xl font-bold text-gray-900 mt-1">{activeContracts}</p>
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-500">Total Commit Value</p>
+                <p className="text-sm font-medium text-gray-500">
+                  <HeaderWithTip label="Total Commit Value" tipKey="total_commit_value" />
+                </p>
                 <p className="text-3xl font-bold text-gray-900 mt-1">
                   {formatCurrency(totalCommitValue)}
                 </p>
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-500">Avg Utilization</p>
+                <p className="text-sm font-medium text-gray-500">
+                  <HeaderWithTip label="Avg Utilization" tipKey="avg_utilization" />
+                </p>
                 <p className="text-3xl font-bold text-gray-900 mt-1">
                   {commitUtilization.toFixed(0)}%
                 </p>
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-500">Pending Quotes</p>
+                <p className="text-sm font-medium text-gray-500">
+                  <HeaderWithTip label="Pending Quotes" tipKey="pending_quotes" />
+                </p>
                 <p className="text-3xl font-bold text-gray-900 mt-1">
                   {quotes.filter((q) => q.status === 'pending_approval').length}
                 </p>
@@ -197,7 +227,9 @@ export default function DashboardPage() {
             </div>
 
             <div className="mt-6 pt-6 border-t">
-              <h4 className="text-sm font-medium text-gray-700 mb-3">Commit Burn-down</h4>
+              <h4 className="text-sm font-medium text-gray-700 mb-3">
+                <HeaderWithTip label="Commit Burn-down" tipKey="commit_burndown" />
+              </h4>
               <div className="space-y-3">
                 {contracts
                   .filter((c) => c.status === 'active')
@@ -238,7 +270,7 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  Batch Inference Launch
+                  <HeaderWithTip label="Batch Inference Launch" tipKey="batch_inference_launch" />
                   <Badge variant="success">Live</Badge>
                 </CardTitle>
                 <CardDescription>Performance since launch</CardDescription>
@@ -248,22 +280,30 @@ export default function DashboardPage() {
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <div className="bg-green-50 rounded-lg p-4">
-                <p className="text-sm font-medium text-green-700">Batch Adopters</p>
+                <p className="text-sm font-medium text-green-700">
+                  <HeaderWithTip label="Batch Adopters" tipKey="batch_adopters" />
+                </p>
                 <p className="text-2xl font-bold text-green-900 mt-1">23%</p>
                 <p className="text-xs text-green-600 mt-1">of Model API accounts</p>
               </div>
               <div className="bg-blue-50 rounded-lg p-4">
-                <p className="text-sm font-medium text-blue-700">Net-New Volume</p>
+                <p className="text-sm font-medium text-blue-700">
+                  <HeaderWithTip label="Net-New Volume" tipKey="net_new_volume" />
+                </p>
                 <p className="text-2xl font-bold text-blue-900 mt-1">67%</p>
                 <p className="text-xs text-blue-600 mt-1">incremental tokens</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-4">
-                <p className="text-sm font-medium text-purple-700">Batch Revenue</p>
+                <p className="text-sm font-medium text-purple-700">
+                  <HeaderWithTip label="Batch Revenue" tipKey="batch_revenue" />
+                </p>
                 <p className="text-2xl font-bold text-purple-900 mt-1">$284K</p>
                 <p className="text-xs text-purple-600 mt-1">this month</p>
               </div>
               <div className="bg-orange-50 rounded-lg p-4">
-                <p className="text-sm font-medium text-orange-700">Batch Margin</p>
+                <p className="text-sm font-medium text-orange-700">
+                  <HeaderWithTip label="Batch Margin" tipKey="batch_margin" />
+                </p>
                 <p className="text-2xl font-bold text-orange-900 mt-1">62%</p>
                 <p className="text-xs text-orange-600 mt-1">gross margin</p>
               </div>
@@ -271,7 +311,7 @@ export default function DashboardPage() {
 
             <div className="mt-6 pt-6 border-t">
               <h4 className="text-sm font-medium text-gray-700 mb-3">
-                Pricing Experiment: 40% vs 50% Discount
+                <HeaderWithTip label="Pricing Experiment: 40% vs 50% Discount" tipKey="pricing_experiment" />
               </h4>
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-gray-50 rounded-lg p-4">
@@ -281,11 +321,15 @@ export default function DashboardPage() {
                   </div>
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">Batch Revenue/Acct</span>
+                      <span className="text-gray-500">
+                        <HeaderWithTip label="Batch Revenue/Acct" tipKey="batch_revenue_per_acct" />
+                      </span>
                       <span className="font-medium">$127</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">Adoption Rate</span>
+                      <span className="text-gray-500">
+                        <HeaderWithTip label="Adoption Rate" tipKey="adoption_rate" />
+                      </span>
                       <span className="font-medium">18%</span>
                     </div>
                   </div>
@@ -297,11 +341,15 @@ export default function DashboardPage() {
                   </div>
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">Batch Revenue/Acct</span>
+                      <span className="text-gray-500">
+                        <HeaderWithTip label="Batch Revenue/Acct" tipKey="batch_revenue_per_acct" />
+                      </span>
                       <span className="font-medium">$168</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">Adoption Rate</span>
+                      <span className="text-gray-500">
+                        <HeaderWithTip label="Adoption Rate" tipKey="adoption_rate" />
+                      </span>
                       <span className="font-medium">28%</span>
                     </div>
                   </div>
@@ -319,7 +367,9 @@ export default function DashboardPage() {
       {/* Customer Segments */}
       <Card>
         <CardHeader>
-          <CardTitle>Customer Segments</CardTitle>
+          <CardTitle>
+            <HeaderWithTip label="Customer Segments" tipKey="customer_segments" />
+          </CardTitle>
           <CardDescription>Active customers by segment</CardDescription>
         </CardHeader>
         <CardContent>

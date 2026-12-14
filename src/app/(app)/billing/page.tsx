@@ -31,6 +31,7 @@ import {
   Globe,
   ArrowDownRight,
 } from 'lucide-react';
+import { HeaderWithTip } from '@/components/info-tip';
 
 export default function BillingPage() {
   const {
@@ -98,13 +99,17 @@ export default function BillingPage() {
             Simulate usage, view credit ledger, and generate invoices
           </p>
         </div>
-        <Select
-          label="Customer"
-          options={customers.map((c) => ({ value: c.id, label: c.name }))}
-          value={selectedCustomerId ?? ''}
-          onChange={(e) => selectCustomer(e.target.value)}
-          className="w-64"
-        />
+        <div className="w-64">
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            <HeaderWithTip label="Customer" tipKey="customer" />
+          </label>
+          <Select
+            options={customers.map((c) => ({ value: c.id, label: c.name }))}
+            value={selectedCustomerId ?? ''}
+            onChange={(e) => selectCustomer(e.target.value)}
+            className="w-64"
+          />
+        </div>
       </div>
 
       {selectedCustomer && (
@@ -115,7 +120,9 @@ export default function BillingPage() {
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-500">Credit Balance</p>
+                    <p className="text-sm text-gray-500">
+                      <HeaderWithTip label="Credit Balance" tipKey="credit_balance" />
+                    </p>
                     <p className="text-2xl font-bold text-gray-900 mt-1">
                       {formatCurrency(selectedCustomer.creditBalance)}
                     </p>
@@ -129,7 +136,9 @@ export default function BillingPage() {
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-500">Current Period Usage</p>
+                    <p className="text-sm text-gray-500">
+                      <HeaderWithTip label="Current Period Usage" tipKey="current_period_usage" />
+                    </p>
                     <p className="text-2xl font-bold text-gray-900 mt-1">
                       {formatCurrency(totalUsageCost)}
                     </p>
@@ -143,7 +152,9 @@ export default function BillingPage() {
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-500">Plan</p>
+                    <p className="text-sm text-gray-500">
+                      <HeaderWithTip label="Plan" tipKey="plan" />
+                    </p>
                     <p className="text-2xl font-bold text-gray-900 mt-1 capitalize">
                       {selectedCustomer.planId.replace('_', ' ')}
                     </p>
@@ -158,7 +169,9 @@ export default function BillingPage() {
                 <CardContent className="pt-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-500">Commit Remaining</p>
+                      <p className="text-sm text-gray-500">
+                        <HeaderWithTip label="Commit Remaining" tipKey="commit_remaining" />
+                      </p>
                       <p className="text-2xl font-bold text-gray-900 mt-1">
                         {formatCurrency(customerContract.commitAmount - customerContract.commitUsed)}
                       </p>
@@ -179,8 +192,8 @@ export default function BillingPage() {
                   <div className="flex-1">
                     <p className="font-medium">
                       {totalUsageCost / selectedCustomer.creditBalance > 0.8
-                        ? 'Budget Alert: 80% threshold reached'
-                        : 'Budget Status'}
+                        ? <HeaderWithTip label="Budget Alert: 80% threshold reached" tipKey="budget_alert" />
+                        : <HeaderWithTip label="Budget Status" tipKey="budget_alert" />}
                     </p>
                     <p className="text-sm text-gray-500 mt-1">
                       {((totalUsageCost / selectedCustomer.creditBalance) * 100).toFixed(0)}% of credit balance used
@@ -209,13 +222,17 @@ export default function BillingPage() {
             {/* Actions Panel */}
             <Card>
               <CardHeader>
-                <CardTitle>Actions</CardTitle>
+                <CardTitle>
+                  <HeaderWithTip label="Actions" tipKey="billing_actions" />
+                </CardTitle>
                 <CardDescription>Simulate the usage-to-billing flow</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {/* Add Credits */}
                 <div className="p-4 bg-gray-50 rounded-lg">
-                  <h4 className="font-medium text-gray-900 mb-3">Purchase Credits</h4>
+                  <h4 className="font-medium text-gray-900 mb-3">
+                    <HeaderWithTip label="Purchase Credits" tipKey="purchase_credits" />
+                  </h4>
                   <div className="flex gap-2">
                     <Input
                       type="number"
@@ -232,7 +249,9 @@ export default function BillingPage() {
 
                 {/* Simulate Usage */}
                 <div className="p-4 bg-blue-50 rounded-lg">
-                  <h4 className="font-medium text-gray-900 mb-2">Simulate Usage</h4>
+                  <h4 className="font-medium text-gray-900 mb-2">
+                    <HeaderWithTip label="Simulate Usage" tipKey="simulate_usage" />
+                  </h4>
                   <p className="text-sm text-gray-600 mb-3">
                     Generate sample usage events for GLM-5.3 tokens and H100 GPU minutes
                     {batchEnabled && ', including batch inference'}
@@ -244,7 +263,9 @@ export default function BillingPage() {
 
                 {/* Generate Invoice */}
                 <div className="p-4 bg-green-50 rounded-lg">
-                  <h4 className="font-medium text-gray-900 mb-2">Generate Invoice</h4>
+                  <h4 className="font-medium text-gray-900 mb-2">
+                    <HeaderWithTip label="Generate Invoice" tipKey="generate_invoice" />
+                  </h4>
                   <p className="text-sm text-gray-600 mb-3">
                     Rate usage, apply credits, and create invoice with line items
                   </p>
@@ -263,7 +284,9 @@ export default function BillingPage() {
             {/* Credit Ledger */}
             <Card>
               <CardHeader>
-                <CardTitle>Credit Ledger</CardTitle>
+                <CardTitle>
+                  <HeaderWithTip label="Credit Ledger" tipKey="credit_ledger" />
+                </CardTitle>
                 <CardDescription>Double-entry transaction history</CardDescription>
               </CardHeader>
               <CardContent>
@@ -306,17 +329,19 @@ export default function BillingPage() {
           {customerUsage.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Usage Events</CardTitle>
+                <CardTitle>
+                  <HeaderWithTip label="Usage Events" tipKey="usage_events" />
+                </CardTitle>
                 <CardDescription>Rated usage for the current period</CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Meter</TableHead>
-                      <TableHead>Dimensions</TableHead>
-                      <TableHead className="text-right">Quantity</TableHead>
-                      <TableHead className="text-right">Rated Amount</TableHead>
+                      <TableHead><HeaderWithTip label="Meter" tipKey="meter" /></TableHead>
+                      <TableHead><HeaderWithTip label="Dimensions" tipKey="dimensions" /></TableHead>
+                      <TableHead className="text-right"><HeaderWithTip label="Quantity" tipKey="quantity" className="justify-end" /></TableHead>
+                      <TableHead className="text-right"><HeaderWithTip label="Rated Amount" tipKey="rated_amount" className="justify-end" /></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -347,7 +372,9 @@ export default function BillingPage() {
                   <div className="mt-4 p-4 bg-green-50 rounded-lg">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="font-medium text-green-800">Batch Inference Savings</p>
+                        <p className="font-medium text-green-800">
+                          <HeaderWithTip label="Batch Inference Savings" tipKey="customer_saves" />
+                        </p>
                         <p className="text-sm text-green-600">
                           Customer saved 50% on batch workloads vs real-time
                         </p>
@@ -367,7 +394,7 @@ export default function BillingPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <ArrowDownRight className="w-5 h-5" />
-                Plan Change
+                <HeaderWithTip label="Plan Change" tipKey="plan_change" />
                 <Badge variant="proposed" className="text-xs">P1</Badge>
               </CardTitle>
               <CardDescription>Upgrade, downgrade with proration</CardDescription>
@@ -375,13 +402,17 @@ export default function BillingPage() {
             <CardContent>
               <div className="flex items-center gap-4">
                 <div className="flex-1">
-                  <p className="text-sm text-gray-500 mb-1">Current Plan</p>
+                  <p className="text-sm text-gray-500 mb-1">
+                    <HeaderWithTip label="Current Plan" tipKey="current_plan" />
+                  </p>
                   <p className="font-semibold capitalize">{selectedCustomer?.planId?.replace('_', ' ')}</p>
                 </div>
                 <ArrowRight className="w-5 h-5 text-gray-400" />
                 <div className="flex-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <HeaderWithTip label="New Plan" tipKey="new_plan" />
+                  </label>
                   <Select
-                    label="New Plan"
                     options={plans.map(p => ({ value: p.id, label: p.name }))}
                     value={selectedCustomer?.planId ?? ''}
                     onChange={(e) => {
@@ -392,9 +423,12 @@ export default function BillingPage() {
                     className="w-full"
                   />
                 </div>
-                <Button variant="outline" disabled>
-                  Preview Proration
-                </Button>
+                <span className="inline-flex items-center gap-1.5">
+                  <Button variant="outline" disabled>
+                    Preview Proration
+                  </Button>
+                  <HeaderWithTip label="" tipKey="preview_proration" />
+                </span>
               </div>
               <p className="text-xs text-gray-500 mt-3">
                 Proration calculated mid-cycle. Upgrade credits immediately, downgrade at cycle end.
@@ -407,7 +441,7 @@ export default function BillingPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileWarning className="w-5 h-5" />
-                Credit Notes & Disputes
+                <HeaderWithTip label="Credit Notes & Disputes" tipKey="credit_notes_disputes" />
                 <Badge variant="proposed" className="text-xs">P1</Badge>
               </CardTitle>
               <CardDescription>Request credits with approval workflow</CardDescription>
@@ -456,7 +490,9 @@ export default function BillingPage() {
               
               {customerInvoices.length > 0 && (
                 <div className="mt-4 p-4 bg-blue-50 rounded-lg">
-                  <h4 className="font-medium text-blue-900 mb-2">Request Credit Note</h4>
+                  <h4 className="font-medium text-blue-900 mb-2">
+                    <HeaderWithTip label="Request Credit Note" tipKey="request_credit_note" />
+                  </h4>
                   <div className="flex gap-2">
                     <Input type="number" placeholder="Amount" defaultValue="100" className="w-24" />
                     <Input placeholder="Reason" defaultValue="Service disruption" className="flex-1" />
@@ -480,7 +516,7 @@ export default function BillingPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  Invoices
+                  <HeaderWithTip label="Invoices" tipKey="invoices" />
                   <Badge variant="proposed" className="text-xs">P1</Badge>
                 </CardTitle>
                 <CardDescription>Multi-entity, multi-currency invoicing</CardDescription>
@@ -515,11 +551,11 @@ export default function BillingPage() {
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Description</TableHead>
-                            <TableHead className="text-right">Qty</TableHead>
-                            <TableHead className="text-right">List Price</TableHead>
-                            <TableHead className="text-right">Discounts</TableHead>
-                            <TableHead className="text-right">Total</TableHead>
+                            <TableHead><HeaderWithTip label="Description" tipKey="description" /></TableHead>
+                            <TableHead className="text-right"><HeaderWithTip label="Qty" tipKey="qty" className="justify-end" /></TableHead>
+                            <TableHead className="text-right"><HeaderWithTip label="List Price" tipKey="list_price" className="justify-end" /></TableHead>
+                            <TableHead className="text-right"><HeaderWithTip label="Discounts" tipKey="discounts_line" className="justify-end" /></TableHead>
+                            <TableHead className="text-right"><HeaderWithTip label="Total" tipKey="invoice_total" className="justify-end" /></TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -561,21 +597,29 @@ export default function BillingPage() {
                       </Table>
                       <div className="mt-4 pt-4 border-t space-y-2">
                         <div className="flex justify-between">
-                          <span className="text-gray-500">Subtotal</span>
+                          <span className="text-gray-500">
+                            <HeaderWithTip label="Subtotal" tipKey="subtotal" />
+                          </span>
                           <span>{formatCurrency(invoice.subtotal)}</span>
                         </div>
                         {invoice.creditsApplied > 0 && (
                           <div className="flex justify-between text-green-600">
-                            <span>Credits Applied</span>
+                            <span>
+                              <HeaderWithTip label="Credits Applied" tipKey="credits_applied" />
+                            </span>
                             <span>-{formatCurrency(invoice.creditsApplied)}</span>
                           </div>
                         )}
                         <div className="flex justify-between">
-                          <span className="text-gray-500">Tax (8.75%)</span>
+                          <span className="text-gray-500">
+                            <HeaderWithTip label="Tax (8.75%)" tipKey="tax" />
+                          </span>
                           <span>{formatCurrency(invoice.tax)}</span>
                         </div>
                         <div className="flex justify-between font-bold text-lg pt-2 border-t">
-                          <span>Total</span>
+                          <span>
+                            <HeaderWithTip label="Total" tipKey="invoice_total" />
+                          </span>
                           <span>{formatCurrency(invoice.total)}</span>
                         </div>
                       </div>
