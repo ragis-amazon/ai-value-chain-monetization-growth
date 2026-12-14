@@ -8,6 +8,7 @@ import {
   compareShadowInvoices,
   computeTrackProgress,
   computeOnboardingReadiness,
+  formatTimeToFirstInvoice,
   validateMeterEvent,
   emptyOnboardingProgress,
   ONBOARDING_TRACKS,
@@ -121,12 +122,15 @@ describe('shadow billing', () => {
 });
 
 describe('onboarding readiness', () => {
-  it('starts empty with blockers and multi-day estimate', () => {
+  it('starts empty with remaining steps and multi-day estimate', () => {
     const readiness = computeOnboardingReadiness(emptyOnboardingProgress());
     expect(readiness.score).toBe(0);
     expect(readiness.tracksComplete).toBe(0);
     expect(readiness.blockers.length).toBeGreaterThan(0);
+    expect(readiness.remainingFocusedHours).toBeGreaterThanOrEqual(1);
     expect(readiness.timeToFirstInvoiceDays).toBeGreaterThanOrEqual(1);
+    expect(formatTimeToFirstInvoice(readiness)).toMatch(/focused hour/);
+    expect(formatTimeToFirstInvoice(readiness)).toMatch(/working day/);
   });
 
   it('reaches 100% when all items complete', () => {
@@ -138,6 +142,8 @@ describe('onboarding readiness', () => {
     expect(readiness.score).toBe(100);
     expect(readiness.tracksComplete).toBe(ONBOARDING_TRACKS.length);
     expect(readiness.blockers).toHaveLength(0);
+    expect(readiness.remainingMinutes).toBe(0);
+    expect(formatTimeToFirstInvoice(readiness)).toMatch(/Ready/);
   });
 
   it('computes track progress percent', () => {

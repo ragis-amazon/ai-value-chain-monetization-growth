@@ -510,8 +510,12 @@ export function computeOnboardingReadiness(
   tracks: OnboardingTrack[] = ONBOARDING_TRACKS
 ): {
   score: number;
+  /** Critical-path checklist items still open (UI: "Remaining steps"). */
   blockers: { trackId: OnboardingTrackId; itemId: string; label: string }[];
-  /** North-star: estimated calendar days to first invoice from remaining work. */
+  remainingMinutes: number;
+  /** Focused hours of remaining checklist work (rounded up). */
+  remainingFocusedHours: number;
+  /** Working days at ~4 focused hours/day (rounded up; 0 when done). */
   timeToFirstInvoiceDays: number;
   tracksComplete: number;
 } {
@@ -528,7 +532,7 @@ export function computeOnboardingReadiness(
         weightedDone += item.estimatedMinutes;
       } else {
         remainingMinutes += item.estimatedMinutes;
-        // Critical path blockers for first invoice
+        // Critical-path remaining steps for first invoice
         if (
           ['pricing-preview', 'cust-cutover', 'meter-live', 'new-first-invoice'].includes(item.id) ||
           (track.id === 'pricing' && item.id === 'pricing-validate') ||
@@ -541,14 +545,38 @@ export function computeOnboardingReadiness(
   }
 
   const score = weightedTotal === 0 ? 100 : Math.round((weightedDone / weightedTotal) * 100);
-  // Assume ~4 focused hours/day of onboarding work
-  const timeToFirstInvoiceDays = Math.max(1, Math.ceil(remainingMinutes / (4 * 60)));
+  const remainingFocusedHours =
+    remainingMinutes === 0 ? 0 : Math.max(1, Math.ceil(remainingMinutes / 60));
+  // Assume ~4 focused hours per working day
+  const timeToFirstInvoiceDays =
+    remainingMinutes === 0 ? 0 : Math.max(1, Math.ceil(remainingMinutes / (4 * 60)));
   const tracksComplete = tracks.filter((t) => {
     const completed = new Set(progressByTrack[t.id]?.completedItemIds ?? []);
     return t.items.every((i) => completed.has(i.id));
   }).length;
 
-  return { score, blockers, timeToFirstInvoiceDays, tracksComplete };
+  return {
+    score,
+    blockers,
+    remainingMinutes,
+    remainingFocusedHours,
+    timeToFirstInvoiceDays,
+    tracksComplete,
+  };
+}
+
+/** Human-readable north-star label, e.g. "~8 focused hours (about 2 working days)". */
+export function formatTimeToFirstInvoice(readiness: {
+  remainingMinutes: number;
+  remainingFocusedHours: number;
+  timeToFirstInvoiceDays: number;
+}): string {
+  if (readiness.remainingMinutes <= 0) return 'Ready — no remaining setup work';
+  const hours = readiness.remainingFocusedHours;
+  const days = readiness.timeToFirstInvoiceDays;
+  const hourLabel = hours === 1 ? '1 focused hour' : `${hours} focused hours`;
+  const dayLabel = days === 1 ? '1 working day' : `${days} working days`;
+  return `~${hourLabel} (about ${dayLabel})`;
 }
 
 /** Sample usage event validation for metering track. */

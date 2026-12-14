@@ -376,9 +376,9 @@ export const GLOSSARY = {
   onboarding_readiness:
     'Weighted completion of onboarding checklist items by estimated minutes. 100% means every track item is done.',
   time_to_first_invoice:
-    'North-star estimate of calendar days until the first production invoice, from remaining checklist minutes at ~4 focused hours/day.',
+    'North-star estimate of remaining setup effort until the first production invoice, shown as focused hours and approximate working days (~4 focused hours/day).',
   onboarding_blockers:
-    'Critical-path checklist items still open (pricing validation/preview, metering tests, cutover, first-invoice dry-run).',
+    'Critical-path checklist items still open (pricing validation/preview, metering tests, cutover, first-invoice dry-run). Shown as Remaining steps — not errors.',
   onboarding_track_pricing:
     'Pricing setup track: inference templates or CSV import → column mapping → validation → price book preview.',
   onboarding_track_customers:

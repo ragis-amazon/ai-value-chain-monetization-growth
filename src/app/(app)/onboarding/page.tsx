@@ -29,6 +29,7 @@ import {
   compareShadowInvoices,
   computeTrackProgress,
   computeOnboardingReadiness,
+  formatTimeToFirstInvoice,
   validateMeterEvent,
   SAMPLE_SHADOW_LEGACY,
   SAMPLE_SHADOW_PLATFORM,
@@ -46,7 +47,7 @@ import {
   Users,
   ShoppingCart,
   Radio,
-  AlertTriangle,
+  ListTodo,
   Clock,
   Target,
   ExternalLink,
@@ -266,12 +267,27 @@ export default function OnboardingPage() {
     }
   };
 
+  const downloadSelectedTemplate = () => {
+    const csv = sampleInferencePriceListCsv(selectedTemplateId);
+    const tpl =
+      INFERENCE_PRICING_TEMPLATES.find((t) => t.id === selectedTemplateId) ??
+      INFERENCE_PRICING_TEMPLATES[0];
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${tpl.id.replace(/^tpl-/, 'price-list-')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const timeToFirstLabel = formatTimeToFirstInvoice(readiness);
+
   return (
-    <div className="p-8 max-w-6xl">
+    <div className="p-8 max-w-6xl pb-36">
       <div className="mb-8">
         <div className="flex flex-wrap items-center gap-3 mb-2">
           <h1 className="text-2xl font-bold text-gray-900">Client onboarding</h1>
-          <Badge variant="proposed">P0</Badge>
         </div>
         <p className="text-gray-500 max-w-3xl">
           Guided setup for an inference provider adopting this platform — progressive tracks,
@@ -302,29 +318,29 @@ export default function OnboardingPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-gray-900 flex items-center gap-2">
-              <Clock className="w-6 h-6 text-indigo-500" />
-              {readiness.timeToFirstInvoiceDays}d
+            <p className="text-sm font-semibold text-gray-900 flex items-start gap-2 leading-snug">
+              <Clock className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+              <span>{timeToFirstLabel}</span>
             </p>
-            <p className="text-xs text-gray-500 mt-1">Est. at ~4 focused hours/day</p>
+            <p className="text-xs text-gray-500 mt-2">Assumes ~4 focused hours per working day</p>
           </CardContent>
         </Card>
         <Card className="md:col-span-2">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-gray-500">
-              <HeaderWithTip label="Blockers" tipKey="onboarding_blockers" />
+              <HeaderWithTip label="Remaining steps" tipKey="onboarding_blockers" />
             </CardTitle>
           </CardHeader>
           <CardContent>
             {readiness.blockers.length === 0 ? (
               <p className="text-sm text-green-700 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4" /> No critical-path blockers
+                <CheckCircle2 className="w-4 h-4" /> No critical-path steps remaining
               </p>
             ) : (
               <ul className="space-y-1">
                 {readiness.blockers.slice(0, 4).map((b) => (
-                  <li key={b.itemId} className="text-sm text-amber-800 flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                  <li key={b.itemId} className="text-sm text-gray-700 flex items-start gap-2">
+                    <ListTodo className="w-4 h-4 mt-0.5 shrink-0 text-gray-400" />
                     <button
                       type="button"
                       className="text-left underline-offset-2 hover:underline"
@@ -526,13 +542,13 @@ export default function OnboardingPage() {
                           }}
                         />
                       </label>
-                      <a
-                        href="/samples/price-list-inference.csv"
+                      <button
+                        type="button"
                         className="text-sm text-indigo-600 underline underline-offset-2"
-                        download
+                        onClick={downloadSelectedTemplate}
                       >
                         Download sample
-                      </a>
+                      </button>
                     </div>
                     <textarea
                       className="w-full h-36 font-mono text-xs border rounded-md p-3"
