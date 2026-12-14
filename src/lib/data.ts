@@ -708,7 +708,7 @@ export const DEMO_STEPS: DemoStep[] = [
     id: 'step-6',
     title: 'Executive Walkthrough',
     description:
-      'Close the loop: price book → MegaCorp $500K quote → approval → billing → invoice → margin admin, then priorities for Baseten.',
+      'Close the loop: price book → MegaCorp $500K quote → approval → billing → invoice → margin admin, then priorities for your inference platform.',
     route: '/walkthrough',
     duration: '0:45',
     completed: false,

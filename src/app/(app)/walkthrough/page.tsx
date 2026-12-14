@@ -84,7 +84,7 @@ export default function WalkthroughPage() {
           <HeaderWithTip label="Closing path for the demo" tipKey="executive_walkthrough" />
           {' — '}
           from the price-book problem through a seeded $500K MegaCorp deal to billing and margin,
-          then what to do first at Baseten.
+          then what to do first at your inference platform.
         </p>
       </div>
 
@@ -137,7 +137,7 @@ export default function WalkthroughPage() {
         <CardHeader>
           <CardTitle>
             <HeaderWithTip
-              label="What I'd do first at Baseten"
+              label="What I'd do first at your inference platform"
               tipKey="walkthrough_priorities"
             />
           </CardTitle>
