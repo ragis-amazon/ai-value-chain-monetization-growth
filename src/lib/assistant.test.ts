@@ -96,5 +96,7 @@ describe('assistant fallback', () => {
     const reply = buildAssistantReply('asdf qwerty zxcv purple elephant ballet');
     expect(reply.kind).toBe('fallback');
     expect(reply.related?.length).toBeGreaterThanOrEqual(2);
+    // Suggestions appear only as related chips — not duplicated in steps
+    expect(reply.steps ?? []).toEqual([]);
   });
 });

@@ -716,7 +716,8 @@ export function buildAssistantReply(query: string): AssistantReply {
     answer:
       "I couldn't match that precisely — try one of these topics, or ask about quotes, pricing, billing, or onboarding.",
     related: suggestions.map((t) => ({ title: t.title, href: t.href })),
-    steps: suggestions.map((t, i) => `${i + 1}. ${t.title} (${t.href})`),
+    // Suggestions are shown once as link chips via `related` — no duplicate steps list.
+    steps: [],
   };
 }
 

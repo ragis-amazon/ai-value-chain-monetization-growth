@@ -140,7 +140,9 @@ export function DashboardAssistant() {
                           ))}
                         </ul>
                       )}
-                      {turn.reply?.steps && turn.reply.steps.length > 0 && (
+                      {turn.reply?.kind !== 'fallback' &&
+                        turn.reply?.steps &&
+                        turn.reply.steps.length > 0 && (
                         <ol className="list-decimal space-y-1 pl-4 text-xs text-gray-600">
                           {turn.reply.steps.map((step) => (
                             <li key={step}>{step.replace(/^\d+\.\s*/, '')}</li>
