@@ -17,6 +17,14 @@ import {
   getGroupedCatalog,
   ALL_PRICES,
   FX_RATES,
+  calculateEffectiveDiscount,
+  calculateGrossMargin,
+  calculateDiscountLeakage,
+  getApprovalTier,
+  checkDiscountFloor,
+  generateMarginWaterfall,
+  DEFAULT_APPROVAL_THRESHOLDS,
+  DEFAULT_DISCOUNT_FLOORS,
 } from './data';
 
 describe('calculateEffectivePrice', () => {
@@ -610,5 +618,171 @@ describe('Product Catalog Builder', () => {
     const commit = catalog.find(p => p.productFamily === 'commit');
     expect(reserved?.hasTerms).toBe(true);
     expect(commit?.hasTerms).toBe(true);
+  });
+});
+
+describe('Pricing Admin Math', () => {
+  describe('calculateEffectiveDiscount', () => {
+    it('returns 0 when list equals realized', () => {
+      expect(calculateEffectiveDiscount(1000, 1000)).toBe(0);
+    });
+
+    it('calculates discount percent correctly', () => {
+      expect(calculateEffectiveDiscount(1000, 800)).toBeCloseTo(20, 5);
+    });
+
+    it('returns 0 when list revenue is 0', () => {
+      expect(calculateEffectiveDiscount(0, 0)).toBe(0);
+    });
+
+    it('handles full discount', () => {
+      expect(calculateEffectiveDiscount(500, 0)).toBe(100);
+    });
+  });
+
+  describe('calculateGrossMargin', () => {
+    it('computes margin dollars and percent', () => {
+      const result = calculateGrossMargin(1000, 400);
+      expect(result.margin).toBe(600);
+      expect(result.marginPercent).toBeCloseTo(60, 5);
+    });
+
+    it('handles zero revenue', () => {
+      const result = calculateGrossMargin(0, 0);
+      expect(result.margin).toBe(0);
+      expect(result.marginPercent).toBe(0);
+    });
+
+    it('handles negative margin', () => {
+      const result = calculateGrossMargin(100, 150);
+      expect(result.margin).toBe(-50);
+      expect(result.marginPercent).toBeCloseTo(-50, 5);
+    });
+  });
+
+  describe('calculateDiscountLeakage', () => {
+    it('returns 0 when discount is within policy', () => {
+      expect(calculateDiscountLeakage(15, 20, 100000)).toBe(0);
+    });
+
+    it('returns 0 when discount equals policy max', () => {
+      expect(calculateDiscountLeakage(20, 20, 100000)).toBe(0);
+    });
+
+    it('calculates excess discount dollars', () => {
+      // 25% actual vs 20% policy on $100k = 5% excess = $5,000
+      expect(calculateDiscountLeakage(25, 20, 100000)).toBeCloseTo(5000, 5);
+    });
+
+    it('scales with deal size', () => {
+      expect(calculateDiscountLeakage(30, 20, 50000)).toBeCloseTo(5000, 5);
+    });
+  });
+
+  describe('getApprovalTier', () => {
+    it('returns rep tier for low discounts', () => {
+      const result = getApprovalTier(5, 10000, DEFAULT_APPROVAL_THRESHOLDS);
+      expect(result?.tier).toBe('rep');
+      expect(result?.requiresSecondary).toBe(false);
+    });
+
+    it('returns manager tier for mid discounts with sufficient TCV', () => {
+      const result = getApprovalTier(15, 60000, DEFAULT_APPROVAL_THRESHOLDS);
+      expect(result?.tier).toBe('manager');
+    });
+
+    it('returns deal desk for higher discounts', () => {
+      const result = getApprovalTier(25, 150000, DEFAULT_APPROVAL_THRESHOLDS);
+      expect(result?.tier).toBe('deal_desk');
+      expect(result?.requiresSecondary).toBe(true);
+    });
+
+    it('returns CFO for discounts above all thresholds', () => {
+      const result = getApprovalTier(45, 600000, DEFAULT_APPROVAL_THRESHOLDS);
+      expect(result?.tier).toBe('cfo');
+    });
+
+    it('skips tiers whose TCV floor is not met', () => {
+      // 15% would be manager, but TCV of 10k is below manager's 50k floor
+      // Should fall through — rep max is 10, so 15 exceeds rep; manager needs TCV floor
+      const result = getApprovalTier(15, 10000, DEFAULT_APPROVAL_THRESHOLDS);
+      // With TCV too low for manager, it continues searching higher tiers
+      // deal_desk needs 100k TCV, cfo needs 500k — none match, falls to CFO fallback
+      expect(result?.tier).toBe('cfo');
+    });
+  });
+
+  describe('checkDiscountFloor', () => {
+    it('passes when price meets global margin floor', () => {
+      const result = checkDiscountFloor('H100', 'dedicated_inference', 0.10833, 0.10, 0.065, DEFAULT_DISCOUNT_FLOORS);
+      // margin = (0.10 - 0.065) / 0.10 = 35% — at global floor; family floor is 30%
+      // SKU H100 has min_price floor of 0.065, proposed is 0.10 so OK
+      expect(result.violated).toBe(false);
+    });
+
+    it('flags SKU min_price violations', () => {
+      const result = checkDiscountFloor('H100', 'dedicated_inference', 0.10833, 0.05, 0.065, DEFAULT_DISCOUNT_FLOORS);
+      expect(result.violated).toBe(true);
+      expect(result.reason).toMatch(/below minimum/i);
+    });
+
+    it('flags family margin floor violations', () => {
+      // model_apis floor is 45% min margin
+      // proposed 1.00 with cogs 0.56 → margin 44%
+      const result = checkDiscountFloor('glm_5_3', 'model_apis', 1.40, 1.00, 0.56, DEFAULT_DISCOUNT_FLOORS);
+      // glm_5_3 has SKU floor of 50% min margin — 44% violates
+      expect(result.violated).toBe(true);
+      expect(result.reason).toMatch(/margin/i);
+    });
+
+    it('respects disabled floors', () => {
+      const floors = DEFAULT_DISCOUNT_FLOORS.map(f =>
+        f.scopeId === 'H100' ? { ...f, enabled: false } : f
+      );
+      // Below H100 min_price but floor disabled — should pass SKU check
+      // Family floor 30%: (0.05 - 0.065)/0.05 = negative → still violates family
+      const result = checkDiscountFloor('H100', 'dedicated_inference', 0.10833, 0.05, 0.065, floors);
+      expect(result.violated).toBe(true); // family/global still apply
+    });
+  });
+
+  describe('generateMarginWaterfall', () => {
+    it('builds waterfall from list to gross margin', () => {
+      const waterfall = generateMarginWaterfall(100000, 15000, 10, 40000);
+      expect(waterfall[0].label).toBe('List Revenue');
+      expect(waterfall[0].cumulative).toBe(100000);
+      expect(waterfall[waterfall.length - 1].label).toBe('Gross Margin');
+      // After line discounts: 85000; overall 10%: 76500; COGS 40000 → GM 36500
+      expect(waterfall[waterfall.length - 1].cumulative).toBeCloseTo(36500, 0);
+    });
+
+    it('includes deduction steps', () => {
+      const waterfall = generateMarginWaterfall(50000, 5000, 0, 20000);
+      const labels = waterfall.map(w => w.label);
+      expect(labels).toContain('Line Discounts');
+      expect(labels).toContain('COGS');
+      expect(labels).toContain('Net Revenue');
+    });
+  });
+
+  describe('calculateQuoteTotals with custom margin floor', () => {
+    it('uses custom margin floor from pricing admin', () => {
+      const lineItems = [
+        { listPrice: 100, quantity: 10, discountPercent: 50, total: 500, cogs: 40 },
+      ];
+      // Margin: (500 - 400) / 500 = 20%
+      const result = calculateQuoteTotals(lineItems, 0, 0, 20, 40);
+      expect(result.approvalRequired).toBe(true);
+      expect(result.approvalReasons.some(r => r.includes('40% floor'))).toBe(true);
+    });
+
+    it('does not flag margin when above custom floor', () => {
+      const lineItems = [
+        { listPrice: 100, quantity: 10, discountPercent: 10, total: 900, cogs: 20 },
+      ];
+      // Margin: (900 - 200) / 900 ≈ 78%
+      const result = calculateQuoteTotals(lineItems, 0, 0, 20, 35);
+      expect(result.approvalReasons.some(r => r.includes('margin'))).toBe(false);
+    });
   });
 });

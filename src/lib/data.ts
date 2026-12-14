@@ -16,6 +16,14 @@ import {
   DiscountLeakage,
   SalesforceOpportunity,
   Currency,
+  PriceVersion,
+  PriceChangeLog,
+  ApprovalThreshold,
+  DiscountFloor,
+  CostSettings,
+  CustomerUsageRecord,
+  DiscountAnalyticsData,
+  ProductLine,
 } from './types';
 
 // FX rates (P1: Multi-currency)
@@ -593,6 +601,16 @@ export const DEMO_STEPS: DemoStep[] = [
     isDeepDive: true,
     priority: 'P1',
   },
+  {
+    id: 'step-dd-5',
+    title: 'Deep Dive: Pricing & Margin Admin',
+    description: 'Manage pricing, discount settings, costs, and see margin analytics by product and customer.',
+    route: '/pricing-admin',
+    duration: '1:00',
+    completed: false,
+    isDeepDive: true,
+    priority: 'P1',
+  },
 ];
 
 // Helper to calculate effective price with modifiers
@@ -983,7 +1001,8 @@ export function calculateQuoteTotals(
   lineItems: { listPrice: number; quantity: number; discountPercent: number; total: number; termMonths?: number; cogs?: number }[],
   overallDiscount: number,
   commitAmount: number,
-  discountThreshold: number = 20
+  discountThreshold: number = 20,
+  marginFloor: number = 35
 ): { 
   subtotal: number; 
   totalDiscount: number; 
@@ -1035,8 +1054,8 @@ export function calculateQuoteTotals(
   }
   
   // Check margin floor
-  if (marginPercent < 35) {
-    approvalReasons.push(`Estimated margin ${marginPercent}% below 35% floor`);
+  if (marginPercent < marginFloor) {
+    approvalReasons.push(`Estimated margin ${marginPercent}% below ${marginFloor}% floor`);
   }
   
   return {
@@ -1048,4 +1067,493 @@ export function calculateQuoteTotals(
     approvalRequired: approvalReasons.length > 0,
     approvalReasons,
   };
+}
+
+// =====================================================
+// PRICING ADMIN DATA (Illustrative)
+// =====================================================
+
+// Default approval thresholds
+export const DEFAULT_APPROVAL_THRESHOLDS: ApprovalThreshold[] = [
+  { id: 'tier-rep', tier: 'rep', tierLabel: 'Sales Rep', maxDiscount: 10, requiresSecondary: false },
+  { id: 'tier-manager', tier: 'manager', tierLabel: 'Sales Manager', maxDiscount: 20, tcvFloor: 50000, requiresSecondary: false },
+  { id: 'tier-deal-desk', tier: 'deal_desk', tierLabel: 'Deal Desk', maxDiscount: 30, tcvFloor: 100000, requiresSecondary: true },
+  { id: 'tier-cfo', tier: 'cfo', tierLabel: 'CFO', maxDiscount: 50, tcvFloor: 500000, requiresSecondary: true },
+];
+
+// Default discount floors
+export const DEFAULT_DISCOUNT_FLOORS: DiscountFloor[] = [
+  { id: 'floor-global', scope: 'global', type: 'min_margin', value: 35, enabled: true },
+  { id: 'floor-gpu', scope: 'family', scopeId: 'dedicated_inference', scopeName: 'Dedicated Inference', type: 'min_margin', value: 30, enabled: true },
+  { id: 'floor-model-apis', scope: 'family', scopeId: 'model_apis', scopeName: 'Model APIs', type: 'min_margin', value: 45, enabled: true },
+  { id: 'floor-h100', scope: 'sku', scopeId: 'H100', scopeName: 'H100', type: 'min_price', value: 0.065, enabled: true },
+  { id: 'floor-glm53', scope: 'sku', scopeId: 'glm_5_3', scopeName: 'GLM-5.3', type: 'min_margin', value: 50, enabled: true },
+];
+
+// Default cost settings
+export const DEFAULT_COST_SETTINGS: CostSettings = {
+  gpuCosts: [
+    { gpuType: 'L4', costPerHour: 0.48, utilization: 72 },
+    { gpuType: 'A10G', costPerHour: 0.72, utilization: 68 },
+    { gpuType: 'H100_MIG', costPerHour: 2.28, utilization: 75 },
+    { gpuType: 'A100', costPerHour: 2.40, utilization: 70 },
+    { gpuType: 'RTX_PRO_6000', costPerHour: 2.40, utilization: 65 },
+    { gpuType: 'H100', costPerHour: 3.90, utilization: 78 },
+    { gpuType: 'B200', costPerHour: 6.00, utilization: 82 },
+  ],
+  tokenServingCosts: [
+    { model: 'gpt_oss_120b', inputCostPer1M: 0.04, outputCostPer1M: 0.20 },
+    { model: 'deepseek_v4_flash', inputCostPer1M: 0.12, outputCostPer1M: 0.48 },
+    { model: 'nemotron_3_ultra', inputCostPer1M: 0.24, outputCostPer1M: 0.96 },
+    { model: 'glm_5_3', inputCostPer1M: 0.56, outputCostPer1M: 1.76 },
+    { model: 'kimi_k3', inputCostPer1M: 1.20, outputCostPer1M: 6.00 },
+  ],
+  overheadAllocation: [
+    { productFamily: 'model_apis', overheadPercent: 8 },
+    { productFamily: 'dedicated_inference', overheadPercent: 12 },
+    { productFamily: 'training', overheadPercent: 10 },
+    { productFamily: 'sandboxes', overheadPercent: 15 },
+    { productFamily: 'serverless_loops', overheadPercent: 8 },
+    { productFamily: 'grid', overheadPercent: 6 },
+  ],
+  defaultMarginFloor: 35,
+};
+
+// Sample price change log
+export const SAMPLE_PRICE_CHANGE_LOG: PriceChangeLog[] = [
+  { id: 'log-1', priceId: 'gpu-h100', timestamp: '2024-11-01T10:00:00Z', user: 'Sarah Chen', action: 'update', field: 'unitAmount', oldValue: 0.11500, newValue: 0.10833, note: 'Competitive adjustment' },
+  { id: 'log-2', priceId: 'model-glm53-in', timestamp: '2024-10-15T14:30:00Z', user: 'Mike Johnson', action: 'create', note: 'New GLM-5.3 model launch' },
+  { id: 'log-3', priceId: 'gpu-b200', timestamp: '2024-10-01T09:00:00Z', user: 'Emily Davis', action: 'publish', note: 'B200 GA launch' },
+  { id: 'log-4', priceId: 'gpu-l4', timestamp: '2024-09-15T11:00:00Z', user: 'Sarah Chen', action: 'bulk_update', field: 'tiers', note: '+5% across GPU family' },
+  { id: 'log-5', priceId: 'model-kimi-in', timestamp: '2024-09-01T16:00:00Z', user: 'Mike Johnson', action: 'update', field: 'unitAmount', oldValue: 2.80, newValue: 3.00, note: 'Premium pricing adjustment' },
+];
+
+// Sample customers with detailed usage for analytics (illustrative)
+export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
+  {
+    customerId: 'cust-3',
+    customerName: 'MegaCorp Enterprise',
+    segment: 'enterprise',
+    rep: 'Sarah Chen',
+    products: [
+      { sku: 'H100', productFamily: 'dedicated_inference', listRevenue: 95000, realizedRevenue: 76000, cogs: 45600, volume: 14000, unit: 'GPU-hours', discountPercent: 20 },
+      { sku: 'glm_5_3', productFamily: 'model_apis', listRevenue: 42000, realizedRevenue: 35700, cogs: 14280, volume: 30, unit: 'M tokens', discountPercent: 15 },
+      { sku: 'kimi_k3', productFamily: 'model_apis', listRevenue: 18000, realizedRevenue: 15300, cogs: 6120, volume: 6, unit: 'M tokens', discountPercent: 15 },
+      { sku: 'B200', productFamily: 'training', listRevenue: 12000, realizedRevenue: 10200, cogs: 6000, volume: 1200, unit: 'GPU-hours', discountPercent: 15 },
+    ],
+    totalListRevenue: 167000,
+    totalRealizedRevenue: 137200,
+    totalCogs: 72000,
+    grossMargin: 65200,
+    grossMarginPercent: 47.5,
+    effectiveDiscount: 17.8,
+    commitAmount: 500000,
+    commitUsed: 150000,
+    commitUtilization: 30,
+    monthlyTrend: [
+      { month: '2024-07', revenue: 18500, margin: 46 },
+      { month: '2024-08', revenue: 21200, margin: 47 },
+      { month: '2024-09', revenue: 24800, margin: 48 },
+      { month: '2024-10', revenue: 28700, margin: 47 },
+      { month: '2024-11', revenue: 32500, margin: 48 },
+      { month: '2024-12', revenue: 11500, margin: 49 },
+    ],
+  },
+  {
+    customerId: 'cust-2',
+    customerName: 'DataFlow Inc',
+    segment: 'startup',
+    rep: 'Mike Johnson',
+    products: [
+      { sku: 'A100', productFamily: 'dedicated_inference', listRevenue: 4800, realizedRevenue: 4320, cogs: 2160, volume: 1200, unit: 'GPU-hours', discountPercent: 10 },
+      { sku: 'deepseek_v4_flash', productFamily: 'model_apis', listRevenue: 3600, realizedRevenue: 3240, cogs: 1296, volume: 12, unit: 'M tokens', discountPercent: 10 },
+      { sku: 'vcpu', productFamily: 'sandboxes', listRevenue: 655, realizedRevenue: 590, cogs: 250, volume: 10000, unit: 'vCPU-hours', discountPercent: 10 },
+    ],
+    totalListRevenue: 9055,
+    totalRealizedRevenue: 8150,
+    totalCogs: 3706,
+    grossMargin: 4444,
+    grossMarginPercent: 54.5,
+    effectiveDiscount: 10.0,
+    monthlyTrend: [
+      { month: '2024-07', revenue: 950, margin: 52 },
+      { month: '2024-08', revenue: 1150, margin: 53 },
+      { month: '2024-09', revenue: 1380, margin: 54 },
+      { month: '2024-10', revenue: 1650, margin: 55 },
+      { month: '2024-11', revenue: 1920, margin: 55 },
+      { month: '2024-12', revenue: 1100, margin: 54 },
+    ],
+  },
+  {
+    customerId: 'cust-1',
+    customerName: 'Acme AI Labs',
+    segment: 'self_serve',
+    products: [
+      { sku: 'L4', productFamily: 'dedicated_inference', listRevenue: 280, realizedRevenue: 280, cogs: 160, volume: 330, unit: 'GPU-hours', discountPercent: 0 },
+      { sku: 'gpt_oss_120b', productFamily: 'model_apis', listRevenue: 150, realizedRevenue: 150, cogs: 60, volume: 1.5, unit: 'M tokens', discountPercent: 0 },
+    ],
+    totalListRevenue: 430,
+    totalRealizedRevenue: 430,
+    totalCogs: 220,
+    grossMargin: 210,
+    grossMarginPercent: 48.8,
+    effectiveDiscount: 0,
+    monthlyTrend: [
+      { month: '2024-07', revenue: 45, margin: 48 },
+      { month: '2024-08', revenue: 55, margin: 49 },
+      { month: '2024-09', revenue: 68, margin: 48 },
+      { month: '2024-10', revenue: 82, margin: 49 },
+      { month: '2024-11', revenue: 95, margin: 49 },
+      { month: '2024-12', revenue: 85, margin: 49 },
+    ],
+  },
+  {
+    customerId: 'cust-4',
+    customerName: 'Euro Tech GmbH',
+    segment: 'startup',
+    rep: 'Emily Davis',
+    products: [
+      { sku: 'H100', productFamily: 'dedicated_inference', listRevenue: 6500, realizedRevenue: 5850, cogs: 3510, volume: 1000, unit: 'GPU-hours', discountPercent: 10 },
+      { sku: 'nemotron_3_ultra', productFamily: 'model_apis', listRevenue: 1800, realizedRevenue: 1620, cogs: 648, volume: 3, unit: 'M tokens', discountPercent: 10 },
+    ],
+    totalListRevenue: 8300,
+    totalRealizedRevenue: 7470,
+    totalCogs: 4158,
+    grossMargin: 3312,
+    grossMarginPercent: 44.3,
+    effectiveDiscount: 10.0,
+    monthlyTrend: [
+      { month: '2024-08', revenue: 1200, margin: 43 },
+      { month: '2024-09', revenue: 1450, margin: 44 },
+      { month: '2024-10', revenue: 1700, margin: 44 },
+      { month: '2024-11', revenue: 1920, margin: 45 },
+      { month: '2024-12', revenue: 1200, margin: 44 },
+    ],
+  },
+  // Additional sample customers for richer analytics
+  {
+    customerId: 'cust-5',
+    customerName: 'TechStartup Co',
+    segment: 'startup',
+    rep: 'Mike Johnson',
+    products: [
+      { sku: 'A10G', productFamily: 'dedicated_inference', listRevenue: 2400, realizedRevenue: 2040, cogs: 1020, volume: 2000, unit: 'GPU-hours', discountPercent: 15 },
+      { sku: 'glm_5_3', productFamily: 'model_apis', listRevenue: 2800, realizedRevenue: 2380, cogs: 952, volume: 2, unit: 'M tokens', discountPercent: 15 },
+    ],
+    totalListRevenue: 5200,
+    totalRealizedRevenue: 4420,
+    totalCogs: 1972,
+    grossMargin: 2448,
+    grossMarginPercent: 55.4,
+    effectiveDiscount: 15.0,
+    monthlyTrend: [
+      { month: '2024-09', revenue: 680, margin: 54 },
+      { month: '2024-10', revenue: 820, margin: 55 },
+      { month: '2024-11', revenue: 1420, margin: 56 },
+      { month: '2024-12', revenue: 1500, margin: 55 },
+    ],
+  },
+  {
+    customerId: 'cust-6',
+    customerName: 'AIFirst Industries',
+    segment: 'enterprise',
+    rep: 'Sarah Chen',
+    products: [
+      { sku: 'H100', productFamily: 'dedicated_inference', listRevenue: 78000, realizedRevenue: 58500, cogs: 35100, volume: 12000, unit: 'GPU-hours', discountPercent: 25 },
+      { sku: 'kimi_k3', productFamily: 'model_apis', listRevenue: 45000, realizedRevenue: 33750, cogs: 13500, volume: 15, unit: 'M tokens', discountPercent: 25 },
+      { sku: 'B200', productFamily: 'training', listRevenue: 20000, realizedRevenue: 15000, cogs: 10000, volume: 2000, unit: 'GPU-hours', discountPercent: 25 },
+    ],
+    totalListRevenue: 143000,
+    totalRealizedRevenue: 107250,
+    totalCogs: 58600,
+    grossMargin: 48650,
+    grossMarginPercent: 45.4,
+    effectiveDiscount: 25.0,
+    commitAmount: 400000,
+    commitUsed: 107250,
+    commitUtilization: 26.8,
+    monthlyTrend: [
+      { month: '2024-07', revenue: 12000, margin: 44 },
+      { month: '2024-08', revenue: 15500, margin: 45 },
+      { month: '2024-09', revenue: 18200, margin: 45 },
+      { month: '2024-10', revenue: 21500, margin: 46 },
+      { month: '2024-11', revenue: 25050, margin: 45 },
+      { month: '2024-12', revenue: 15000, margin: 46 },
+    ],
+  },
+  {
+    customerId: 'cust-7',
+    customerName: 'SmallBiz Analytics',
+    segment: 'self_serve',
+    products: [
+      { sku: 'L4', productFamily: 'dedicated_inference', listRevenue: 420, realizedRevenue: 420, cogs: 240, volume: 500, unit: 'GPU-hours', discountPercent: 0 },
+    ],
+    totalListRevenue: 420,
+    totalRealizedRevenue: 420,
+    totalCogs: 240,
+    grossMargin: 180,
+    grossMarginPercent: 42.9,
+    effectiveDiscount: 0,
+    monthlyTrend: [
+      { month: '2024-10', revenue: 100, margin: 42 },
+      { month: '2024-11', revenue: 180, margin: 43 },
+      { month: '2024-12', revenue: 140, margin: 43 },
+    ],
+  },
+  {
+    customerId: 'cust-8',
+    customerName: 'GlobalML Corp',
+    segment: 'enterprise',
+    rep: 'Emily Davis',
+    products: [
+      { sku: 'B200', productFamily: 'dedicated_inference', listRevenue: 50000, realizedRevenue: 40000, cogs: 24000, volume: 5000, unit: 'GPU-hours', discountPercent: 20 },
+      { sku: 'glm_5_3', productFamily: 'model_apis', listRevenue: 28000, realizedRevenue: 22400, cogs: 8960, volume: 20, unit: 'M tokens', discountPercent: 20 },
+      { sku: 'storage', productFamily: 'sandboxes', listRevenue: 2000, realizedRevenue: 1600, cogs: 500, volume: 10000, unit: 'GiB-months', discountPercent: 20 },
+    ],
+    totalListRevenue: 80000,
+    totalRealizedRevenue: 64000,
+    totalCogs: 33460,
+    grossMargin: 30540,
+    grossMarginPercent: 47.7,
+    effectiveDiscount: 20.0,
+    commitAmount: 300000,
+    commitUsed: 64000,
+    commitUtilization: 21.3,
+    monthlyTrend: [
+      { month: '2024-08', revenue: 8500, margin: 46 },
+      { month: '2024-09', revenue: 10200, margin: 47 },
+      { month: '2024-10', revenue: 14500, margin: 48 },
+      { month: '2024-11', revenue: 18300, margin: 48 },
+      { month: '2024-12', revenue: 12500, margin: 48 },
+    ],
+  },
+];
+
+// Sample discount analytics data
+export const SAMPLE_DISCOUNT_ANALYTICS: DiscountAnalyticsData = {
+  byProduct: [
+    {
+      sku: 'H100',
+      productFamily: 'dedicated_inference',
+      avgDiscount: 18.5,
+      minDiscount: 0,
+      maxDiscount: 25,
+      dealCount: 15,
+      listRevenue: 229500,
+      realizedRevenue: 180350,
+      discountDistribution: [
+        { bucket: '0%', count: 2 },
+        { bucket: '1-10%', count: 3 },
+        { bucket: '11-20%', count: 6 },
+        { bucket: '21-30%', count: 4 },
+        { bucket: '>30%', count: 0 },
+      ],
+    },
+    {
+      sku: 'glm_5_3',
+      productFamily: 'model_apis',
+      avgDiscount: 16.2,
+      minDiscount: 0,
+      maxDiscount: 25,
+      dealCount: 12,
+      listRevenue: 72800,
+      realizedRevenue: 60480,
+      discountDistribution: [
+        { bucket: '0%', count: 1 },
+        { bucket: '1-10%', count: 2 },
+        { bucket: '11-20%', count: 7 },
+        { bucket: '21-30%', count: 2 },
+        { bucket: '>30%', count: 0 },
+      ],
+    },
+    {
+      sku: 'A100',
+      productFamily: 'dedicated_inference',
+      avgDiscount: 10.0,
+      minDiscount: 0,
+      maxDiscount: 15,
+      dealCount: 8,
+      listRevenue: 48000,
+      realizedRevenue: 43200,
+      discountDistribution: [
+        { bucket: '0%', count: 2 },
+        { bucket: '1-10%', count: 4 },
+        { bucket: '11-20%', count: 2 },
+        { bucket: '21-30%', count: 0 },
+        { bucket: '>30%', count: 0 },
+      ],
+    },
+    {
+      sku: 'kimi_k3',
+      productFamily: 'model_apis',
+      avgDiscount: 20.0,
+      minDiscount: 15,
+      maxDiscount: 25,
+      dealCount: 5,
+      listRevenue: 63000,
+      realizedRevenue: 49050,
+      discountDistribution: [
+        { bucket: '0%', count: 0 },
+        { bucket: '1-10%', count: 0 },
+        { bucket: '11-20%', count: 2 },
+        { bucket: '21-30%', count: 3 },
+        { bucket: '>30%', count: 0 },
+      ],
+    },
+    {
+      sku: 'B200',
+      productFamily: 'dedicated_inference',
+      avgDiscount: 18.8,
+      minDiscount: 15,
+      maxDiscount: 25,
+      dealCount: 6,
+      listRevenue: 82000,
+      realizedRevenue: 65200,
+      discountDistribution: [
+        { bucket: '0%', count: 0 },
+        { bucket: '1-10%', count: 0 },
+        { bucket: '11-20%', count: 4 },
+        { bucket: '21-30%', count: 2 },
+        { bucket: '>30%', count: 0 },
+      ],
+    },
+  ],
+  byCustomer: [
+    { customerId: 'cust-3', customerName: 'MegaCorp Enterprise', segment: 'enterprise', rep: 'Sarah Chen', effectiveDiscount: 17.8, dealSize: 167000, outOfPolicy: false },
+    { customerId: 'cust-6', customerName: 'AIFirst Industries', segment: 'enterprise', rep: 'Sarah Chen', effectiveDiscount: 25.0, dealSize: 143000, outOfPolicy: true, policyReason: 'Exceeds 20% threshold without CFO approval' },
+    { customerId: 'cust-8', customerName: 'GlobalML Corp', segment: 'enterprise', rep: 'Emily Davis', effectiveDiscount: 20.0, dealSize: 80000, outOfPolicy: false },
+    { customerId: 'cust-2', customerName: 'DataFlow Inc', segment: 'startup', rep: 'Mike Johnson', effectiveDiscount: 10.0, dealSize: 9055, outOfPolicy: false },
+    { customerId: 'cust-5', customerName: 'TechStartup Co', segment: 'startup', rep: 'Mike Johnson', effectiveDiscount: 15.0, dealSize: 5200, outOfPolicy: false },
+    { customerId: 'cust-4', customerName: 'Euro Tech GmbH', segment: 'startup', rep: 'Emily Davis', effectiveDiscount: 10.0, dealSize: 8300, outOfPolicy: false },
+    { customerId: 'cust-1', customerName: 'Acme AI Labs', segment: 'self_serve', effectiveDiscount: 0, dealSize: 430, outOfPolicy: false },
+    { customerId: 'cust-7', customerName: 'SmallBiz Analytics', segment: 'self_serve', effectiveDiscount: 0, dealSize: 420, outOfPolicy: false },
+  ],
+  leakageByRep: [
+    { rep: 'Sarah Chen', deals: 12, avgDiscount: 21.4, outOfPolicyDeals: 2, leakageDollars: 8500, totalRevenue: 244450 },
+    { rep: 'Mike Johnson', deals: 8, avgDiscount: 12.5, outOfPolicyDeals: 0, leakageDollars: 0, totalRevenue: 12570 },
+    { rep: 'Emily Davis', deals: 10, avgDiscount: 15.0, outOfPolicyDeals: 0, leakageDollars: 0, totalRevenue: 71470 },
+  ],
+  leakageBySegment: [
+    { segment: 'Enterprise', deals: 15, avgDiscount: 20.9, outOfPolicyDeals: 2, leakageDollars: 8500, totalRevenue: 308450 },
+    { segment: 'Startup', deals: 12, avgDiscount: 11.7, outOfPolicyDeals: 0, leakageDollars: 0, totalRevenue: 20040 },
+    { segment: 'Self-serve', deals: 8, avgDiscount: 0, outOfPolicyDeals: 0, leakageDollars: 0, totalRevenue: 850 },
+  ],
+};
+
+// Calculate effective discount
+export function calculateEffectiveDiscount(listRevenue: number, realizedRevenue: number): number {
+  if (listRevenue === 0) return 0;
+  return ((listRevenue - realizedRevenue) / listRevenue) * 100;
+}
+
+// Calculate gross margin
+export function calculateGrossMargin(revenue: number, cogs: number): { margin: number; marginPercent: number } {
+  const margin = revenue - cogs;
+  const marginPercent = revenue > 0 ? (margin / revenue) * 100 : 0;
+  return { margin, marginPercent };
+}
+
+// Calculate discount leakage (discount given beyond policy)
+export function calculateDiscountLeakage(
+  actualDiscount: number,
+  policyMaxDiscount: number,
+  dealSize: number
+): number {
+  if (actualDiscount <= policyMaxDiscount) return 0;
+  const excessDiscountPercent = actualDiscount - policyMaxDiscount;
+  return (excessDiscountPercent / 100) * dealSize;
+}
+
+// Get approval tier for discount
+export function getApprovalTier(
+  discountPercent: number,
+  tcv: number,
+  thresholds: ApprovalThreshold[]
+): { tier: string; tierLabel: string; requiresSecondary: boolean } | null {
+  const sortedThresholds = [...thresholds].sort((a, b) => a.maxDiscount - b.maxDiscount);
+  
+  for (const threshold of sortedThresholds) {
+    if (discountPercent <= threshold.maxDiscount) {
+      // Check TCV floors/ceilings
+      if (threshold.tcvFloor && tcv < threshold.tcvFloor) continue;
+      if (threshold.tcvCeiling && tcv > threshold.tcvCeiling) continue;
+      return { tier: threshold.tier, tierLabel: threshold.tierLabel, requiresSecondary: threshold.requiresSecondary ?? false };
+    }
+  }
+  
+  // If discount exceeds all thresholds, return CFO
+  const cfoTier = thresholds.find(t => t.tier === 'cfo');
+  if (cfoTier) {
+    return { tier: cfoTier.tier, tierLabel: cfoTier.tierLabel, requiresSecondary: cfoTier.requiresSecondary ?? true };
+  }
+  
+  return null;
+}
+
+// Check if discount violates floor
+export function checkDiscountFloor(
+  sku: string,
+  productFamily: ProductLine,
+  listPrice: number,
+  proposedPrice: number,
+  cogs: number,
+  floors: DiscountFloor[]
+): { violated: boolean; reason?: string; floor?: DiscountFloor } {
+  // Check SKU-specific floor first
+  const skuFloor = floors.find(f => f.enabled && f.scope === 'sku' && f.scopeId === sku);
+  if (skuFloor) {
+    if (skuFloor.type === 'min_price' && proposedPrice < skuFloor.value) {
+      return { violated: true, reason: `Price ${formatCurrency(proposedPrice)} below minimum ${formatCurrency(skuFloor.value)}`, floor: skuFloor };
+    }
+    if (skuFloor.type === 'min_margin') {
+      const margin = cogs > 0 ? ((proposedPrice - cogs) / proposedPrice) * 100 : 100;
+      if (margin < skuFloor.value) {
+        return { violated: true, reason: `Margin ${margin.toFixed(1)}% below minimum ${skuFloor.value}%`, floor: skuFloor };
+      }
+    }
+  }
+  
+  // Check family floor
+  const familyFloor = floors.find(f => f.enabled && f.scope === 'family' && f.scopeId === productFamily);
+  if (familyFloor) {
+    if (familyFloor.type === 'min_margin') {
+      const margin = cogs > 0 ? ((proposedPrice - cogs) / proposedPrice) * 100 : 100;
+      if (margin < familyFloor.value) {
+        return { violated: true, reason: `Margin ${margin.toFixed(1)}% below family minimum ${familyFloor.value}%`, floor: familyFloor };
+      }
+    }
+  }
+  
+  // Check global floor
+  const globalFloor = floors.find(f => f.enabled && f.scope === 'global');
+  if (globalFloor && globalFloor.type === 'min_margin') {
+    const margin = cogs > 0 ? ((proposedPrice - cogs) / proposedPrice) * 100 : 100;
+    if (margin < globalFloor.value) {
+      return { violated: true, reason: `Margin ${margin.toFixed(1)}% below global minimum ${globalFloor.value}%`, floor: globalFloor };
+    }
+  }
+  
+  return { violated: false };
+}
+
+// Generate margin waterfall data
+export function generateMarginWaterfall(
+  listRevenue: number,
+  lineDiscounts: number,
+  overallDiscount: number,
+  cogs: number
+): { label: string; value: number; cumulative: number; type: 'positive' | 'negative' | 'neutral' }[] {
+  const afterLineDiscounts = listRevenue - lineDiscounts;
+  const overallDiscountAmount = afterLineDiscounts * (overallDiscount / 100);
+  const netRevenue = afterLineDiscounts - overallDiscountAmount;
+  const grossMargin = netRevenue - cogs;
+  
+  return [
+    { label: 'List Revenue', value: listRevenue, cumulative: listRevenue, type: 'positive' },
+    { label: 'Line Discounts', value: -lineDiscounts, cumulative: afterLineDiscounts, type: 'negative' },
+    { label: 'Overall Discount', value: -overallDiscountAmount, cumulative: netRevenue, type: 'negative' },
+    { label: 'Net Revenue', value: 0, cumulative: netRevenue, type: 'neutral' },
+    { label: 'COGS', value: -cogs, cumulative: grossMargin, type: 'negative' },
+    { label: 'Gross Margin', value: 0, cumulative: grossMargin, type: grossMargin >= 0 ? 'positive' : 'negative' },
+  ];
 }

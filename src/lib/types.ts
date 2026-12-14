@@ -459,3 +459,133 @@ export interface DiscountLeakage {
   bySegment: { segment: string; deals: number; avgDiscount: number; leakage: number }[];
   bySku: { sku: string; listPrice: number; avgRealized: number; leakage: number }[];
 }
+
+// Pricing Admin: Price Versions
+export interface PriceVersion {
+  id: string;
+  priceId: string;
+  version: number;
+  status: 'draft' | 'published' | 'archived';
+  unitAmount: number;
+  currency: Currency;
+  tiers?: { minQuantity: number; maxQuantity?: number; unitAmount: number }[];
+  tierType?: 'graduated' | 'volume';
+  effectiveFrom: string;
+  effectiveTo?: string;
+  createdAt: string;
+  createdBy: string;
+  publishedAt?: string;
+  publishedBy?: string;
+}
+
+// Pricing Admin: Change Log
+export interface PriceChangeLog {
+  id: string;
+  priceId: string;
+  timestamp: string;
+  user: string;
+  action: 'create' | 'update' | 'publish' | 'archive' | 'bulk_update';
+  field?: string;
+  oldValue?: string | number;
+  newValue?: string | number;
+  note?: string;
+}
+
+// Pricing Admin: Approval Thresholds
+export interface ApprovalThreshold {
+  id: string;
+  tier: 'rep' | 'manager' | 'deal_desk' | 'cfo';
+  tierLabel: string;
+  maxDiscount: number;
+  tcvFloor?: number;
+  tcvCeiling?: number;
+  requiresSecondary?: boolean;
+}
+
+// Pricing Admin: Discount Floor
+export interface DiscountFloor {
+  id: string;
+  scope: 'global' | 'family' | 'sku';
+  scopeId?: string;
+  scopeName?: string;
+  type: 'min_price' | 'min_margin';
+  value: number;
+  enabled: boolean;
+}
+
+// Pricing Admin: Cost Settings
+export interface CostSettings {
+  gpuCosts: { gpuType: string; costPerHour: number; utilization: number }[];
+  tokenServingCosts: { model: string; inputCostPer1M: number; outputCostPer1M: number }[];
+  overheadAllocation: { productFamily: ProductLine; overheadPercent: number }[];
+  defaultMarginFloor: number;
+}
+
+// Pricing Admin: Sample Customer Usage (for analytics)
+export interface CustomerUsageRecord {
+  customerId: string;
+  customerName: string;
+  segment: 'self_serve' | 'startup' | 'enterprise';
+  rep?: string;
+  products: {
+    sku: string;
+    productFamily: ProductLine;
+    listRevenue: number;
+    realizedRevenue: number;
+    cogs: number;
+    volume: number;
+    unit: string;
+    discountPercent: number;
+  }[];
+  totalListRevenue: number;
+  totalRealizedRevenue: number;
+  totalCogs: number;
+  grossMargin: number;
+  grossMarginPercent: number;
+  effectiveDiscount: number;
+  commitAmount?: number;
+  commitUsed?: number;
+  commitUtilization?: number;
+  monthlyTrend: { month: string; revenue: number; margin: number }[];
+}
+
+// Pricing Admin: Discount Analytics
+export interface DiscountAnalyticsData {
+  byProduct: {
+    sku: string;
+    productFamily: ProductLine;
+    avgDiscount: number;
+    minDiscount: number;
+    maxDiscount: number;
+    dealCount: number;
+    listRevenue: number;
+    realizedRevenue: number;
+    discountDistribution: { bucket: string; count: number }[];
+  }[];
+  byCustomer: {
+    customerId: string;
+    customerName: string;
+    segment: string;
+    rep?: string;
+    effectiveDiscount: number;
+    dealSize: number;
+    outOfPolicy: boolean;
+    policyReason?: string;
+  }[];
+  leakageByRep: {
+    rep: string;
+    deals: number;
+    avgDiscount: number;
+    outOfPolicyDeals: number;
+    leakageDollars: number;
+    totalRevenue: number;
+  }[];
+  leakageBySegment: {
+    segment: string;
+    deals: number;
+    avgDiscount: number;
+    outOfPolicyDeals: number;
+    leakageDollars: number;
+    totalRevenue: number;
+  }[];
+}

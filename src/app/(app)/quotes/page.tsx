@@ -48,6 +48,8 @@ export default function QuotesPage() {
     quotes,
     currentQuote,
     batchEnabled,
+    approvalThresholds,
+    discountFloors,
     createQuote,
     updateQuote,
     submitQuoteForApproval,
@@ -55,6 +57,10 @@ export default function QuotesPage() {
     signQuote,
     completeStep,
   } = useStore();
+
+  // Drive quote approval from Pricing Admin settings (single source of truth)
+  const discountThreshold = approvalThresholds.find((t) => t.tier === 'manager')?.maxDiscount ?? 20;
+  const marginFloor = discountFloors.find((f) => f.enabled && f.scope === 'global' && f.type === 'min_margin')?.value ?? 35;
 
   const [showQuoteBuilder, setShowQuoteBuilder] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -199,7 +205,9 @@ export default function QuotesPage() {
         cogs: li.cogs,
       })),
       overallDiscount,
-      lineItems.filter(li => li.type === 'commit').reduce((sum, li) => sum + li.total, 0)
+      lineItems.filter(li => li.type === 'commit').reduce((sum, li) => sum + li.total, 0),
+      discountThreshold,
+      marginFloor
     );
 
     const commitAmount = lineItems
@@ -365,9 +373,11 @@ export default function QuotesPage() {
         cogs: li.cogs,
       })),
       currentQuote.discountPercent,
-      currentQuote.commitAmount
+      currentQuote.commitAmount,
+      discountThreshold,
+      marginFloor
     );
-  }, [currentQuote]);
+  }, [currentQuote, discountThreshold, marginFloor]);
 
   return (
     <div className="p-8">

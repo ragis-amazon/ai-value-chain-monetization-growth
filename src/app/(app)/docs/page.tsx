@@ -21,6 +21,7 @@ import {
   ChevronRight,
   ExternalLink,
   ArrowRight,
+  Settings,
 } from 'lucide-react';
 
 interface DocSection {
@@ -51,6 +52,15 @@ const DOC_SECTIONS: DocSection[] = [
     { id: 'discount-schedules', title: 'Discount Schedules' },
     { id: 'cogs-margin', title: 'COGS & Margin' },
     { id: 'multi-currency', title: 'Multi-Currency' },
+  ]},
+  { id: 'pricing-admin', title: 'Pricing & Margin', icon: Settings, priority: 'P1', subsections: [
+    { id: 'manage-pricing', title: 'Manage Pricing' },
+    { id: 'discount-settings', title: 'Discount Settings' },
+    { id: 'cost-settings', title: 'Costs' },
+    { id: 'product-margin-docs', title: 'Product Margin Analytics' },
+    { id: 'customer-margin-docs', title: 'Customer Margin Analytics' },
+    { id: 'discount-analytics-docs', title: 'Discount Analytics' },
+    { id: 'margin-formulas', title: 'Formulas' },
   ]},
   { id: 'quotes', title: 'Quotes (CPQ)', icon: FileText, priority: 'P0', subsections: [
     { id: 'multi-line', title: 'Multi-Line Builder' },
@@ -500,6 +510,134 @@ export default function DocsPage() {
             </div>
 
             <Link href="/price-book" className="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-medium">
+              Try it <ExternalLink className="w-4 h-4" />
+            </Link>
+          </section>
+
+          {/* Pricing & Margin Admin */}
+          <section id="pricing-admin" data-section="pricing-admin" className="mb-16">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+              <Settings className="w-6 h-6" />
+              Pricing &amp; Margin Admin
+              <Badge variant="proposed" className="text-xs">P1</Badge>
+            </h2>
+            <p className="text-gray-600 mb-6">
+              The single source of truth for list prices, discount policy, and costs. Changes made
+              here flow live into the Price Book, Quotes (list prices, floors, approval rules),
+              Billing, Capacity, Launch Batch, Dashboard, and Analytics — they all read from the
+              same Zustand store.
+            </p>
+
+            <div id="manage-pricing" data-section="manage-pricing" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Manage Pricing</h3>
+              <p className="text-gray-600 mb-4">
+                Editable table of every SKU and meter, grouped by product family. Edit list price
+                inline, filter by family, and apply bulk adjustments (e.g. +5% on Dedicated Inference).
+                A change log records who changed what, when, and old → new values.
+              </p>
+              <h4 className="font-semibold text-gray-900 mb-2">How to use:</h4>
+              <ol className="list-decimal list-inside text-gray-600 space-y-1 ml-4">
+                <li>Filter by product family or search by SKU/name</li>
+                <li>Click the edit icon to change a list price; Save writes to the shared price book</li>
+                <li>Use Bulk Adjust to apply a percent change across the filtered family</li>
+                <li>Review the Change Log for audit history</li>
+              </ol>
+            </div>
+
+            <div id="discount-settings" data-section="discount-settings" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Discount Settings</h3>
+              <p className="text-gray-600 mb-4">
+                Approval thresholds by tier (Rep → Manager → Deal Desk → CFO), global/family/SKU
+                discount floors (min price or min margin %), and commit-level discount schedules.
+                The Quotes CPQ builder reads the Manager max discount and the global margin floor
+                to decide when approval is required.
+              </p>
+              <Card className="mb-4">
+                <CardContent className="pt-4">
+                  <p className="text-sm font-mono bg-gray-50 p-3 rounded">
+                    Rep: up to 10%<br/>
+                    Manager: up to 20% (TCV ≥ $50k)<br/>
+                    Deal Desk: up to 30% (TCV ≥ $100k, secondary approval)<br/>
+                    CFO: up to 50% (TCV ≥ $500k)
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div id="cost-settings" data-section="cost-settings" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Costs</h3>
+              <p className="text-gray-600 mb-4">
+                Editable GPU cost/hour and utilization, token-serving cost per model, and overhead
+                allocation by product family. Margins recalculate live from these inputs.
+                All cost figures are illustrative.
+              </p>
+            </div>
+
+            <div id="product-margin-docs" data-section="product-margin-docs" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Product Margin Analytics</h3>
+              <p className="text-gray-600 mb-4">
+                Per-SKU and family view of list vs realized revenue, COGS, gross margin $/%, volume,
+                and average discount. A margin waterfall shows List → Discounts → Net → COGS → Gross Margin.
+                SKUs under the margin floor are flagged.
+              </p>
+            </div>
+
+            <div id="customer-margin-docs" data-section="customer-margin-docs" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Customer Margin Analytics</h3>
+              <p className="text-gray-600 mb-4">
+                Per-customer revenue, COGS, gross margin, effective discount, and commit utilization.
+                Expand a row to drill into per-product margin and discount for that customer.
+                Seeded with realistic sample customers and usage (illustrative).
+              </p>
+            </div>
+
+            <div id="discount-analytics-docs" data-section="discount-analytics-docs" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Discount Analytics</h3>
+              <p className="text-gray-600 mb-4">
+                Product-level discount averages and distributions; customer-level effective discount
+                vs deal size; out-of-policy deals; and leakage $ by rep and segment.
+              </p>
+            </div>
+
+            <div id="margin-formulas" data-section="margin-formulas" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Formulas</h3>
+              <p className="text-gray-600 mb-4">
+                These match the code in <code className="text-sm bg-gray-100 px-1 rounded">src/lib/data.ts</code>:
+              </p>
+              <Card className="mb-4">
+                <CardContent className="pt-4 space-y-3">
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">Effective Discount</p>
+                    <p className="text-sm font-mono bg-gray-50 p-2 rounded">
+                      (listRevenue − realizedRevenue) / listRevenue × 100
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">Gross Margin</p>
+                    <p className="text-sm font-mono bg-gray-50 p-2 rounded">
+                      margin$ = revenue − COGS<br/>
+                      margin% = margin$ / revenue × 100
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">Discount Leakage</p>
+                    <p className="text-sm font-mono bg-gray-50 p-2 rounded">
+                      if actualDiscount ≤ policyMax → $0<br/>
+                      else (actualDiscount − policyMax) / 100 × dealSize
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">Approval Tier</p>
+                    <p className="text-sm font-mono bg-gray-50 p-2 rounded">
+                      Find lowest tier where discount ≤ maxDiscount and TCV meets floor
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+              <p className="text-xs text-gray-500">* Costs and analytics are illustrative sample data for demonstration</p>
+            </div>
+
+            <Link href="/pricing-admin" className="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-medium">
               Try it <ExternalLink className="w-4 h-4" />
             </Link>
           </section>

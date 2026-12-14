@@ -23,6 +23,12 @@ import {
   MarginAnalytics,
   DiscountLeakage,
   Currency,
+  PriceChangeLog,
+  ApprovalThreshold,
+  DiscountFloor,
+  CostSettings,
+  CustomerUsageRecord,
+  DiscountAnalyticsData,
 } from './types';
 import {
   ALL_PRICES,
@@ -41,6 +47,12 @@ import {
   SAMPLE_MARGIN_ANALYTICS,
   SAMPLE_DISCOUNT_LEAKAGE,
   convertCurrency,
+  DEFAULT_APPROVAL_THRESHOLDS,
+  DEFAULT_DISCOUNT_FLOORS,
+  DEFAULT_COST_SETTINGS,
+  SAMPLE_PRICE_CHANGE_LOG,
+  SAMPLE_CUSTOMER_USAGE,
+  SAMPLE_DISCOUNT_ANALYTICS,
 } from './data';
 
 interface StoreState {
@@ -90,6 +102,15 @@ interface StoreState {
   marginAnalytics: MarginAnalytics;
   discountLeakage: DiscountLeakage;
   
+  // Pricing Admin
+  priceChangeLog: PriceChangeLog[];
+  approvalThresholds: ApprovalThreshold[];
+  discountFloors: DiscountFloor[];
+  costSettings: CostSettings;
+  customerUsageRecords: CustomerUsageRecord[];
+  discountAnalytics: DiscountAnalyticsData;
+  draftPrices: Map<string, Price>;
+  
   // Demo
   demoSteps: DemoStep[];
   currentStepIndex: number;
@@ -98,6 +119,19 @@ interface StoreState {
   // Actions - Catalog
   updatePrice: (priceId: string, newAmount: number) => void;
   addBatchPricing: () => void;
+  
+  // Actions - Pricing Admin
+  updatePriceWithLog: (priceId: string, newAmount: number, user: string, note?: string) => void;
+  bulkUpdatePrices: (priceIds: string[], percentChange: number, user: string, note?: string) => void;
+  saveDraftPrice: (priceId: string, draftPrice: Price) => void;
+  publishDraftPrice: (priceId: string, user: string) => void;
+  discardDraftPrice: (priceId: string) => void;
+  updateApprovalThreshold: (thresholdId: string, updates: Partial<ApprovalThreshold>) => void;
+  updateDiscountFloor: (floorId: string, updates: Partial<DiscountFloor>) => void;
+  addDiscountFloor: (floor: Omit<DiscountFloor, 'id'>) => void;
+  updateCostSettings: (updates: Partial<CostSettings>) => void;
+  updateGpuCost: (gpuType: string, costPerHour: number, utilization?: number) => void;
+  updateTokenServingCost: (model: string, inputCost: number, outputCost: number) => void;
   
   // Actions - Promotions
   togglePromotion: (promoId: string) => void;
@@ -200,6 +234,16 @@ export const useStore = create<StoreState>()(
       pricingExperiments: [...PRICING_EXPERIMENTS],
       marginAnalytics: SAMPLE_MARGIN_ANALYTICS,
       discountLeakage: SAMPLE_DISCOUNT_LEAKAGE,
+      
+      // Pricing Admin initial state
+      priceChangeLog: [...SAMPLE_PRICE_CHANGE_LOG],
+      approvalThresholds: [...DEFAULT_APPROVAL_THRESHOLDS],
+      discountFloors: [...DEFAULT_DISCOUNT_FLOORS],
+      costSettings: { ...DEFAULT_COST_SETTINGS },
+      customerUsageRecords: [...SAMPLE_CUSTOMER_USAGE],
+      discountAnalytics: { ...SAMPLE_DISCOUNT_ANALYTICS },
+      draftPrices: new Map(),
+      
       demoSteps: [...DEMO_STEPS],
       currentStepIndex: 0,
       demoMode: true,
@@ -262,6 +306,156 @@ export const useStore = create<StoreState>()(
           promotions: state.promotions.map((p) =>
             p.id === promoId ? { ...p, isActive: !p.isActive } : p
           ),
+        }));
+      },
+
+      // Pricing Admin Actions
+      updatePriceWithLog: (priceId, newAmount, user, note) => {
+        set((state) => {
+          const price = state.prices.find((p) => p.id === priceId);
+          if (!price) return state;
+          
+          const logEntry: PriceChangeLog = {
+            id: generateId(),
+            priceId,
+            timestamp: new Date().toISOString(),
+            user,
+            action: 'update',
+            field: 'unitAmount',
+            oldValue: price.unitAmount,
+            newValue: newAmount,
+            note,
+          };
+          
+          return {
+            prices: state.prices.map((p) =>
+              p.id === priceId ? { ...p, unitAmount: newAmount } : p
+            ),
+            priceChangeLog: [logEntry, ...state.priceChangeLog],
+          };
+        });
+      },
+
+      bulkUpdatePrices: (priceIds, percentChange, user, note) => {
+        set((state) => {
+          const logs: PriceChangeLog[] = [];
+          const updatedPrices = state.prices.map((p) => {
+            if (!priceIds.includes(p.id)) return p;
+            const newAmount = p.unitAmount * (1 + percentChange / 100);
+            logs.push({
+              id: generateId(),
+              priceId: p.id,
+              timestamp: new Date().toISOString(),
+              user,
+              action: 'bulk_update',
+              field: 'unitAmount',
+              oldValue: p.unitAmount,
+              newValue: newAmount,
+              note: note ?? `Bulk ${percentChange > 0 ? '+' : ''}${percentChange}% adjustment`,
+            });
+            return { ...p, unitAmount: newAmount };
+          });
+          
+          return {
+            prices: updatedPrices,
+            priceChangeLog: [...logs, ...state.priceChangeLog],
+          };
+        });
+      },
+
+      saveDraftPrice: (priceId, draftPrice) => {
+        set((state) => {
+          const newDrafts = new Map(state.draftPrices);
+          newDrafts.set(priceId, draftPrice);
+          return { draftPrices: newDrafts };
+        });
+      },
+
+      publishDraftPrice: (priceId, user) => {
+        set((state) => {
+          const draft = state.draftPrices.get(priceId);
+          if (!draft) return state;
+          
+          const originalPrice = state.prices.find((p) => p.id === priceId);
+          const logEntry: PriceChangeLog = {
+            id: generateId(),
+            priceId,
+            timestamp: new Date().toISOString(),
+            user,
+            action: 'publish',
+            oldValue: originalPrice?.unitAmount,
+            newValue: draft.unitAmount,
+            note: 'Published draft price',
+          };
+          
+          const newDrafts = new Map(state.draftPrices);
+          newDrafts.delete(priceId);
+          
+          return {
+            prices: state.prices.map((p) => (p.id === priceId ? draft : p)),
+            draftPrices: newDrafts,
+            priceChangeLog: [logEntry, ...state.priceChangeLog],
+          };
+        });
+      },
+
+      discardDraftPrice: (priceId) => {
+        set((state) => {
+          const newDrafts = new Map(state.draftPrices);
+          newDrafts.delete(priceId);
+          return { draftPrices: newDrafts };
+        });
+      },
+
+      updateApprovalThreshold: (thresholdId, updates) => {
+        set((state) => ({
+          approvalThresholds: state.approvalThresholds.map((t) =>
+            t.id === thresholdId ? { ...t, ...updates } : t
+          ),
+        }));
+      },
+
+      updateDiscountFloor: (floorId, updates) => {
+        set((state) => ({
+          discountFloors: state.discountFloors.map((f) =>
+            f.id === floorId ? { ...f, ...updates } : f
+          ),
+        }));
+      },
+
+      addDiscountFloor: (floor) => {
+        set((state) => ({
+          discountFloors: [...state.discountFloors, { ...floor, id: generateId() }],
+        }));
+      },
+
+      updateCostSettings: (updates) => {
+        set((state) => ({
+          costSettings: { ...state.costSettings, ...updates },
+        }));
+      },
+
+      updateGpuCost: (gpuType, costPerHour, utilization) => {
+        set((state) => ({
+          costSettings: {
+            ...state.costSettings,
+            gpuCosts: state.costSettings.gpuCosts.map((g) =>
+              g.gpuType === gpuType
+                ? { ...g, costPerHour, utilization: utilization ?? g.utilization }
+                : g
+            ),
+          },
+        }));
+      },
+
+      updateTokenServingCost: (model, inputCost, outputCost) => {
+        set((state) => ({
+          costSettings: {
+            ...state.costSettings,
+            tokenServingCosts: state.costSettings.tokenServingCosts.map((t) =>
+              t.model === model ? { ...t, inputCostPer1M: inputCost, outputCostPer1M: outputCost } : t
+            ),
+          },
         }));
       },
 
@@ -361,9 +555,13 @@ export const useStore = create<StoreState>()(
       },
 
       updateQuote: (quote) => {
-        const approvalRequired = quote.discountPercent > 20;
-        const approvalReason = approvalRequired ? `Discount of ${quote.discountPercent}% exceeds 20% threshold` : undefined;
-        const marginPercent = Math.round(65 - (quote.discountPercent * 0.5));
+        // Prefer fields already computed by the quote builder (driven by Pricing Admin settings).
+        // Fall back to manager threshold from store when approval flags are missing.
+        const managerMax = get().approvalThresholds.find((t) => t.tier === 'manager')?.maxDiscount ?? 20;
+        const approvalRequired = quote.approvalRequired ?? quote.discountPercent > managerMax;
+        const approvalReason = quote.approvalReason
+          ?? (approvalRequired ? `Discount of ${quote.discountPercent}% exceeds ${managerMax}% threshold` : undefined);
+        const marginPercent = quote.marginPercent ?? Math.round(65 - (quote.discountPercent * 0.5));
         
         set({
           currentQuote: {
@@ -847,6 +1045,14 @@ export const useStore = create<StoreState>()(
           pricingExperiments: [...PRICING_EXPERIMENTS],
           marginAnalytics: SAMPLE_MARGIN_ANALYTICS,
           discountLeakage: SAMPLE_DISCOUNT_LEAKAGE,
+          // Reset pricing admin state
+          priceChangeLog: [...SAMPLE_PRICE_CHANGE_LOG],
+          approvalThresholds: [...DEFAULT_APPROVAL_THRESHOLDS],
+          discountFloors: [...DEFAULT_DISCOUNT_FLOORS],
+          costSettings: { ...DEFAULT_COST_SETTINGS },
+          customerUsageRecords: [...SAMPLE_CUSTOMER_USAGE],
+          discountAnalytics: { ...SAMPLE_DISCOUNT_ANALYTICS },
+          draftPrices: new Map(),
           demoSteps: DEMO_STEPS.map((s) => ({ ...s, completed: false })),
           currentStepIndex: 0,
           demoMode: true,
