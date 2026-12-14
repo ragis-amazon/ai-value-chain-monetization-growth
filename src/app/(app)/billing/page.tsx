@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatCurrency } from '@/lib/data';
+import { formatCurrency, calculateProration } from '@/lib/data';
 import {
   Zap,
   Plus,
@@ -56,8 +56,17 @@ export default function BillingPage() {
   } = useStore();
 
   const [creditAmount, setCreditAmount] = useState('500');
+  const [prorationFromPlanId, setProrationFromPlanId] = useState<string | null>(null);
+  const [prorationToPlanId, setProrationToPlanId] = useState<string | null>(null);
+  const [prorationPreview, setProrationPreview] = useState<string | null>(null);
 
   const selectedCustomer = customers.find((c) => c.id === selectedCustomerId);
+  const planName = (planId: string | undefined) =>
+    plans.find((p) => p.id === planId)?.name ?? planId ?? '';
+  const canPreviewProration =
+    !!prorationFromPlanId &&
+    !!prorationToPlanId &&
+    prorationFromPlanId !== prorationToPlanId;
   const customerContract = contracts.find((c) => c.customerId === selectedCustomerId);
   const customerLedger = creditLedger.filter((e) => e.customerId === selectedCustomerId);
   const customerUsage = usageEvents.filter((e) => e.customerId === selectedCustomerId);
@@ -155,8 +164,8 @@ export default function BillingPage() {
                     <p className="text-sm text-gray-500">
                       <HeaderWithTip label="Plan" tipKey="plan" />
                     </p>
-                    <p className="text-2xl font-bold text-gray-900 mt-1 capitalize">
-                      {selectedCustomer.planId.replace('_', ' ')}
+                    <p className="text-2xl font-bold text-gray-900 mt-1">
+                      {planName(selectedCustomer.planId)}
                     </p>
                   </div>
                   <CreditCard className="w-8 h-8 text-green-500" />
@@ -405,7 +414,7 @@ export default function BillingPage() {
                   <p className="text-sm text-gray-500 mb-1">
                     <HeaderWithTip label="Current Plan" tipKey="current_plan" />
                   </p>
-                  <p className="font-semibold capitalize">{selectedCustomer?.planId?.replace('_', ' ')}</p>
+                  <p className="font-semibold">{planName(selectedCustomer?.planId)}</p>
                 </div>
                 <ArrowRight className="w-5 h-5 text-gray-400" />
                 <div className="flex-1">
@@ -417,6 +426,9 @@ export default function BillingPage() {
                     value={selectedCustomer?.planId ?? ''}
                     onChange={(e) => {
                       if (selectedCustomerId && e.target.value !== selectedCustomer?.planId) {
+                        setProrationFromPlanId(selectedCustomer?.planId ?? null);
+                        setProrationToPlanId(e.target.value);
+                        setProrationPreview(null);
                         changePlan(selectedCustomerId, e.target.value);
                       }
                     }}
@@ -424,14 +436,37 @@ export default function BillingPage() {
                   />
                 </div>
                 <span className="inline-flex items-center gap-1.5">
-                  <Button variant="outline" disabled>
+                  <Button
+                    variant="outline"
+                    disabled={!canPreviewProration}
+                    onClick={() => {
+                      const oldPlan = plans.find((p) => p.id === prorationFromPlanId);
+                      const newPlan = plans.find((p) => p.id === prorationToPlanId);
+                      const daysRemaining = 15;
+                      const totalDays = 30;
+                      const result = calculateProration(
+                        oldPlan?.baseFee ?? 0,
+                        newPlan?.baseFee ?? 0,
+                        daysRemaining,
+                        totalDays
+                      );
+                      setProrationPreview(
+                        `${planName(prorationFromPlanId ?? undefined)} → ${planName(prorationToPlanId ?? undefined)} · mid-cycle (${daysRemaining}/${totalDays} days): credit ${formatCurrency(result.credit)}, charge ${formatCurrency(result.charge)}, net ${formatCurrency(result.net)}.`
+                      );
+                    }}
+                  >
                     Preview Proration
                   </Button>
                   <HeaderWithTip label="" tipKey="preview_proration" />
                 </span>
               </div>
+              {prorationPreview && (
+                <p className="text-sm text-indigo-700 mt-3 bg-indigo-50 rounded-lg px-3 py-2">
+                  {prorationPreview}
+                </p>
+              )}
               <p className="text-xs text-gray-500 mt-3">
-                Proration calculated mid-cycle. Upgrade credits immediately, downgrade at cycle end.
+                Upgrades take effect now; downgrades at cycle end.
               </p>
             </CardContent>
           </Card>

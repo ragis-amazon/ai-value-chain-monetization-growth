@@ -21,6 +21,7 @@ import {
   getGroupedCatalog,
   calculateQuoteLineTotal,
   calculateQuoteTotals,
+  applyDiscountWithFloor,
   CatalogProduct,
 } from '@/lib/data';
 import {
@@ -44,6 +45,8 @@ import { HeaderWithTip } from '@/components/info-tip';
 export default function QuotesPage() {
   const {
     customers,
+    contracts,
+    customerUsageRecords,
     prices,
     plans,
     quotes,
@@ -68,6 +71,45 @@ export default function QuotesPage() {
   const [selectedFamily, setSelectedFamily] = useState<string>('all');
 
   const enterpriseCustomers = customers.filter((c) => c.segment === 'enterprise' || c.segment === 'startup');
+
+  const renewalRows = useMemo(
+    () =>
+      contracts
+        .filter((c) => c.status === 'active')
+        .map((contract) => ({
+          contract,
+          customer: customers.find((cu) => cu.id === contract.customerId),
+        }))
+        .filter((row): row is typeof row & { customer: NonNullable<typeof row.customer> } => !!row.customer),
+    [contracts, customers]
+  );
+
+  const expansionRows = useMemo(() => {
+    return customers
+      .filter((c) => c.segment === 'startup' || c.segment === 'enterprise')
+      .map((customer) => {
+        const contract = contracts.find((c) => c.customerId === customer.id);
+        const usage = customerUsageRecords.find((u) => u.customerId === customer.id);
+        const commitAmount = contract?.commitAmount ?? usage?.commitAmount;
+        const commitUsed = contract?.commitUsed ?? usage?.commitUsed;
+        const commitPct =
+          usage?.commitUtilization ??
+          (commitAmount && commitAmount > 0 && commitUsed != null
+            ? Math.round((commitUsed / commitAmount) * 100)
+            : null);
+        return { customer, commitPct, commitAmount };
+      })
+      .filter(
+        (row) =>
+          row.commitPct != null ||
+          /dataflow/i.test(row.customer.name)
+      );
+  }, [customers, contracts, customerUsageRecords]);
+
+  const startupCustomers = useMemo(
+    () => customers.filter((c) => c.segment === 'startup'),
+    [customers]
+  );
 
   // Build product catalog
   const catalog = useMemo(() => buildProductCatalog(prices, batchEnabled), [prices, batchEnabled]);
@@ -135,6 +177,17 @@ export default function QuotesPage() {
       if (item.id !== itemId) return item;
 
       const updated = { ...item, [field]: value };
+
+      // Cap line discount so SKU stays at/above the margin floor when COGS is known
+      if (field === 'discountPercent' && updated.cogs != null && updated.cogs > 0) {
+        const capped = applyDiscountWithFloor(
+          updated.listPrice,
+          updated.discountPercent,
+          marginFloor,
+          updated.cogs
+        );
+        updated.discountPercent = Math.round(capped.actualDiscount * 10) / 10;
+      }
       
       // Recalculate line totals
       const { netPrice, total } = calculateQuoteLineTotal(
@@ -431,11 +484,21 @@ export default function QuotesPage() {
                   </h4>
                 </div>
                 <div className="space-y-2">
-                  <div className="p-3 bg-blue-50 rounded-lg">
-                    <p className="text-sm font-medium">MegaCorp Enterprise</p>
-                    <p className="text-xs text-gray-500">Expires: Mar 31, 2025</p>
-                    <p className="text-xs text-blue-600 mt-1">$500K commit, 20% discount</p>
-                  </div>
+                  {renewalRows.length === 0 ? (
+                    <p className="text-xs text-gray-500">No active contracts</p>
+                  ) : (
+                    renewalRows.map(({ contract, customer }) => (
+                      <div key={contract.id} className="p-3 bg-blue-50 rounded-lg">
+                        <p className="text-sm font-medium">{customer.name}</p>
+                        <p className="text-xs text-gray-500">
+                          Expires: {new Date(contract.endDate).toLocaleDateString()}
+                        </p>
+                        <p className="text-xs text-blue-600 mt-1">
+                          {formatCurrency(contract.commitAmount)} commit, {contract.discountPercent}% discount
+                        </p>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
 
@@ -447,11 +510,23 @@ export default function QuotesPage() {
                   </h4>
                 </div>
                 <div className="space-y-2">
-                  <div className="p-3 bg-green-50 rounded-lg">
-                    <p className="text-sm font-medium">DataFlow Inc</p>
-                    <p className="text-xs text-gray-500">Usage at 85% of commit</p>
-                    <p className="text-xs text-green-600 mt-1">Overage upsell opportunity</p>
-                  </div>
+                  {expansionRows.length === 0 ? (
+                    <p className="text-xs text-gray-500">No expansion signals</p>
+                  ) : (
+                    expansionRows.map(({ customer, commitPct, commitAmount }) => (
+                      <div key={customer.id} className="p-3 bg-green-50 rounded-lg">
+                        <p className="text-sm font-medium">{customer.name}</p>
+                        <p className="text-xs text-gray-500">
+                          {commitPct != null
+                            ? `Usage at ${Math.round(commitPct)}% of commit`
+                            : commitAmount
+                              ? `Commit ${formatCurrency(commitAmount)}`
+                              : `${customer.segment} account — commit expansion candidate`}
+                        </p>
+                        <p className="text-xs text-green-600 mt-1">Overage upsell opportunity</p>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
 
@@ -463,16 +538,29 @@ export default function QuotesPage() {
                   </h4>
                 </div>
                 <div className="space-y-2">
-                  <div className="p-3 bg-purple-50 rounded-lg">
-                    <p className="text-sm font-medium">TechStartup AI</p>
-                    <p className="text-xs text-gray-500">Add H100 reserved capacity</p>
-                    <p className="text-xs text-purple-600 mt-1">Co-term with existing contract</p>
-                  </div>
+                  {startupCustomers.length === 0 ? (
+                    <p className="text-xs text-gray-500">No startup customers</p>
+                  ) : (
+                    startupCustomers.map((customer) => {
+                      const contract = contracts.find((c) => c.customerId === customer.id);
+                      return (
+                        <div key={customer.id} className="p-3 bg-purple-50 rounded-lg">
+                          <p className="text-sm font-medium">{customer.name}</p>
+                          <p className="text-xs text-gray-500">Add H100 reserved capacity</p>
+                          <p className="text-xs text-purple-600 mt-1">
+                            {contract
+                              ? `Co-term with existing contract (ends ${new Date(contract.endDate).toLocaleDateString()})`
+                              : 'Co-term with new or existing agreement'}
+                          </p>
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
               </div>
             </div>
             <p className="text-xs text-gray-500 mt-4 text-center">
-              Sample renewal data for demonstration. Real implementation would connect to contract management.
+              Renewals derived from store customers and contracts.
             </p>
           </CardContent>
         </Card>
@@ -830,7 +918,15 @@ export default function QuotesPage() {
                           style={{ width: `${quoteTotals.marginPercent}%` }}
                         />
                       </div>
-                      <p className="text-xs text-gray-500 mt-1">Margin data is illustrative</p>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Floor {marginFloor}%. Line discounts are capped per SKU so COGS-based margin stays at/above the floor.
+                      </p>
+                      {quoteTotals.marginPercent < marginFloor && (
+                        <p className="text-xs text-red-600 mt-1 flex items-center gap-1">
+                          <AlertTriangle className="w-3 h-3" />
+                          Below floor — approval required
+                        </p>
+                      )}
                     </div>
                   </>
                 )}

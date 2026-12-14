@@ -41,7 +41,7 @@ export function Sidebar() {
             <BarChart3 className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-white font-bold text-lg">Monetize</h1>
+            <p className="text-white font-bold text-lg">Monetize</p>
             <p className="text-gray-400 text-xs">AI Pricing Platform</p>
           </div>
         </div>
@@ -76,6 +76,7 @@ export function Sidebar() {
             </Link>
           );
         })}
+        <p className="px-3 pt-3 text-xs text-gray-500">P1 = next phase</p>
       </nav>
 
       <div className="p-4 border-t border-gray-800">

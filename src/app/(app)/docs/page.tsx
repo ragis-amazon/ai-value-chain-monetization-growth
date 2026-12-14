@@ -260,6 +260,9 @@ export default function DocsPage() {
                 Monetize is an end-to-end pricing and monetization platform for AI inference providers. 
                 It connects the full lifecycle from rate cards to revenue recognition:
               </p>
+              <p className="text-sm text-gray-600 mb-3 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2">
+                <strong>Priority legend:</strong> P0 = core demo path · P1 = next phase · P2 = later / exploratory
+              </p>
               <p className="text-sm text-gray-500 mb-4 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2">
                 Hover the gray info icons across the app to see what each field, formula, and unit means — same definitions as this glossary.
               </p>
@@ -305,7 +308,7 @@ export default function DocsPage() {
                   { term: 'Meter', def: 'A countable unit of value (GPU-minutes, tokens, GiB-hours)' },
                   { term: 'Rate Card', def: 'List prices per meter, by SKU and dimensions' },
                   { term: 'Price Modifier', def: 'Discount or markup applied in sequence (plan, add-on, contract, batch)' },
-                  { term: 'Stacking Order', def: 'List → Plan discount → Add-on modifier → Contract discount → Batch discount' },
+                  { term: 'Stacking Order', def: 'List → Plan → Promo → Bundle → Add-on → Contract/Commit → Batch' },
                   { term: 'Entitlement', def: 'Feature access or limit included in a plan (rate limits, regions, support tier)' },
                   { term: 'Commit', def: 'Prepaid spend obligation over a contract term (annual, multi-year)' },
                   { term: 'Prepaid Credits', def: 'Balance deposited upfront, drawn down by usage' },
@@ -505,13 +508,14 @@ export default function DocsPage() {
               <Card className="mb-4">
                 <CardContent className="pt-4">
                   <p className="text-sm font-mono bg-gray-50 p-3 rounded">
-                    Commit $0-50K: 0%<br/>
-                    Commit $50K-100K: 5%<br/>
-                    Commit $100K-250K: 10%<br/>
-                    Commit $250K-500K: 15%<br/>
-                    Commit $500K-1M: 20%<br/>
-                    Commit $1M+: 25%<br/>
-                    Floor: 35% margin
+                    Up to $50K: 0%<br/>
+                    Over $50K up to $100K: 5%<br/>
+                    Over $100K up to $250K: 10%<br/>
+                    Over $250K up to $500K: 15%<br/>
+                    Over $500K up to $1M: 20%<br/>
+                    Over $1M: 25%<br/>
+                    Floor: 35% margin<br/>
+                    (Non-overlapping tiers: each commit amount maps to exactly one band)
                   </p>
                 </CardContent>
               </Card>
@@ -1094,11 +1098,14 @@ export default function DocsPage() {
                   <p className="text-sm font-mono bg-gray-50 p-3 rounded">
                     1. List Price<br/>
                     2. × (1 - plan_discount%)<br/>
-                    3. × (1 + addon_modifier%)  // can be negative for discounts<br/>
-                    4. × (1 - contract_discount%)<br/>
-                    5. × (1 - batch_discount%)<br/><br/>
-                    Example: $100 list, 10% plan, 25% addon markup, 20% contract, 50% batch<br/>
-                    = 100 × 0.90 × 1.25 × 0.80 × 0.50 = $45.00
+                    3. × (1 - promo_discount%)<br/>
+                    4. × (1 - bundle_discount%)<br/>
+                    5. × (1 + addon_modifier%)  // can be negative for discounts<br/>
+                    6. × (1 - contract/commit_discount%)<br/>
+                    7. × (1 - batch_discount%)<br/><br/>
+                    Stacking order: List → Plan → Promo → Bundle → Add-on → Contract/Commit → Batch<br/><br/>
+                    Example: $100 list, 10% plan, 5% promo, 10% bundle, 25% addon markup, 20% contract, 50% batch<br/>
+                    = 100 × 0.90 × 0.95 × 0.90 × 1.25 × 0.80 × 0.50 = $38.48
                   </p>
                 </CardContent>
               </Card>

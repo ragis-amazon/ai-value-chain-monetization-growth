@@ -25,6 +25,12 @@ import {
   generateMarginWaterfall,
   DEFAULT_APPROVAL_THRESHOLDS,
   DEFAULT_DISCOUNT_FLOORS,
+  maxDiscountForMarginFloor,
+  discountBreachesMarginFloor,
+  getCommitTierDiscount,
+  DISCOUNT_SCHEDULES,
+  isPromotionActive,
+  PROMOTIONS,
 } from './data';
 
 describe('calculateEffectivePrice', () => {
@@ -59,9 +65,14 @@ describe('calculateEffectivePrice', () => {
     expect(result.effectivePrice).toBe(5);
   });
 
-  it('applies modifiers in correct order: list → plan → add-on → contract → batch', () => {
+  it('applies modifiers in correct order: list → plan → promo → bundle → add-on → contract → batch', () => {
+    // Without promo/bundle: 100 → 90 → 112.5 → 90 → 45
     const result = calculateEffectivePrice(100, 10, 25, 20, 50);
     expect(result.effectivePrice).toBe(45);
+    // With 10% promo then 10% bundle before add-on:
+    // 100 → 90 (plan) → 81 (promo) → 72.9 (bundle) → 91.125 (addon+25%) → 72.9 (contract) → 36.45 (batch)
+    const withPromoBundle = calculateEffectivePrice(100, 10, 25, 20, 50, 10, 10);
+    expect(withPromoBundle.effectivePrice).toBeCloseTo(36.45, 2);
   });
 
   it('stacks plan and contract discounts correctly', () => {
@@ -80,16 +91,58 @@ describe('calculateEffectivePrice', () => {
   });
 
   it('provides complete breakdown', () => {
-    const result = calculateEffectivePrice(100, 10, 25, 20, 50);
+    const result = calculateEffectivePrice(100, 10, 25, 20, 50, 5, 2);
     expect(result.breakdown).toEqual({
       list: 100,
       planDiscount: 10,
+      promoDiscount: 5,
+      bundleDiscount: 2,
       addOnModifier: 25,
       contractDiscount: 20,
       batchDiscount: 50,
     });
   });
 });
+
+describe('margin floor vs commit discounts', () => {
+  it('L4 at 15% commit discount breaches the 35% margin floor', () => {
+    const list = 0.01414;
+    const cogs = 0.008;
+    expect(discountBreachesMarginFloor(list, 15, cogs, 35)).toBe(true);
+    const max = maxDiscountForMarginFloor(list, cogs, 35);
+    expect(max).toBeLessThan(15);
+    expect(max).toBeGreaterThan(12);
+    expect(discountBreachesMarginFloor(list, max, cogs, 35)).toBe(false);
+  });
+
+  it('applyDiscountWithFloor caps L4 to the 35% floor', () => {
+    const result = applyDiscountWithFloor(0.01414, 15, 35, 0.008);
+    expect(result.marginMet).toBe(false);
+    expect(result.actualDiscount).toBeLessThan(15);
+    const margin = (result.finalPrice - 0.008) / result.finalPrice;
+    expect(margin).toBeGreaterThanOrEqual(0.35 - 1e-9);
+  });
+});
+
+describe('commit tier boundaries (half-open)', () => {
+  it('assigns each boundary amount to exactly one tier', () => {
+    const tiers = DISCOUNT_SCHEDULES[0].tiers;
+    expect(getCommitTierDiscountAlias(0, tiers)).toBe(0);
+    expect(getCommitTierDiscountAlias(50000, tiers)).toBe(5);
+    expect(getCommitTierDiscountAlias(99999.99, tiers)).toBe(5);
+    expect(getCommitTierDiscountAlias(100000, tiers)).toBe(10);
+    expect(getCommitTierDiscountAlias(250000, tiers)).toBe(15);
+    expect(getCommitTierDiscountAlias(1000000, tiers)).toBe(25);
+  });
+});
+
+// local alias to avoid import churn if rename
+function getCommitTierDiscountAlias(
+  amount: number,
+  tiers: { minCommit?: number; maxCommit?: number; discountPercent: number }[]
+) {
+  return getCommitTierDiscount(amount, tiers);
+}
 
 describe('calculateTieredPrice (P1)', () => {
   const tiers = [

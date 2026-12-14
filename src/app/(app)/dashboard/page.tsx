@@ -15,86 +15,98 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 
-const kpis: {
-  name: string;
-  tipKey: GlossaryKey;
-  value: string;
-  change: string;
-  trend: 'up' | 'down';
-  icon: typeof TrendingUp;
-  description: string;
-}[] = [
-  {
-    name: 'Net Revenue Retention',
-    tipKey: 'nrr',
-    value: '124%',
-    change: '+8%',
-    trend: 'up',
-    icon: TrendingUp,
-    description: 'vs last quarter',
-  },
-  {
-    name: 'ARPU',
-    tipKey: 'arpu',
-    value: '$2,847',
-    change: '+12%',
-    trend: 'up',
-    icon: DollarSign,
-    description: 'per active account',
-  },
-  {
-    name: 'Quote Cycle Time',
-    tipKey: 'quote_cycle_time',
-    value: '3.2 days',
-    change: '-45%',
-    trend: 'down',
-    icon: Clock,
-    description: 'from creation to signature',
-  },
-  {
-    name: 'Billing Accuracy',
-    tipKey: 'billing_accuracy',
-    value: '99.94%',
-    change: '+0.02%',
-    trend: 'up',
-    icon: CheckCircle,
-    description: 'invoices without disputes',
-  },
-  {
-    name: 'Discount Leakage',
-    tipKey: 'discount_leakage',
-    value: '2.1%',
-    change: '-0.8%',
-    trend: 'down',
-    icon: AlertTriangle,
-    description: 'beyond guardrails',
-  },
-  {
-    name: 'Self-Serve → Commit',
-    tipKey: 'self_serve_commit',
-    value: '8.3%',
-    change: '+1.2%',
-    trend: 'up',
-    icon: Users,
-    description: 'conversion rate',
-  },
-];
-
 const revenueByProduct = [
-  { name: 'Model APIs', revenue: 2850000, percent: 45 },
-  { name: 'Dedicated Inference', revenue: 1900000, percent: 30 },
-  { name: 'Training', revenue: 950000, percent: 15 },
-  { name: 'Sandboxes', revenue: 380000, percent: 6 },
-  { name: 'Grid', revenue: 253000, percent: 4 },
+  { name: 'Model APIs', revenue: 285000, percent: 45 },
+  { name: 'Dedicated Inference', revenue: 190000, percent: 30 },
+  { name: 'Training', revenue: 95000, percent: 15 },
+  { name: 'Sandboxes', revenue: 38000, percent: 6 },
+  { name: 'Grid', revenue: 25300, percent: 4 },
 ];
 
 export default function DashboardPage() {
-  const { batchEnabled, customers, contracts, quotes } = useStore();
+  const { batchEnabled, customers, contracts, quotes, discountLeakage } = useStore();
 
   const totalRevenue = revenueByProduct.reduce((sum, p) => sum + p.revenue, 0);
   const activeContracts = contracts.filter((c) => c.status === 'active').length;
   const totalCommitValue = contracts.reduce((sum, c) => sum + c.commitAmount, 0);
-  const commitUtilization = contracts.reduce((sum, c) => sum + (c.commitUsed / c.commitAmount) * 100, 0) / contracts.length;
+  const commitUtilization =
+    contracts.length > 0
+      ? contracts.reduce((sum, c) => sum + (c.commitUsed / c.commitAmount) * 100, 0) /
+        contracts.length
+      : 0;
+
+  const selfServe = customers.filter((c) => c.segment === 'self_serve').length;
+  const withCommit = customers.filter((c) => !!c.contractId).length;
+  const conversionPct = customers.length > 0 ? (withCommit / customers.length) * 100 : 0;
+  const arpu = customers.length > 0 ? totalRevenue / customers.length : 0;
+  const avgLeakage =
+    discountLeakage.bySegment.reduce((s, r) => s + r.leakage, 0) /
+    Math.max(1, discountLeakage.bySegment.length);
+
+  const kpis: {
+    name: string;
+    tipKey: GlossaryKey;
+    value: string;
+    change: string;
+    trend: 'up' | 'down';
+    icon: typeof TrendingUp;
+    description: string;
+  }[] = [
+    {
+      name: 'Net Revenue Retention',
+      tipKey: 'nrr',
+      value: '118%',
+      change: '+6%',
+      trend: 'up',
+      icon: TrendingUp,
+      description: 'illustrative vs last quarter',
+    },
+    {
+      name: 'ARPU',
+      tipKey: 'arpu',
+      value: formatCurrency(arpu),
+      change: '+12%',
+      trend: 'up',
+      icon: DollarSign,
+      description: `MRR ÷ ${customers.length} accounts`,
+    },
+    {
+      name: 'Quote Cycle Time',
+      tipKey: 'quote_cycle_time',
+      value: '3.2 days',
+      change: '-45%',
+      trend: 'down',
+      icon: Clock,
+      description: 'from creation to signature',
+    },
+    {
+      name: 'Billing Accuracy',
+      tipKey: 'billing_accuracy',
+      value: '99.94%',
+      change: '+0.02%',
+      trend: 'up',
+      icon: CheckCircle,
+      description: 'invoices without disputes',
+    },
+    {
+      name: 'Discount Leakage',
+      tipKey: 'discount_leakage',
+      value: `${avgLeakage.toFixed(1)}%`,
+      change: '-0.8%',
+      trend: 'down',
+      icon: AlertTriangle,
+      description: 'avg beyond guardrails',
+    },
+    {
+      name: 'Self-Serve → Commit',
+      tipKey: 'self_serve_commit',
+      value: `${conversionPct.toFixed(1)}%`,
+      change: `${selfServe} PAYG accounts`,
+      trend: 'up',
+      icon: Users,
+      description: `${withCommit} of ${customers.length} have commits`,
+    },
+  ];
 
   return (
     <div className="p-8">

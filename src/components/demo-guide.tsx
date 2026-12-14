@@ -40,7 +40,9 @@ export function DemoGuide() {
       <div className="max-w-7xl mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
           {/* Progress Indicator */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2" aria-label="Guided walkthrough steps">
+            <span className="sr-only">Steps</span>
+            <span className="text-xs text-gray-500 mr-1" aria-hidden="true">Steps</span>
             {demoSteps.map((step, index) => (
               <button
                 key={step.id}
@@ -66,8 +68,11 @@ export function DemoGuide() {
           {/* Current Step Info */}
           <div className="flex-1 mx-6">
             <div className="flex items-center space-x-3">
-              <span className="text-xs font-medium text-gray-500">
-                {currentStep?.duration}
+              <span
+                className="text-xs font-medium text-gray-500"
+                aria-label="Guided demo step duration"
+              >
+                Guided walkthrough · {currentStep?.duration}
               </span>
               <div>
                 <h4 className="font-semibold text-gray-900 text-sm">

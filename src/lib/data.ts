@@ -72,7 +72,7 @@ export const MODEL_API_RATES: Price[] = [
 // Training GPU rates (from baseten.co/pricing)
 export const TRAINING_RATES: Price[] = [
   { id: 'train-t4', meterId: 'training_gpu_minute', sku: 'T4', name: 'T4 Training', unitAmount: 0.01052, currency: 'USD', unit: '/min', dimensions: { gpu: 'T4' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.006, utilizationAssumption: 65, marginPercent: 43 } },
-  { id: 'train-b200', meterId: 'training_gpu_minute', sku: 'B200', name: 'B200 Training', unitAmount: 0.16633, currency: 'USD', unit: '/min', dimensions: { gpu: 'B200' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.100, utilizationAssumption: 80, marginPercent: 40 } },
+  { id: 'train-b200', meterId: 'training_gpu_minute', sku: 'B200_TRAIN', name: 'B200 Training', unitAmount: 0.16633, currency: 'USD', unit: '/min', dimensions: { gpu: 'B200' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.100, utilizationAssumption: 80, marginPercent: 40 } },
 ];
 
 // Sandbox/Runtime rates (from baseten.co/pricing)
@@ -82,7 +82,31 @@ export const SANDBOX_RATES: Price[] = [
   { id: 'sandbox-storage', meterId: 'gib_month', sku: 'storage', name: 'Snapshot Storage', unitAmount: 0.20, currency: 'USD', unit: '/GiB-mo', effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.05, utilizationAssumption: 100, marginPercent: 75 } },
 ];
 
-export const ALL_PRICES: Price[] = [...GPU_RATES, ...MODEL_API_RATES, ...TRAINING_RATES, ...SANDBOX_RATES];
+// Cached token rates (Model APIs)
+export const CACHED_TOKEN_RATES: Price[] = [
+  { id: 'model-gptoss-cached', meterId: 'token_cached', sku: 'gpt_oss_120b_cached', name: 'GPT OSS 120B Cached', unitAmount: 0.025, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'gpt_oss_120b' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.01, utilizationAssumption: 85, marginPercent: 60 } },
+  { id: 'model-glm53-cached', meterId: 'token_cached', sku: 'glm_5_3_cached', name: 'GLM-5.3 Cached', unitAmount: 0.35, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'glm_5_3' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.14, utilizationAssumption: 80, marginPercent: 60 } },
+];
+
+// Grid routing (illustrative)
+export const GRID_RATES: Price[] = [
+  { id: 'grid-route', meterId: 'grid_request', sku: 'GRID_ROUTE', name: 'Grid Route Request', unitAmount: 0.0002, currency: 'USD', unit: '/request', effectiveFrom: '2026-01-01', isBaseten: false, cogs: { cogsPerUnit: 0.00005, utilizationAssumption: 70, marginPercent: 75 } },
+];
+
+// Serverless Loops (illustrative)
+export const LOOPS_RATES: Price[] = [
+  { id: 'loops-exec', meterId: 'loop_execution', sku: 'LOOP_EXEC', name: 'Serverless Loop Execution', unitAmount: 0.0025, currency: 'USD', unit: '/execution', effectiveFrom: '2026-06-01', isBaseten: false, cogs: { cogsPerUnit: 0.0008, utilizationAssumption: 65, marginPercent: 68 } },
+];
+
+export const ALL_PRICES: Price[] = [
+  ...GPU_RATES,
+  ...MODEL_API_RATES,
+  ...TRAINING_RATES,
+  ...SANDBOX_RATES,
+  ...CACHED_TOKEN_RATES,
+  ...GRID_RATES,
+  ...LOOPS_RATES,
+];
 
 export const METERS: Meter[] = [
   { id: 'gpu_minute', name: 'GPU Minutes', unit: 'minutes', productLine: 'dedicated_inference', dimensions: ['gpu', 'region'] },
@@ -93,6 +117,8 @@ export const METERS: Meter[] = [
   { id: 'vcpu_hour', name: 'vCPU Hours', unit: 'hours', productLine: 'sandboxes' },
   { id: 'gib_hour', name: 'Memory GiB Hours', unit: 'hours', productLine: 'sandboxes' },
   { id: 'gib_month', name: 'Storage GiB Months', unit: 'months', productLine: 'sandboxes' },
+  { id: 'grid_request', name: 'Grid Route Requests', unit: 'requests', productLine: 'grid' },
+  { id: 'loop_execution', name: 'Serverless Loop Executions', unit: 'executions', productLine: 'serverless_loops' },
 ];
 
 // P1: Promotions
@@ -103,8 +129,8 @@ export const PROMOTIONS: Promotion[] = [
     description: 'Limited time: 20% off all Serverless Loops usage',
     discountPercent: 20,
     productLines: ['serverless_loops'],
-    startDate: '2024-10-01',
-    endDate: '2025-03-31',
+    startDate: '2026-10-01',
+    endDate: '2027-03-31',
     autoExpiry: true,
     isActive: true,
     priority: 'P1',
@@ -115,13 +141,23 @@ export const PROMOTIONS: Promotion[] = [
     description: '15% off B200 GPU for early adopters',
     discountPercent: 15,
     skus: ['B200'],
-    startDate: '2024-11-01',
-    endDate: '2025-01-31',
+    startDate: '2026-11-01',
+    endDate: '2027-01-31',
     autoExpiry: true,
     isActive: true,
     priority: 'P1',
   },
 ];
+
+/** Active when flagged and (if autoExpiry) today is within [startDate, endDate]. */
+export function isPromotionActive(promo: Promotion, asOf: Date = new Date()): boolean {
+  if (!promo.isActive) return false;
+  if (!promo.autoExpiry) return true;
+  const start = new Date(promo.startDate);
+  const end = new Date(promo.endDate);
+  end.setHours(23, 59, 59, 999);
+  return asOf >= start && asOf <= end;
+}
 
 // P1: Bundles
 export const BUNDLES: Bundle[] = [
@@ -146,6 +182,11 @@ export const BUNDLES: Bundle[] = [
 ];
 
 // P1: Discount schedules
+/**
+ * Commit / family discount tiers use half-open intervals:
+ * minCommit inclusive, maxCommit exclusive (when set).
+ * Display as "up to $X" / "over $X–$Y".
+ */
 export const DISCOUNT_SCHEDULES: DiscountSchedule[] = [
   {
     id: 'ds-commit-level',
@@ -175,6 +216,61 @@ export const DISCOUNT_SCHEDULES: DiscountSchedule[] = [
     priority: 'P1',
   },
 ];
+
+/** Resolve discount % for a commit amount using half-open [min, max) tiers. */
+export function getCommitTierDiscount(
+  commitAmount: number,
+  tiers: { minCommit?: number; maxCommit?: number; discountPercent: number }[]
+): number {
+  const sorted = [...tiers].sort((a, b) => (a.minCommit ?? 0) - (b.minCommit ?? 0));
+  for (const tier of sorted) {
+    const min = tier.minCommit ?? 0;
+    const max = tier.maxCommit;
+    if (commitAmount >= min && (max === undefined || commitAmount < max)) {
+      return tier.discountPercent;
+    }
+  }
+  return sorted[sorted.length - 1]?.discountPercent ?? 0;
+}
+
+/** Human-readable non-overlapping tier label. */
+export function formatCommitTierLabel(tier: {
+  minCommit?: number;
+  maxCommit?: number;
+}): string {
+  const min = tier.minCommit ?? 0;
+  const max = tier.maxCommit;
+  const fmt = (n: number) =>
+    n >= 1000000 ? `$${n / 1000000}M` : n >= 1000 ? `$${n / 1000}K` : `$${n}`;
+  if (min === 0 && max !== undefined) return `Up to ${fmt(max)}`;
+  if (max === undefined) return `${fmt(min)}+`;
+  return `Over ${fmt(min)}–${fmt(max)}`;
+}
+
+/**
+ * Max discount % that keeps margin at or above the floor:
+ * maxDiscount = (1 − cogs / (list × (1 − floor%))) × 100
+ */
+export function maxDiscountForMarginFloor(
+  listPrice: number,
+  cogs: number,
+  marginFloorPercent: number
+): number {
+  if (listPrice <= 0) return 0;
+  const minPrice = cogs / (1 - marginFloorPercent / 100);
+  if (minPrice >= listPrice) return 0;
+  return Math.max(0, ((listPrice - minPrice) / listPrice) * 100);
+}
+
+export function discountBreachesMarginFloor(
+  listPrice: number,
+  discountPercent: number,
+  cogs: number,
+  marginFloorPercent: number
+): boolean {
+  const { marginMet } = applyDiscountWithFloor(listPrice, discountPercent, marginFloorPercent, cogs);
+  return !marginMet;
+}
 
 // Proposed Plans (NOT Baseten's actual plans - these are illustrative)
 export const PLANS: Plan[] = [
@@ -355,7 +451,7 @@ export const WTP_SURVEYS: WTPSurveyResult[] = [
   },
 ];
 
-// Sample Customers
+// Sample Customers (sized so dashboard KPIs are plausible vs Dec 2026)
 export const SAMPLE_CUSTOMERS: Customer[] = [
   {
     id: 'cust-1',
@@ -365,7 +461,7 @@ export const SAMPLE_CUSTOMERS: Customer[] = [
     planId: 'payg',
     addOnIds: [],
     creditBalance: 500,
-    createdAt: '2024-06-01',
+    createdAt: '2025-06-01',
     currency: 'USD',
     attributionTags: { project: 'chatbot-v2', team: 'ml-platform' },
   },
@@ -376,13 +472,14 @@ export const SAMPLE_CUSTOMERS: Customer[] = [
     segment: 'startup',
     planId: 'pro',
     addOnIds: [],
+    contractId: 'contract-2',
     creditBalance: 2500,
-    createdAt: '2024-03-15',
+    createdAt: '2025-03-15',
     currency: 'USD',
     attributionTags: { project: 'data-pipeline', team: 'engineering', environment: 'production' },
     planHistory: [
-      { planId: 'payg', changedAt: '2024-03-15', reason: 'Initial signup' },
-      { planId: 'pro', changedAt: '2024-06-01', reason: 'Upgrade for priority support' },
+      { planId: 'payg', changedAt: '2025-03-15', reason: 'Initial signup' },
+      { planId: 'pro', changedAt: '2025-06-01', reason: 'Upgrade for priority support' },
     ],
   },
   {
@@ -394,7 +491,7 @@ export const SAMPLE_CUSTOMERS: Customer[] = [
     addOnIds: [],
     contractId: 'contract-1',
     creditBalance: 150000,
-    createdAt: '2024-01-01',
+    createdAt: '2025-01-01',
     currency: 'USD',
     attributionTags: { project: 'enterprise-ai', team: 'central-it', environment: 'production' },
   },
@@ -406,9 +503,55 @@ export const SAMPLE_CUSTOMERS: Customer[] = [
     planId: 'pro',
     addOnIds: [],
     creditBalance: 3000,
-    createdAt: '2024-08-01',
+    createdAt: '2025-08-01',
     currency: 'EUR',
     attributionTags: { project: 'nlp-service', team: 'ai-team' },
+  },
+  {
+    id: 'cust-5',
+    name: 'TechStartup AI',
+    email: 'ops@techstartup.ai',
+    segment: 'startup',
+    planId: 'pro',
+    addOnIds: [],
+    contractId: 'contract-3',
+    creditBalance: 8000,
+    createdAt: '2025-09-01',
+    currency: 'USD',
+    attributionTags: { project: 'agent-runtime', team: 'product' },
+  },
+  {
+    id: 'cust-6', name: 'NovaSense', email: 'fin@novasense.io', segment: 'self_serve', planId: 'payg', addOnIds: [], creditBalance: 200, createdAt: '2026-01-12', currency: 'USD', attributionTags: { project: 'demo', team: 'eng' },
+  },
+  {
+    id: 'cust-7', name: 'BrightVector', email: 'ap@brightvector.com', segment: 'self_serve', planId: 'payg', addOnIds: [], creditBalance: 750, createdAt: '2025-11-01', currency: 'USD', attributionTags: { project: 'rag', team: 'ml' },
+  },
+  {
+    id: 'cust-8', name: 'Orbit Labs', email: 'billing@orbitlabs.ai', segment: 'startup', planId: 'pro', addOnIds: [], contractId: 'contract-4', creditBalance: 12000, createdAt: '2025-04-01', currency: 'USD', attributionTags: { project: 'search', team: 'platform' },
+  },
+  {
+    id: 'cust-9', name: 'Helix Health', email: 'it@helix.health', segment: 'enterprise', planId: 'enterprise', addOnIds: [], contractId: 'contract-5', creditBalance: 80000, createdAt: '2025-02-01', currency: 'USD', attributionTags: { project: 'clinical-nlp', team: 'it' },
+  },
+  {
+    id: 'cust-10', name: 'Quartz Media', email: 'ads@quartz.media', segment: 'startup', planId: 'pro', addOnIds: [], creditBalance: 4500, createdAt: '2026-02-01', currency: 'USD', attributionTags: { project: 'moderation', team: 'ads' },
+  },
+  {
+    id: 'cust-11', name: 'Northwind Robotics', email: 'cio@nwrobotics.com', segment: 'enterprise', planId: 'enterprise', addOnIds: [], contractId: 'contract-6', creditBalance: 220000, createdAt: '2024-12-01', currency: 'USD', attributionTags: { project: 'fleet', team: 'robotics' },
+  },
+  {
+    id: 'cust-12', name: 'PixelForge', email: 'hello@pixelforge.dev', segment: 'self_serve', planId: 'payg', addOnIds: [], creditBalance: 120, createdAt: '2026-03-01', currency: 'USD', attributionTags: { project: 'gen-image', team: 'product' },
+  },
+  {
+    id: 'cust-13', name: 'Summit Analytics', email: 'finance@summit.analytics', segment: 'startup', planId: 'pro', addOnIds: [], contractId: 'contract-7', creditBalance: 9000, createdAt: '2025-07-15', currency: 'USD', attributionTags: { project: 'bi-copilot', team: 'data' },
+  },
+  {
+    id: 'cust-14', name: 'Atlas Bank', email: 'vendor@atlas.bank', segment: 'enterprise', planId: 'enterprise', addOnIds: [], contractId: 'contract-8', creditBalance: 300000, createdAt: '2025-01-15', currency: 'USD', attributionTags: { project: 'fraud', team: 'risk' },
+  },
+  {
+    id: 'cust-15', name: 'Cedar Soft', email: 'ap@cedar.soft', segment: 'self_serve', planId: 'payg', addOnIds: [], creditBalance: 350, createdAt: '2026-04-01', currency: 'USD', attributionTags: { project: 'support-bot', team: 'cx' },
+  },
+  {
+    id: 'cust-16', name: 'Kinetic Energy AI', email: 'ops@kinetic.energy', segment: 'startup', planId: 'pro', addOnIds: [], creditBalance: 6000, createdAt: '2025-10-01', currency: 'USD', attributionTags: { project: 'forecast', team: 'ops' },
   },
 ];
 
@@ -613,25 +756,52 @@ export const DEMO_STEPS: DemoStep[] = [
   },
 ];
 
-// Helper to calculate effective price with modifiers
+/**
+ * Stacking order (also shown in Price Book + Docs):
+ * List → Plan → Promo → Bundle → Add-on → Contract/Commit → Batch
+ * Each step multiplies the prior result. Add-on may be a markup (positive %) or discount (negative %).
+ */
 export function calculateEffectivePrice(
   listPrice: number,
   planDiscount: number = 0,
   addOnModifier: number = 0,
   contractDiscount: number = 0,
-  batchDiscount: number = 0
-): { effectivePrice: number; breakdown: { list: number; planDiscount: number; addOnModifier: number; contractDiscount: number; batchDiscount: number } } {
+  batchDiscount: number = 0,
+  promoDiscount: number = 0,
+  bundleDiscount: number = 0
+): {
+  effectivePrice: number;
+  breakdown: {
+    list: number;
+    planDiscount: number;
+    promoDiscount: number;
+    bundleDiscount: number;
+    addOnModifier: number;
+    contractDiscount: number;
+    batchDiscount: number;
+  };
+} {
   let price = listPrice;
   price = price * (1 - planDiscount / 100);
+  price = price * (1 - promoDiscount / 100);
+  price = price * (1 - bundleDiscount / 100);
   if (addOnModifier !== 0) {
     price = price * (1 + addOnModifier / 100);
   }
   price = price * (1 - contractDiscount / 100);
   price = price * (1 - batchDiscount / 100);
-  
+
   return {
     effectivePrice: Math.max(0, price),
-    breakdown: { list: listPrice, planDiscount, addOnModifier, contractDiscount, batchDiscount },
+    breakdown: {
+      list: listPrice,
+      planDiscount,
+      promoDiscount,
+      bundleDiscount,
+      addOnModifier,
+      contractDiscount,
+      batchDiscount,
+    },
   };
 }
 
@@ -1138,14 +1308,37 @@ export const DEFAULT_COST_SETTINGS: CostSettings = {
   defaultMarginFloor: 35,
 };
 
-// Sample price change log
+// Sample price change log (IDs match Price.id in the catalog; dates coherent with Dec 2026)
 export const SAMPLE_PRICE_CHANGE_LOG: PriceChangeLog[] = [
-  { id: 'log-1', priceId: 'gpu-h100', timestamp: '2024-11-01T10:00:00Z', user: 'Sarah Chen', action: 'update', field: 'unitAmount', oldValue: 0.11500, newValue: 0.10833, note: 'Competitive adjustment' },
-  { id: 'log-2', priceId: 'model-glm53-in', timestamp: '2024-10-15T14:30:00Z', user: 'Mike Johnson', action: 'create', note: 'New GLM-5.3 model launch' },
-  { id: 'log-3', priceId: 'gpu-b200', timestamp: '2024-10-01T09:00:00Z', user: 'Emily Davis', action: 'publish', note: 'B200 GA launch' },
-  { id: 'log-4', priceId: 'gpu-l4', timestamp: '2024-09-15T11:00:00Z', user: 'Sarah Chen', action: 'bulk_update', field: 'tiers', note: '+5% across GPU family' },
-  { id: 'log-5', priceId: 'model-kimi-in', timestamp: '2024-09-01T16:00:00Z', user: 'Mike Johnson', action: 'update', field: 'unitAmount', oldValue: 2.80, newValue: 3.00, note: 'Premium pricing adjustment' },
+  { id: 'log-1', priceId: 'gpu-h100', timestamp: '2026-11-01T10:00:00Z', user: 'Sarah Chen', action: 'update', field: 'unitAmount', oldValue: 0.11500, newValue: 0.10833, note: 'Competitive adjustment' },
+  { id: 'log-2', priceId: 'model-glm53-in', timestamp: '2026-10-15T14:30:00Z', user: 'Mike Johnson', action: 'create', note: 'New GLM-5.3 model launch' },
+  { id: 'log-3', priceId: 'gpu-b200', timestamp: '2026-10-01T09:00:00Z', user: 'Emily Davis', action: 'publish', note: 'B200 GA launch' },
+  { id: 'log-4', priceId: 'gpu-l4', timestamp: '2026-09-15T11:00:00Z', user: 'Sarah Chen', action: 'bulk_update', field: 'tiers', note: '+5% across GPU family' },
+  { id: 'log-5', priceId: 'model-kimi-in', timestamp: '2026-09-01T16:00:00Z', user: 'Mike Johnson', action: 'update', field: 'unitAmount', oldValue: 2.80, newValue: 3.00, note: 'Premium pricing adjustment' },
 ];
+
+/** Latest change-log date per priceId (YYYY-MM-DD), used to derive Price.effectiveFrom. */
+export function latestEffectiveFromByPriceId(
+  logs: PriceChangeLog[] = SAMPLE_PRICE_CHANGE_LOG
+): Record<string, string> {
+  const map: Record<string, string> = {};
+  for (const log of [...logs].sort((a, b) => a.timestamp.localeCompare(b.timestamp))) {
+    map[log.priceId] = log.timestamp.slice(0, 10);
+  }
+  return map;
+}
+
+/** Apply latest change-log dates onto catalog prices; default remaining to 2026-01-01. */
+export function withDerivedEffectiveDates(prices: Price[]): Price[] {
+  const fromLog = latestEffectiveFromByPriceId();
+  return prices.map((p) => ({
+    ...p,
+    effectiveFrom: fromLog[p.id] ?? (p.effectiveFrom.startsWith('2024') ? '2026-01-01' : p.effectiveFrom),
+  }));
+}
+
+// Re-bind catalog so consumers see derived effective dates
+export const CATALOG_PRICES: Price[] = withDerivedEffectiveDates(ALL_PRICES);
 
 // Sample customers with detailed usage for analytics (illustrative)
 export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
@@ -1158,7 +1351,7 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
       { sku: 'H100', productFamily: 'dedicated_inference', listRevenue: 95000, realizedRevenue: 76000, cogs: 45600, volume: 14000, unit: 'GPU-hours', discountPercent: 20 },
       { sku: 'glm_5_3', productFamily: 'model_apis', listRevenue: 42000, realizedRevenue: 35700, cogs: 14280, volume: 30, unit: 'M tokens', discountPercent: 15 },
       { sku: 'kimi_k3', productFamily: 'model_apis', listRevenue: 18000, realizedRevenue: 15300, cogs: 6120, volume: 6, unit: 'M tokens', discountPercent: 15 },
-      { sku: 'B200', productFamily: 'training', listRevenue: 12000, realizedRevenue: 10200, cogs: 6000, volume: 1200, unit: 'GPU-hours', discountPercent: 15 },
+      { sku: 'B200_TRAIN', productFamily: 'training', listRevenue: 12000, realizedRevenue: 10200, cogs: 6000, volume: 1200, unit: 'GPU-hours', discountPercent: 15 },
     ],
     totalListRevenue: 167000,
     totalRealizedRevenue: 137200,
@@ -1194,6 +1387,7 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
     grossMargin: 4444,
     grossMarginPercent: 54.5,
     effectiveDiscount: 10.0,
+    commitAmount: 10000,
     monthlyTrend: [
       { month: '2024-07', revenue: 950, margin: 52 },
       { month: '2024-08', revenue: 1150, margin: 53 },
@@ -1252,7 +1446,7 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
   // Additional sample customers for richer analytics
   {
     customerId: 'cust-5',
-    customerName: 'TechStartup Co',
+    customerName: 'TechStartup AI',
     segment: 'startup',
     rep: 'Mike Johnson',
     products: [
@@ -1265,6 +1459,7 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
     grossMargin: 2448,
     grossMarginPercent: 55.4,
     effectiveDiscount: 15.0,
+    commitAmount: 50000,
     monthlyTrend: [
       { month: '2024-09', revenue: 680, margin: 54 },
       { month: '2024-10', revenue: 820, margin: 55 },
@@ -1280,7 +1475,7 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
     products: [
       { sku: 'H100', productFamily: 'dedicated_inference', listRevenue: 78000, realizedRevenue: 58500, cogs: 35100, volume: 12000, unit: 'GPU-hours', discountPercent: 25 },
       { sku: 'kimi_k3', productFamily: 'model_apis', listRevenue: 45000, realizedRevenue: 33750, cogs: 13500, volume: 15, unit: 'M tokens', discountPercent: 25 },
-      { sku: 'B200', productFamily: 'training', listRevenue: 20000, realizedRevenue: 15000, cogs: 10000, volume: 2000, unit: 'GPU-hours', discountPercent: 25 },
+      { sku: 'B200_TRAIN', productFamily: 'training', listRevenue: 20000, realizedRevenue: 15000, cogs: 10000, volume: 2000, unit: 'GPU-hours', discountPercent: 25 },
     ],
     totalListRevenue: 143000,
     totalRealizedRevenue: 107250,
@@ -1442,7 +1637,7 @@ export const SAMPLE_DISCOUNT_ANALYTICS: DiscountAnalyticsData = {
     { customerId: 'cust-6', customerName: 'AIFirst Industries', segment: 'enterprise', rep: 'Sarah Chen', effectiveDiscount: 25.0, dealSize: 143000, outOfPolicy: true, policyReason: 'Exceeds 20% threshold without CFO approval' },
     { customerId: 'cust-8', customerName: 'GlobalML Corp', segment: 'enterprise', rep: 'Emily Davis', effectiveDiscount: 20.0, dealSize: 80000, outOfPolicy: false },
     { customerId: 'cust-2', customerName: 'DataFlow Inc', segment: 'startup', rep: 'Mike Johnson', effectiveDiscount: 10.0, dealSize: 9055, outOfPolicy: false },
-    { customerId: 'cust-5', customerName: 'TechStartup Co', segment: 'startup', rep: 'Mike Johnson', effectiveDiscount: 15.0, dealSize: 5200, outOfPolicy: false },
+    { customerId: 'cust-5', customerName: 'TechStartup AI', segment: 'startup', rep: 'Mike Johnson', effectiveDiscount: 15.0, dealSize: 5200, outOfPolicy: false },
     { customerId: 'cust-4', customerName: 'Euro Tech GmbH', segment: 'startup', rep: 'Emily Davis', effectiveDiscount: 10.0, dealSize: 8300, outOfPolicy: false },
     { customerId: 'cust-1', customerName: 'Acme AI Labs', segment: 'self_serve', effectiveDiscount: 0, dealSize: 430, outOfPolicy: false },
     { customerId: 'cust-7', customerName: 'SmallBiz Analytics', segment: 'self_serve', effectiveDiscount: 0, dealSize: 420, outOfPolicy: false },

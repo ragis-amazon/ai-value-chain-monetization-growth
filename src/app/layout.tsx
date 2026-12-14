@@ -5,7 +5,7 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'AI Pricing Platform Demo',
+  title: 'Monetize — AI Pricing Platform Demo',
   description: 'End-to-end pricing and monetization platform concept demo',
 };
 
