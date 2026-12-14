@@ -32,7 +32,80 @@ import {
   DISCOUNT_SCHEDULES,
   isPromotionActive,
   PROMOTIONS,
+  effectiveGpuCogsPerHour,
+  marginAtUtilization,
+  commitBreakeven,
+  GPU_HOURS_PER_MONTH,
 } from './data';
+
+describe('effectiveGpuCogsPerHour (P2)', () => {
+  it('divides cost by utilization fraction', () => {
+    expect(effectiveGpuCogsPerHour(3.9, 78)).toBeCloseTo(3.9 / 0.78, 6);
+  });
+
+  it('doubles COGS at 50% utilization', () => {
+    expect(effectiveGpuCogsPerHour(2.4, 50)).toBeCloseTo(4.8, 6);
+  });
+
+  it('clamps utilization to at least 1%', () => {
+    expect(effectiveGpuCogsPerHour(1, 0)).toBeCloseTo(100, 6);
+  });
+
+  it('matches monthlyLease / (hours × util) when costPerHour = monthly / hours', () => {
+    const monthlyLease = 3.9 * GPU_HOURS_PER_MONTH;
+    const costPerHour = monthlyLease / GPU_HOURS_PER_MONTH;
+    const util = 80;
+    expect(effectiveGpuCogsPerHour(costPerHour, util)).toBeCloseTo(
+      monthlyLease / (GPU_HOURS_PER_MONTH * (util / 100)),
+      6
+    );
+  });
+});
+
+describe('marginAtUtilization (P2)', () => {
+  it('computes margin from list and effective COGS', () => {
+    // list 6.5/hr, cost 3.9, util 78% → cogs ≈ 5.0 → margin ≈ 23.08%
+    const margin = marginAtUtilization(6.5, 3.9, 78);
+    const cogs = effectiveGpuCogsPerHour(3.9, 78);
+    expect(margin).toBeCloseTo(((6.5 - cogs) / 6.5) * 100, 5);
+  });
+
+  it('returns 0 when list is 0', () => {
+    expect(marginAtUtilization(0, 3.9, 70)).toBe(0);
+  });
+
+  it('improves margin as utilization rises', () => {
+    const low = marginAtUtilization(6.5, 3.9, 40);
+    const high = marginAtUtilization(6.5, 3.9, 95);
+    expect(high).toBeGreaterThan(low);
+  });
+});
+
+describe('commitBreakeven (P2)', () => {
+  it('computes monthly commit, savings, and breakeven months', () => {
+    const result = commitBreakeven(10000, 100000, 10);
+    expect(result.monthlyCommitCost).toBeCloseTo(100000 / 12, 5);
+    expect(result.savesPerMonth).toBeCloseTo(1000, 5);
+    expect(result.breakevenMonths).toBeCloseTo(10, 5);
+    expect(result.worthIt).toBe(true);
+  });
+
+  it('flags not worth it when commit dwarfs PAYG spend', () => {
+    // $2k/mo PAYG vs $500k commit: annual PAYG $24k << $500k commit
+    const result = commitBreakeven(2000, 500000, 20);
+    expect(result.monthlyCommitCost).toBeCloseTo(500000 / 12, 2);
+    expect(result.savesPerMonth).toBeCloseTo(400, 5);
+    expect(result.breakevenMonths).toBeCloseTo(250, 5);
+    expect(result.worthIt).toBe(false);
+  });
+
+  it('handles zero PAYG without throwing', () => {
+    const result = commitBreakeven(0, 100000, 10);
+    expect(result.savesPerMonth).toBe(0);
+    expect(result.breakevenMonths).toBe(Number.POSITIVE_INFINITY);
+    expect(result.worthIt).toBe(false);
+  });
+});
 
 describe('calculateEffectivePrice', () => {
   it('returns list price when no modifiers applied', () => {
@@ -660,10 +733,25 @@ describe('Product Catalog Builder', () => {
   });
 
   it('includes batch products when enabled', () => {
-    // First check without batch
     const catalogNoBatch = buildProductCatalog(ALL_PRICES, false);
     const batchNoBatch = catalogNoBatch.filter(p => p.productFamilyLabel.includes('Batch'));
     expect(batchNoBatch.length).toBe(0);
+
+    // Simulate addBatchPricing: attach mode=batch prices at 50% off
+    const withBatch = [
+      ...ALL_PRICES,
+      ...ALL_PRICES.filter((p) => p.meterId === 'token_input' || p.meterId === 'token_output').map(
+        (p) => ({
+          ...p,
+          id: `${p.id}-batch`,
+          unitAmount: p.unitAmount * 0.5,
+          dimensions: { ...p.dimensions, mode: 'batch' },
+        })
+      ),
+    ];
+    const catalogBatch = buildProductCatalog(withBatch, true);
+    const batchItems = catalogBatch.filter((p) => p.productFamilyLabel === 'Model APIs (Batch)');
+    expect(batchItems.length).toBeGreaterThan(0);
   });
 
   it('sets hasTerms for reserved and commit products', () => {

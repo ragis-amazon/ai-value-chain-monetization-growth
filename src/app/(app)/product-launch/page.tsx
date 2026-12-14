@@ -197,20 +197,37 @@ export default function ProductLaunchPage() {
             />
           </div>
           {launch.publishedToPriceBook && (
-            <p className="text-sm text-green-700 mt-3 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" />
-              SKUs are in the Price Book
-              {launch.presetKey === 'batch' || batchEnabled
-                ? ' (and Quotes Model APIs / Batch catalog).'
-                : ' and available in the Quotes product dropdown.'}{' '}
-              <Link href="/price-book" className="underline">
-                Open Price Book
-              </Link>
-              <ArrowRight className="w-3 h-3" />
-              <Link href="/quotes" className="underline">
-                Quotes
-              </Link>
-            </p>
+            <div className="text-sm text-green-700 mt-3 space-y-1">
+              <p className="flex flex-wrap items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                SKUs are in the Price Book
+                {launch.presetKey === 'batch' || batchEnabled
+                  ? '.'
+                  : ' and available in the Quotes product dropdown.'}{' '}
+                <Link href="/price-book" className="underline">
+                  Open Price Book
+                </Link>
+                {launch.presetKey !== 'batch' && !batchEnabled && (
+                  <>
+                    <ArrowRight className="w-3 h-3" />
+                    <Link href="/quotes" className="underline">
+                      Quotes
+                    </Link>
+                  </>
+                )}
+              </p>
+              {launch.presetKey === 'batch' && (
+                <p className="flex flex-wrap items-center gap-2">
+                  <HeaderWithTip
+                    label="Available in Quotes → Model APIs (Batch)"
+                    tipKey="batch_quotes_link"
+                  />
+                  <Link href="/quotes" className="underline font-medium">
+                    Open Quotes → Model APIs (Batch)
+                  </Link>
+                </p>
+              )}
+            </div>
           )}
         </CardContent>
       </Card>
@@ -659,12 +676,32 @@ export default function ProductLaunchPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>
-                <HeaderWithTip label="Readiness checklist" tipKey="launch_checklist" />
-              </CardTitle>
-              <CardDescription>
-                {checklistDone} / {launch.checklist.length} complete
-              </CardDescription>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <CardTitle>
+                    <HeaderWithTip label="Readiness checklist" tipKey="launch_checklist" />
+                  </CardTitle>
+                  <CardDescription>
+                    {checklistDone} / {launch.checklist.length} complete
+                  </CardDescription>
+                </div>
+                {checklistDone < launch.checklist.length && (
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        updateProductLaunch(launch.id, {
+                          checklist: launch.checklist.map((c) => ({ ...c, done: true })),
+                        })
+                      }
+                    >
+                      Mark all stages ready
+                    </Button>
+                    <HeaderWithTip label="" tipKey="mark_all_stages_ready" />
+                  </div>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="space-y-2">
               {launch.checklist.map((item) => (

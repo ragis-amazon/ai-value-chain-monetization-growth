@@ -22,7 +22,12 @@ export function DemoGuide() {
 
   if (!demoMode) {
     return (
-      <div className="fixed bottom-4 right-4 z-50">
+      <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2">
+        <Link href="/walkthrough">
+          <Button variant="outline" size="sm" className="shadow-lg bg-white">
+            Executive walkthrough
+          </Button>
+        </Link>
         <Button
           onClick={() => setDemoMode(true)}
           size="sm"

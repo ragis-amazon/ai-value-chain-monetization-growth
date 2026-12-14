@@ -597,7 +597,8 @@ export const useStore = create<StoreState>()(
         const launch = state.productLaunches.find((l) => l.id === launchId);
         if (!launch || launch.publishedToPriceBook) return;
 
-        if (launch.presetKey === 'batch') {
+        const isBatch = launch.presetKey === 'batch';
+        if (isBatch) {
           get().addBatchPricing();
         } else {
           const newPrices = buildLaunchPrices(launch).filter(
@@ -615,8 +616,11 @@ export const useStore = create<StoreState>()(
                   ...l,
                   publishedToPriceBook: true,
                   status: l.status === 'draft' ? 'alpha' : l.status,
+                  // Batch demo polish: mark entire readiness checklist complete on publish
                   checklist: l.checklist.map((c) =>
-                    c.label.toLowerCase().includes('publish') ? { ...c, done: true } : c
+                    isBatch || c.label.toLowerCase().includes('publish')
+                      ? { ...c, done: true }
+                      : c
                   ),
                 }
               : l

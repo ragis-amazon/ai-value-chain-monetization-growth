@@ -4,6 +4,7 @@ import { useStore } from '@/lib/store';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { HeaderWithTip } from '@/components/info-tip';
+import { CommitBreakevenCalculator } from '@/components/commit-breakeven-calculator';
 import { formatCurrency } from '@/lib/data';
 import type { GlossaryKey } from '@/lib/glossary';
 import {
@@ -152,6 +153,11 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         ))}
+      </div>
+
+      {/* P2: Self-Serve → Commit calculator (ties to KPI above) */}
+      <div className="mb-8">
+        <CommitBreakevenCalculator />
       </div>
 
       {/* Revenue Overview */}

@@ -16,6 +16,8 @@ import { formatCurrency, WTP_SURVEYS } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { GpuUtilizationMarginCard } from '@/components/gpu-utilization-margin';
+import { CommitBreakevenCalculator } from '@/components/commit-breakeven-calculator';
 import {
   TrendingUp,
   TrendingDown,
@@ -125,6 +127,12 @@ export default function AnalyticsPage() {
             </Table>
           </CardContent>
         </Card>
+      </div>
+
+      {/* P2: GPU cost model + Self-serve → commit breakeven */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <GpuUtilizationMarginCard />
+        <CommitBreakevenCalculator />
       </div>
 
       {/* Discount Leakage */}

@@ -15,6 +15,7 @@ import {
   Server,
   HelpCircle,
   Settings,
+  Play,
 } from 'lucide-react';
 
 const navigation = [
@@ -27,6 +28,7 @@ const navigation = [
   { name: 'Analytics', href: '/analytics', icon: TrendingUp, badge: 'P1' },
   { name: 'Integrations', href: '/integrations', icon: Link2, badge: 'P1' },
   { name: 'New Product Launch', href: '/product-launch', icon: Rocket },
+  { name: 'Walkthrough', href: '/walkthrough', icon: Play },
   { name: 'Docs', href: '/docs', icon: HelpCircle },
 ];
 

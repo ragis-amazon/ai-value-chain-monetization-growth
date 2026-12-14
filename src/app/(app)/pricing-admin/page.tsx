@@ -20,8 +20,10 @@ import {
   calculateEffectiveDiscount,
   calculateGrossMargin,
   generateMarginWaterfall,
+  effectiveGpuCogsPerHour,
 } from '@/lib/data';
 import { HeaderWithTip } from '@/components/info-tip';
+import { GpuUtilizationMarginCard } from '@/components/gpu-utilization-margin';
 import type { GlossaryKey } from '@/lib/glossary';
 import {
   DollarSign,
@@ -834,7 +836,10 @@ export default function PricingAdminPage() {
                         </div>
                       </TableCell>
                       <TableCell className="text-right font-mono">
-                        {formatCurrency(gpu.costPerHour / (gpu.utilization / 100), 2)}
+                        {formatCurrency(
+                          effectiveGpuCogsPerHour(gpu.costPerHour, gpu.utilization),
+                          2
+                        )}
                       </TableCell>
                       <TableCell>
                         <Button size="sm" variant="ghost">
@@ -847,6 +852,13 @@ export default function PricingAdminPage() {
               </Table>
             </CardContent>
           </Card>
+
+          <GpuUtilizationMarginCard
+            costPerHour={
+              costSettings.gpuCosts.find((g) => g.gpuType === 'H100')?.costPerHour
+            }
+            badge="P2"
+          />
 
           {/* Token Serving Costs */}
           <Card>

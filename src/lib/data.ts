@@ -703,6 +703,15 @@ export const DEMO_STEPS: DemoStep[] = [
     duration: '0:45',
     completed: false,
   },
+  {
+    id: 'step-6',
+    title: 'Executive Walkthrough',
+    description:
+      'Close the loop: price book → MegaCorp $500K quote → approval → billing → invoice → margin admin, then priorities for Baseten.',
+    route: '/walkthrough',
+    duration: '0:45',
+    completed: false,
+  },
   // Deep dive steps for P1/P2 features
   {
     id: 'step-dd-1',
@@ -1678,6 +1687,74 @@ export function calculateGrossMargin(revenue: number, cogs: number): { margin: n
   const margin = revenue - cogs;
   const marginPercent = revenue > 0 ? (margin / revenue) * 100 : 0;
   return { margin, marginPercent };
+}
+
+/** Hours in a billing month used when converting monthly GPU lease → hourly COGS. */
+export const GPU_HOURS_PER_MONTH = 730;
+
+/**
+ * Effective GPU COGS per billable hour at a given utilization.
+ * Formula: costPerHour / (utilizationPercent / 100)
+ * (Equivalent to monthlyLease / (GPU_HOURS_PER_MONTH × util/100) when costPerHour = monthlyLease / GPU_HOURS_PER_MONTH.)
+ */
+export function effectiveGpuCogsPerHour(
+  costPerHour: number,
+  utilizationPercent: number
+): number {
+  const util = Math.min(100, Math.max(1, utilizationPercent)) / 100;
+  return costPerHour / util;
+}
+
+/**
+ * Gross margin % at a utilization assumption:
+ * (listPerHour − effectiveCogs) / listPerHour × 100
+ */
+export function marginAtUtilization(
+  listPerHour: number,
+  costPerHour: number,
+  utilizationPercent: number
+): number {
+  if (listPerHour <= 0) return 0;
+  const cogs = effectiveGpuCogsPerHour(costPerHour, utilizationPercent);
+  return ((listPerHour - cogs) / listPerHour) * 100;
+}
+
+/** Utilization sweep points for margin vs utilization tables (40–95%). */
+export const GPU_UTILIZATION_SWEEP = [40, 50, 60, 70, 80, 90, 95] as const;
+
+/**
+ * Self-serve PAYG vs annual commit breakeven.
+ * monthlyCommitCost = annualCommit / 12
+ * savesPerMonth = paygMonthly × (commitDiscountPercent / 100)
+ * worthIt when a year of discounted PAYG-equivalent spend under the commit beats a year of PAYG
+ * (or amortized commit ≤ current PAYG monthly with positive savings).
+ * breakevenMonths = months of PAYG until cumulative spend reaches the annual commit.
+ */
+export function commitBreakeven(
+  paygMonthly: number,
+  annualCommit: number,
+  commitDiscountPercent: number
+): {
+  monthlyCommitCost: number;
+  savesPerMonth: number;
+  worthIt: boolean;
+  breakevenMonths: number;
+} {
+  const safePayg = Math.max(0, paygMonthly);
+  const safeCommit = Math.max(0, annualCommit);
+  const safeDiscount = Math.min(100, Math.max(0, commitDiscountPercent));
+  const monthlyCommitCost = safeCommit / 12;
+  const savesPerMonth = safePayg * (safeDiscount / 100);
+  const annualPayg = safePayg * 12;
+  const discountedAnnualUsage = annualPayg * (1 - safeDiscount / 100);
+  // Prepaid commit is the floor; if discounted usage exceeds it, customer still pays usage (simplified: max)
+  const costUnderCommit = Math.max(safeCommit, discountedAnnualUsage);
+  const worthIt =
+    safePayg > 0 &&
+    (costUnderCommit < annualPayg ||
+      (monthlyCommitCost <= safePayg && savesPerMonth > 0));
+  const breakevenMonths = safePayg > 0 ? safeCommit / safePayg : Number.POSITIVE_INFINITY;
+  return { monthlyCommitCost, savesPerMonth, worthIt, breakevenMonths };
 }
 
 // Calculate discount leakage (discount given beyond policy)
