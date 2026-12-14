@@ -29,6 +29,7 @@ import {
   CostSettings,
   CustomerUsageRecord,
   DiscountAnalyticsData,
+  ProductLaunch,
 } from './types';
 import {
   ALL_PRICES,
@@ -54,6 +55,11 @@ import {
   SAMPLE_CUSTOMER_USAGE,
   SAMPLE_DISCOUNT_ANALYTICS,
 } from './data';
+import {
+  PRODUCT_LAUNCH_PRESETS,
+  createBlankLaunch,
+  buildLaunchPrices,
+} from './product-launches';
 
 interface StoreState {
   // Catalog
@@ -61,6 +67,10 @@ interface StoreState {
   plans: Plan[];
   addOns: AddOn[];
   batchEnabled: boolean;
+
+  // New Product Launch workspace
+  productLaunches: ProductLaunch[];
+  activeLaunchId: string | null;
   
   // P1: Promotions, Bundles, Discount Schedules
   promotions: Promotion[];
@@ -119,6 +129,13 @@ interface StoreState {
   // Actions - Catalog
   updatePrice: (priceId: string, newAmount: number) => void;
   addBatchPricing: () => void;
+
+  // Actions - Product Launch
+  setActiveLaunch: (launchId: string) => void;
+  createProductLaunch: () => string;
+  updateProductLaunch: (launchId: string, updates: Partial<ProductLaunch>) => void;
+  toggleLaunchChecklistItem: (launchId: string, itemId: string) => void;
+  publishLaunchToPriceBook: (launchId: string) => void;
   
   // Actions - Pricing Admin
   updatePriceWithLog: (priceId: string, newAmount: number, user: string, note?: string) => void;
@@ -216,6 +233,20 @@ export const useStore = create<StoreState>()(
       plans: [...PLANS],
       addOns: [...ADD_ONS],
       batchEnabled: false,
+      productLaunches: PRODUCT_LAUNCH_PRESETS.map((l) => ({
+        ...l,
+        checklist: l.checklist.map((c) => ({ ...c })),
+        packaging: {
+          ...l.packaging,
+          planIntegrations: l.packaging.planIntegrations.map((p) => ({ ...p })),
+        },
+        rollout: l.rollout.map((r) => ({ ...r })),
+        gtm: { ...l.gtm, targetSegments: [...l.gtm.targetSegments] },
+        metrics: { ...l.metrics },
+        definition: { ...l.definition },
+        pricing: { ...l.pricing },
+      })),
+      activeLaunchId: PRODUCT_LAUNCH_PRESETS[0]?.id ?? null,
       promotions: [...PROMOTIONS],
       bundles: [...BUNDLES],
       discountSchedules: [...DISCOUNT_SCHEDULES],
@@ -299,6 +330,86 @@ export const useStore = create<StoreState>()(
           plans: updatedPlans,
           batchEnabled: true,
         });
+      },
+
+      setActiveLaunch: (launchId) => {
+        set({ activeLaunchId: launchId });
+      },
+
+      createProductLaunch: () => {
+        const id = `launch-${generateId()}`;
+        const launch = createBlankLaunch(id);
+        set((state) => ({
+          productLaunches: [...state.productLaunches, launch],
+          activeLaunchId: id,
+        }));
+        return id;
+      },
+
+      updateProductLaunch: (launchId, updates) => {
+        set((state) => ({
+          productLaunches: state.productLaunches.map((l) =>
+            l.id === launchId
+              ? {
+                  ...l,
+                  ...updates,
+                  definition: updates.definition ? { ...l.definition, ...updates.definition } : l.definition,
+                  pricing: updates.pricing ? { ...l.pricing, ...updates.pricing } : l.pricing,
+                  packaging: updates.packaging ? { ...l.packaging, ...updates.packaging } : l.packaging,
+                  gtm: updates.gtm ? { ...l.gtm, ...updates.gtm } : l.gtm,
+                  metrics: updates.metrics ? { ...l.metrics, ...updates.metrics } : l.metrics,
+                }
+              : l
+          ),
+        }));
+      },
+
+      toggleLaunchChecklistItem: (launchId, itemId) => {
+        set((state) => ({
+          productLaunches: state.productLaunches.map((l) =>
+            l.id !== launchId
+              ? l
+              : {
+                  ...l,
+                  checklist: l.checklist.map((c) =>
+                    c.id === itemId ? { ...c, done: !c.done } : c
+                  ),
+                }
+          ),
+        }));
+      },
+
+      publishLaunchToPriceBook: (launchId) => {
+        const state = get();
+        const launch = state.productLaunches.find((l) => l.id === launchId);
+        if (!launch || launch.publishedToPriceBook) return;
+
+        if (launch.presetKey === 'batch') {
+          get().addBatchPricing();
+        } else {
+          const newPrices = buildLaunchPrices(launch).filter(
+            (p) => !state.prices.some((existing) => existing.id === p.id)
+          );
+          if (newPrices.length > 0) {
+            set({ prices: [...state.prices, ...newPrices] });
+          }
+        }
+
+        set((s) => ({
+          productLaunches: s.productLaunches.map((l) =>
+            l.id === launchId
+              ? {
+                  ...l,
+                  publishedToPriceBook: true,
+                  status: l.status === 'draft' ? 'alpha' : l.status,
+                  checklist: l.checklist.map((c) =>
+                    c.label.toLowerCase().includes('publish') ? { ...c, done: true } : c
+                  ),
+                }
+              : l
+          ),
+        }));
+        get().completeStep('step-4');
       },
 
       togglePromotion: (promoId) => {
@@ -1027,6 +1138,20 @@ export const useStore = create<StoreState>()(
           plans: [...PLANS],
           addOns: [...ADD_ONS],
           batchEnabled: false,
+          productLaunches: PRODUCT_LAUNCH_PRESETS.map((l) => ({
+            ...l,
+            checklist: l.checklist.map((c) => ({ ...c })),
+            packaging: {
+              ...l.packaging,
+              planIntegrations: l.packaging.planIntegrations.map((p) => ({ ...p })),
+            },
+            rollout: l.rollout.map((r) => ({ ...r })),
+            gtm: { ...l.gtm, targetSegments: [...l.gtm.targetSegments] },
+            metrics: { ...l.metrics },
+            definition: { ...l.definition },
+            pricing: { ...l.pricing },
+          })),
+          activeLaunchId: PRODUCT_LAUNCH_PRESETS[0]?.id ?? null,
           promotions: [...PROMOTIONS],
           bundles: [...BUNDLES],
           discountSchedules: [...DISCOUNT_SCHEDULES],

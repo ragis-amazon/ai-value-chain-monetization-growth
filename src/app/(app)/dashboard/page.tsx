@@ -273,7 +273,12 @@ export default function DashboardPage() {
                   <HeaderWithTip label="Batch Inference Launch" tipKey="batch_inference_launch" />
                   <Badge variant="success">Live</Badge>
                 </CardTitle>
-                <CardDescription>Performance since launch</CardDescription>
+                <CardDescription>
+                  Performance since publish — manage launches in{' '}
+                  <a href="/product-launch" className="text-indigo-600 hover:underline">
+                    New Product Launch
+                  </a>
+                </CardDescription>
               </div>
             </div>
           </CardHeader>

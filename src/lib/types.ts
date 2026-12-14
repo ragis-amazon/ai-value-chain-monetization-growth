@@ -589,3 +589,96 @@ export interface DiscountAnalyticsData {
     totalRevenue: number;
   }[];
 }
+
+// ── New Product Launch workspace ──────────────────────────────────
+export type PricingModelType = 'usage' | 'tiered' | 'commit' | 'seat' | 'hybrid';
+export type LaunchStatus = 'draft' | 'alpha' | 'beta' | 'ga';
+export type PlanAccessMode = 'included' | 'add_on' | 'none';
+export type RolloutPhaseName = 'alpha' | 'beta' | 'ga';
+
+export interface LaunchDefinition {
+  valueProposition: string;
+  meterName: string;
+  meterUnit: string;
+  productFamily: ProductLine;
+  skuPrefix: string;
+}
+
+export interface LaunchPricing {
+  modelType: PricingModelType;
+  listPrice: number;
+  currency: Currency;
+  unit: string;
+  /** Off-list modifier: positive = discount %, negative = markup % */
+  priceModifierPercent: number;
+  cogsPerUnit: number;
+  targetMarginPercent: number;
+  comparisonBaselineLabel?: string;
+  comparisonBaselinePrice?: number;
+}
+
+export interface LaunchPlanIntegration {
+  planId: string;
+  planName: string;
+  access: PlanAccessMode;
+  entitlement: string;
+  notes: string;
+}
+
+export interface LaunchPackaging {
+  planIntegrations: LaunchPlanIntegration[];
+  mapsToPriceBook: boolean;
+  mapsToQuotes: boolean;
+  mapsToContracts: boolean;
+  mapsToMetering: boolean;
+  mapsToBilling: boolean;
+  packagingNotes: string;
+}
+
+export interface LaunchRolloutPhase {
+  phase: RolloutPhaseName;
+  startDate: string;
+  endDate?: string;
+  eligibility: string;
+  grandfathering: string;
+}
+
+export interface LaunchGtm {
+  targetSegments: string[];
+  positioning: string;
+  salesEnablement: string;
+  pricingPageNotes: string;
+  launchComms: string;
+}
+
+export interface LaunchSuccessMetrics {
+  adoptionTarget: string;
+  attachRateTarget: string;
+  revenueTarget: string;
+  marginFloor: number;
+  cannibalizationGuardrail: string;
+}
+
+export interface LaunchChecklistItem {
+  id: string;
+  label: string;
+  done: boolean;
+}
+
+export interface ProductLaunch {
+  id: string;
+  name: string;
+  /** Stable key for presets (batch, fine_tuning, reserved_capacity) or custom */
+  presetKey?: 'batch' | 'fine_tuning' | 'reserved_capacity' | 'custom';
+  status: LaunchStatus;
+  description: string;
+  definition: LaunchDefinition;
+  pricing: LaunchPricing;
+  packaging: LaunchPackaging;
+  rollout: LaunchRolloutPhase[];
+  gtm: LaunchGtm;
+  metrics: LaunchSuccessMetrics;
+  checklist: LaunchChecklistItem[];
+  publishedToPriceBook: boolean;
+  isPreset: boolean;
+}

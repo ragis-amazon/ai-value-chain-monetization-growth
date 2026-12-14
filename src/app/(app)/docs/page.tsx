@@ -106,7 +106,10 @@ const DOC_SECTIONS: DocSection[] = [
     { id: 'spend-controls', title: 'Spend Controls' },
     { id: 'attribution', title: 'Attribution & Chargeback' },
   ]},
-  { id: 'launch-batch', title: 'Launch Batch', icon: Rocket, priority: 'P0' },
+  { id: 'product-launch', title: 'New Product Launch', icon: Rocket, priority: 'P0', subsections: [
+    { id: 'launch-stages', title: 'Launch Stages' },
+    { id: 'launch-presets', title: 'Presets & Publish' },
+  ]},
   { id: 'analytics', title: 'Analytics', icon: TrendingUp, priority: 'P1', subsections: [
     { id: 'margin-analytics', title: 'Margin Analytics' },
     { id: 'utilization', title: 'GPU Utilization' },
@@ -355,7 +358,7 @@ export default function DocsPage() {
                   { step: 2, title: 'Self-Serve Flow', time: '1:00', desc: 'Developer buys credits, generates usage, sees budget alerts' },
                   { step: 3, title: 'Enterprise Quote', time: '1:15', desc: 'Build a multi-line $1.2M deal with reserved H100s' },
                   { step: 4, title: 'Contract to Bill', time: '1:00', desc: 'Sign the quote, draw down commit, generate invoice' },
-                  { step: 5, title: 'Launch Batch', time: '1:15', desc: 'Add batch inference as a new SKU with 50% discount' },
+                  { step: 5, title: 'New Product Launch', time: '1:15', desc: 'Monetize a new product (Batch Inference preset) and publish SKUs' },
                   { step: 6, title: 'Measure', time: '0:45', desc: 'Dashboard with adoption, revenue, and margin metrics' },
                 ].map(({ step, title, time, desc }) => (
                   <div key={step} className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg">
@@ -375,8 +378,8 @@ export default function DocsPage() {
               <h3 className="text-xl font-semibold text-gray-900 mb-4">Reset & Replay</h3>
               <p className="text-gray-600">
                 Click the <strong>Reset</strong> button (↻) in the demo bar to restore all data to 
-                its initial state: quotes cleared, customers reset, batch pricing removed. 
-                This lets you replay the demo from scratch.
+                its initial state: quotes cleared, customers reset, product launches and published
+                SKUs restored. This lets you replay the demo from scratch.
               </p>
             </div>
           </section>
@@ -390,7 +393,7 @@ export default function DocsPage() {
             </h2>
             <p className="text-gray-600 mb-4">
               The Dashboard provides an executive overview of monetization health: ARR, MRR growth, 
-              customer distribution, usage trends, and batch adoption metrics.
+              customer distribution, usage trends, and new-product adoption metrics.
             </p>
             <div className="mb-4">
               <h4 className="font-semibold text-gray-900 mb-2">What it does</h4>
@@ -554,7 +557,7 @@ export default function DocsPage() {
             <p className="text-gray-600 mb-6">
               The single source of truth for list prices, discount policy, and costs. Changes made
               here flow live into the Price Book, Quotes (list prices, floors, approval rules),
-              Billing, Capacity, Launch Batch, Dashboard, and Analytics — they all read from the
+              Billing, Capacity, New Product Launch, Dashboard, and Analytics — they all read from the
               same Zustand store.
             </p>
 
@@ -912,35 +915,49 @@ export default function DocsPage() {
             </Link>
           </section>
 
-          {/* Launch Batch */}
-          <section id="launch-batch" data-section="launch-batch" className="mb-16">
+          {/* New Product Launch */}
+          <section id="product-launch" data-section="product-launch" className="mb-16">
             <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
               <Rocket className="w-6 h-6" />
-              Launch Batch
+              New Product Launch
               <Badge variant="outline">P0</Badge>
             </h2>
             <p className="text-gray-600 mb-4">
-              The Launch Batch flow demonstrates adding a new pricing dimension: batch inference 
-              at 50% off Model API rates with a 24-hour completion window.
+              A reusable launch workspace for monetizing any new product — not just batch inference.
+              Switch among presets (Batch Inference, Fine-tuning Jobs, Dedicated Reserved Capacity)
+              or create a blank launch from a template. Legacy URL <code className="text-sm bg-gray-100 px-1 rounded">/launch-batch</code> redirects here.
             </p>
-            <h4 className="font-semibold text-gray-900 mb-2">Step-by-step:</h4>
-            <ol className="list-decimal list-inside text-gray-600 space-y-1 ml-4 mb-4">
-              <li>Click "Add Batch SKU" to create batch pricing variants</li>
-              <li>Use the savings calculator to model workload economics</li>
-              <li>See batch prices appear in the price book</li>
-              <li>Batch line items become available in quotes</li>
-              <li>Usage events can be tagged as batch for the 50% discount</li>
-            </ol>
-            <Card className="mb-4">
-              <CardContent className="pt-4">
-                <p className="text-sm font-mono bg-gray-50 p-3 rounded">
-                  GLM-5.3 Input: $1.40/M tokens (realtime) → $0.70/M (batch)<br/>
-                  10M tokens × $0.70 = $7.00 batch cost<br/>
-                  Savings vs realtime: $7.00 (50%)
-                </p>
-              </CardContent>
-            </Card>
-            <Link href="/launch-batch" className="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-medium">
+
+            <div id="launch-stages" data-section="launch-stages" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Launch Stages</h3>
+              <ol className="list-decimal list-inside text-gray-600 space-y-2 ml-4 mb-4">
+                <li><strong>Product definition</strong> — value proposition, meter name/unit, product family, SKU prefix</li>
+                <li><strong>Pricing model</strong> — usage / tiered / commit / seat / hybrid; list price, modifiers, COGS, live margin</li>
+                <li><strong>Packaging</strong> — plan access (included / add-on / none), entitlements, maps to Price Book, Quotes, contracts, metering, billing</li>
+                <li><strong>Rollout</strong> — alpha / beta / GA dates, eligibility, grandfathering</li>
+                <li><strong>GTM</strong> — segments, positioning, sales enablement, pricing page, comms</li>
+                <li><strong>Success metrics</strong> — adoption, attach rate, revenue, margin floor, cannibalization + readiness checklist</li>
+              </ol>
+            </div>
+
+            <div id="launch-presets" data-section="launch-presets" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Presets & Publish</h3>
+              <p className="text-gray-600 mb-4">
+                <strong>Publish to Price Book</strong> writes SKUs into the live catalog (client-side store).
+                The Batch Inference preset still enables batch Model API rates and plan entitlements;
+                other presets add a launch-tagged SKU that appears in the Quotes product dropdown.
+              </p>
+              <Card className="mb-4">
+                <CardContent className="pt-4">
+                  <p className="text-sm font-mono bg-gray-50 p-3 rounded">
+                    Live margin: Net = List × (1 − modifier%)<br/>
+                    Margin % = (Net − COGS) ÷ Net × 100<br/>
+                    Example (Batch GLM-5.3 input): List $1.40, 50% off → Net $0.70
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+            <Link href="/product-launch" className="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-medium">
               Try it <ExternalLink className="w-4 h-4" />
             </Link>
           </section>

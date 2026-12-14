@@ -26,7 +26,7 @@ const navigation = [
   { name: 'Capacity', href: '/capacity', icon: Server, badge: 'P1' },
   { name: 'Analytics', href: '/analytics', icon: TrendingUp, badge: 'P1' },
   { name: 'Integrations', href: '/integrations', icon: Link2, badge: 'P1' },
-  { name: 'Launch Batch', href: '/launch-batch', icon: Rocket },
+  { name: 'New Product Launch', href: '/product-launch', icon: Rocket },
   { name: 'Docs', href: '/docs', icon: HelpCircle },
 ];
 

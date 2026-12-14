@@ -546,9 +546,9 @@ export const DEMO_STEPS: DemoStep[] = [
   },
   {
     id: 'step-4',
-    title: 'Launch Batch',
-    description: 'Add Batch SKU, simulate pricing, publish to plans, see it in quotes and invoices.',
-    route: '/launch-batch',
+    title: 'New Product Launch',
+    description: 'Design pricing for a new product, package it into plans, and publish SKUs to the Price Book and Quotes.',
+    route: '/product-launch',
     duration: '1:15',
     completed: false,
   },
@@ -966,6 +966,25 @@ export function buildProductCatalog(prices: Price[], batchEnabled: boolean): Cat
       unit: 'year',
       hasTerms: true,
       defaultQuantity: 1,
+    });
+  });
+
+  // SKUs published from New Product Launch (non-batch)
+  const launchPrices = prices.filter((p) => p.dimensions?.source === 'product_launch');
+  launchPrices.forEach((p) => {
+    catalog.push({
+      id: `cat-launch-${p.id}`,
+      priceId: p.id,
+      sku: p.sku,
+      name: p.name,
+      productFamily: 'launch',
+      productFamilyLabel: p.dimensions?.launchName
+        ? `New Product: ${p.dimensions.launchName}`
+        : 'New Products',
+      listPrice: p.unitAmount,
+      unit: p.unit.replace(/^\//, '') || 'unit',
+      defaultQuantity: 1,
+      cogs: p.cogs?.cogsPerUnit,
     });
   });
   
