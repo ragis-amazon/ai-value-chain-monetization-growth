@@ -21,6 +21,8 @@ import {
   calculateGrossMargin,
   generateMarginWaterfall,
 } from '@/lib/data';
+import { HeaderWithTip } from '@/components/info-tip';
+import type { GlossaryKey } from '@/lib/glossary';
 import {
   DollarSign,
   Percent,
@@ -41,6 +43,23 @@ import {
   Shield,
   Calculator,
 } from 'lucide-react';
+
+const WATERFALL_TIP_KEYS: Record<string, GlossaryKey> = {
+  'List Revenue': 'list_revenue',
+  'Line Discounts': 'line_discounts',
+  'Overall Discount': 'overall_discount_waterfall',
+  'Net Revenue': 'net_revenue',
+  'COGS': 'cogs',
+  'Gross Margin': 'gross_margin',
+};
+
+const DISTRIBUTION_BUCKETS = [
+  { label: '0%', color: 'bg-indigo-100' },
+  { label: '1–10%', color: 'bg-indigo-200' },
+  { label: '11–20%', color: 'bg-indigo-300' },
+  { label: '21–30%', color: 'bg-indigo-400' },
+  { label: '>30%', color: 'bg-indigo-500' },
+] as const;
 
 type TabId = 'pricing' | 'discounts' | 'costs' | 'product-margin' | 'customer-margin' | 'discount-analytics';
 
@@ -250,7 +269,9 @@ export default function PricingAdminPage() {
             <CardContent className="pt-6">
               <div className="flex flex-wrap gap-4 items-end">
                 <div className="flex-1 min-w-[200px]">
-                  <label className="text-sm font-medium text-gray-700 block mb-1">Search</label>
+                  <label className="text-sm font-medium text-gray-700 block mb-1">
+                    <HeaderWithTip label="Search" tipKey="search" />
+                  </label>
                   <div className="relative">
                     <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                     <Input
@@ -262,7 +283,9 @@ export default function PricingAdminPage() {
                   </div>
                 </div>
                 <div className="min-w-[180px]">
-                  <label className="text-sm font-medium text-gray-700 block mb-1">Product Family</label>
+                  <label className="text-sm font-medium text-gray-700 block mb-1">
+                    <HeaderWithTip label="Product Family" tipKey="product_family" />
+                  </label>
                   <select
                     value={selectedFamily}
                     onChange={(e) => setSelectedFamily(e.target.value)}
@@ -277,7 +300,9 @@ export default function PricingAdminPage() {
                   </select>
                 </div>
                 <div className="min-w-[200px]">
-                  <label className="text-sm font-medium text-gray-700 block mb-1">Bulk Adjust</label>
+                  <label className="text-sm font-medium text-gray-700 block mb-1">
+                    <HeaderWithTip label="Bulk Adjust" tipKey="bulk_adjust" />
+                  </label>
                   <div className="flex gap-2">
                     <Input
                       type="number"
@@ -305,7 +330,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Layers className="w-5 h-5" />
-                Price Book
+                <HeaderWithTip label="Price Book" tipKey="price_book_admin" />
               </CardTitle>
               <CardDescription>
                 Edit prices directly. Changes flow live to Quotes, Billing, and Analytics.
@@ -315,15 +340,15 @@ export default function PricingAdminPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>SKU</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Family</TableHead>
-                    <TableHead className="text-right">List Price</TableHead>
-                    <TableHead>Unit</TableHead>
-                    <TableHead>Tiers</TableHead>
-                    <TableHead>COGS</TableHead>
-                    <TableHead>Margin</TableHead>
-                    <TableHead>Effective</TableHead>
+                    <TableHead><HeaderWithTip label="SKU" tipKey="sku" /></TableHead>
+                    <TableHead><HeaderWithTip label="Name" tipKey="name" /></TableHead>
+                    <TableHead><HeaderWithTip label="Family" tipKey="family" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="List Price" tipKey="list_price" className="justify-end" /></TableHead>
+                    <TableHead><HeaderWithTip label="Unit" tipKey="unit" /></TableHead>
+                    <TableHead><HeaderWithTip label="Tiers" tipKey="tiers" /></TableHead>
+                    <TableHead><HeaderWithTip label="COGS" tipKey="cogs" /></TableHead>
+                    <TableHead><HeaderWithTip label="Margin" tipKey="margin" /></TableHead>
+                    <TableHead><HeaderWithTip label="Effective" tipKey="effective" /></TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -417,7 +442,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <History className="w-5 h-5" />
-                Change Log
+                <HeaderWithTip label="Change Log" tipKey="change_log" />
               </CardTitle>
               <CardDescription>Recent price changes (illustrative)</CardDescription>
             </CardHeader>
@@ -425,12 +450,12 @@ export default function PricingAdminPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Timestamp</TableHead>
-                    <TableHead>User</TableHead>
-                    <TableHead>Action</TableHead>
-                    <TableHead>Price ID</TableHead>
-                    <TableHead>Change</TableHead>
-                    <TableHead>Note</TableHead>
+                    <TableHead><HeaderWithTip label="Timestamp" tipKey="change_log_timestamp" /></TableHead>
+                    <TableHead><HeaderWithTip label="User" tipKey="change_log_user" /></TableHead>
+                    <TableHead><HeaderWithTip label="Action" tipKey="change_log_action" /></TableHead>
+                    <TableHead><HeaderWithTip label="Price ID" tipKey="change_log_price_id" /></TableHead>
+                    <TableHead><HeaderWithTip label="Change" tipKey="change_log_change" /></TableHead>
+                    <TableHead><HeaderWithTip label="Note" tipKey="change_log_note" /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -472,7 +497,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Shield className="w-5 h-5" />
-                Approval Thresholds
+                <HeaderWithTip label="Approval Thresholds" tipKey="approval_thresholds" />
               </CardTitle>
               <CardDescription>
                 Discount limits by approval tier. These drive approval logic in Quotes.
@@ -482,10 +507,10 @@ export default function PricingAdminPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Tier</TableHead>
-                    <TableHead className="text-right">Max Discount</TableHead>
-                    <TableHead className="text-right">TCV Floor</TableHead>
-                    <TableHead>Secondary Approval</TableHead>
+                    <TableHead><HeaderWithTip label="Tier" tipKey="tier" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Max Discount" tipKey="max_discount" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="TCV Floor" tipKey="tcv_floor" className="justify-end" /></TableHead>
+                    <TableHead><HeaderWithTip label="Secondary Approval" tipKey="secondary_approval" /></TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -531,7 +556,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5" />
-                Discount Floors
+                <HeaderWithTip label="Discount Floors" tipKey="discount_floors" />
               </CardTitle>
               <CardDescription>
                 Minimum price or margin floors by scope. Violations require escalation.
@@ -541,11 +566,11 @@ export default function PricingAdminPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Scope</TableHead>
-                    <TableHead>Target</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead className="text-right">Value</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead><HeaderWithTip label="Scope" tipKey="scope" /></TableHead>
+                    <TableHead><HeaderWithTip label="Target" tipKey="target" /></TableHead>
+                    <TableHead><HeaderWithTip label="Type" tipKey="type" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Value" tipKey="value" className="justify-end" /></TableHead>
+                    <TableHead><HeaderWithTip label="Status" tipKey="status" /></TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -604,7 +629,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Layers className="w-5 h-5" />
-                Discount Schedules by Commit Level
+                <HeaderWithTip label="Discount Schedules by Commit Level" tipKey="discount_schedules_commit" />
               </CardTitle>
               <CardDescription>
                 Automatic discounts based on commitment amount (from Price Book)
@@ -644,7 +669,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calculator className="w-5 h-5" />
-                GPU Costs
+                <HeaderWithTip label="GPU Costs" tipKey="gpu_costs" />
               </CardTitle>
               <CardDescription>
                 COGS per GPU hour and utilization assumptions (illustrative)
@@ -654,10 +679,10 @@ export default function PricingAdminPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>GPU Type</TableHead>
-                    <TableHead className="text-right">Cost/Hour</TableHead>
-                    <TableHead className="text-right">Utilization</TableHead>
-                    <TableHead className="text-right">Effective Cost</TableHead>
+                    <TableHead><HeaderWithTip label="GPU Type" tipKey="gpu_type" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Cost/Hour" tipKey="cost_per_hour" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Utilization" tipKey="utilization" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Effective Cost" tipKey="effective_cost" className="justify-end" /></TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -705,7 +730,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <DollarSign className="w-5 h-5" />
-                Token Serving Costs
+                <HeaderWithTip label="Token Serving Costs" tipKey="token_serving_costs" />
               </CardTitle>
               <CardDescription>
                 Cost per 1M tokens by model (illustrative)
@@ -715,9 +740,9 @@ export default function PricingAdminPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Model</TableHead>
-                    <TableHead className="text-right">Input Cost/1M</TableHead>
-                    <TableHead className="text-right">Output Cost/1M</TableHead>
+                    <TableHead><HeaderWithTip label="Model" tipKey="model" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Input Cost/1M" tipKey="input_cost_per_1m" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Output Cost/1M" tipKey="output_cost_per_1m" className="justify-end" /></TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -760,7 +785,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <PieChart className="w-5 h-5" />
-                Overhead Allocation
+                <HeaderWithTip label="Overhead Allocation" tipKey="overhead_allocation" />
               </CardTitle>
               <CardDescription>
                 Overhead percentage by product family (illustrative)
@@ -786,7 +811,9 @@ export default function PricingAdminPage() {
           {/* Margin Floor */}
           <Card>
             <CardHeader>
-              <CardTitle>Default Margin Floor</CardTitle>
+              <CardTitle>
+                <HeaderWithTip label="Default Margin Floor" tipKey="default_margin_floor" />
+              </CardTitle>
               <CardDescription>
                 Global minimum gross margin requirement
               </CardDescription>
@@ -816,7 +843,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <BarChart3 className="w-5 h-5" />
-                Margin Waterfall
+                <HeaderWithTip label="Margin Waterfall" tipKey="margin_waterfall" />
               </CardTitle>
               <CardDescription>
                 From list revenue to gross margin (illustrative, all customers)
@@ -828,6 +855,7 @@ export default function PricingAdminPage() {
                   const maxValue = Math.max(...waterfallData.map(d => Math.abs(d.cumulative)));
                   const heightPercent = (Math.abs(item.cumulative) / maxValue) * 100;
                   const isDeduction = item.type === 'negative';
+                  const tipKey = WATERFALL_TIP_KEYS[item.label];
                   
                   return (
                     <div key={item.label} className="flex-1 flex flex-col items-center">
@@ -846,7 +874,13 @@ export default function PricingAdminPage() {
                         }`}
                         style={{ height: `${heightPercent}%`, minHeight: '20px' }}
                       />
-                      <div className="text-xs font-medium mt-2 text-center">{item.label}</div>
+                      <div className="text-xs font-medium mt-2 text-center">
+                        {tipKey ? (
+                          <HeaderWithTip label={item.label} tipKey={tipKey} className="justify-center" />
+                        ) : (
+                          item.label
+                        )}
+                      </div>
                       <div className="text-sm font-bold">{formatCurrency(item.cumulative, 0)}</div>
                     </div>
                   );
@@ -860,7 +894,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Package className="w-5 h-5" />
-                Margin by SKU
+                <HeaderWithTip label="Margin by SKU" tipKey="margin_by_sku" />
               </CardTitle>
               <CardDescription>
                 Revenue, COGS, and gross margin by product (illustrative)
@@ -870,15 +904,15 @@ export default function PricingAdminPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>SKU</TableHead>
-                    <TableHead>Family</TableHead>
-                    <TableHead className="text-right">List Revenue</TableHead>
-                    <TableHead className="text-right">Realized</TableHead>
-                    <TableHead className="text-right">Avg Discount</TableHead>
-                    <TableHead className="text-right">COGS</TableHead>
-                    <TableHead className="text-right">Gross Margin</TableHead>
-                    <TableHead className="text-right">Margin %</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead><HeaderWithTip label="SKU" tipKey="sku" /></TableHead>
+                    <TableHead><HeaderWithTip label="Family" tipKey="family" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="List Revenue" tipKey="list_revenue" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Realized" tipKey="realized" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Avg Discount" tipKey="avg_discount" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="COGS" tipKey="cogs" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Gross Margin" tipKey="gross_margin" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Margin %" tipKey="margin_pct" className="justify-end" /></TableHead>
+                    <TableHead><HeaderWithTip label="Status" tipKey="margin_status" /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -932,25 +966,33 @@ export default function PricingAdminPage() {
           <div className="grid grid-cols-4 gap-4">
             <Card>
               <CardContent className="pt-6">
-                <div className="text-sm text-gray-500">Total Customers</div>
+                <div className="text-sm text-gray-500">
+                  <HeaderWithTip label="Total Customers" tipKey="total_customers" />
+                </div>
                 <div className="text-3xl font-bold">{customerUsageRecords.length}</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6">
-                <div className="text-sm text-gray-500">Total Revenue</div>
+                <div className="text-sm text-gray-500">
+                  <HeaderWithTip label="Total Revenue" tipKey="total_revenue_kpi" />
+                </div>
                 <div className="text-3xl font-bold">{formatCurrency(totals.totalRealized, 0)}</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6">
-                <div className="text-sm text-gray-500">Total Gross Margin</div>
+                <div className="text-sm text-gray-500">
+                  <HeaderWithTip label="Total Gross Margin" tipKey="total_gross_margin" />
+                </div>
                 <div className="text-3xl font-bold">{formatCurrency(totals.totalRealized - totals.totalCogs, 0)}</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6">
-                <div className="text-sm text-gray-500">Avg Margin %</div>
+                <div className="text-sm text-gray-500">
+                  <HeaderWithTip label="Avg Margin %" tipKey="avg_margin_pct" />
+                </div>
                 <div className="text-3xl font-bold">
                   {((totals.totalRealized - totals.totalCogs) / totals.totalRealized * 100).toFixed(1)}%
                 </div>
@@ -963,7 +1005,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Users className="w-5 h-5" />
-                Customer Margin Analytics
+                <HeaderWithTip label="Customer Margin Analytics" tipKey="customer_margin_analytics" />
               </CardTitle>
               <CardDescription>
                 Revenue, margin, and discount by customer (illustrative). Click to expand.
@@ -974,14 +1016,14 @@ export default function PricingAdminPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead></TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Segment</TableHead>
-                    <TableHead className="text-right">Revenue</TableHead>
-                    <TableHead className="text-right">COGS</TableHead>
-                    <TableHead className="text-right">Gross Margin</TableHead>
-                    <TableHead className="text-right">Margin %</TableHead>
-                    <TableHead className="text-right">Eff. Discount</TableHead>
-                    <TableHead className="text-right">Commit Util</TableHead>
+                    <TableHead><HeaderWithTip label="Customer" tipKey="customer" /></TableHead>
+                    <TableHead><HeaderWithTip label="Segment" tipKey="segment" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Revenue" tipKey="revenue" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="COGS" tipKey="cogs" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Gross Margin" tipKey="gross_margin" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Margin %" tipKey="margin_pct" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Eff. Discount" tipKey="eff_discount" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Commit Util" tipKey="commit_util" className="justify-end" /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1033,18 +1075,20 @@ export default function PricingAdminPage() {
                         <TableRow>
                           <TableCell colSpan={9} className="bg-gray-50">
                             <div className="p-4">
-                              <h4 className="font-medium mb-3">Products Used</h4>
+                              <h4 className="font-medium mb-3">
+                                <HeaderWithTip label="Products Used" tipKey="products_used" />
+                              </h4>
                               <Table>
                                 <TableHeader>
                                   <TableRow>
-                                    <TableHead>SKU</TableHead>
-                                    <TableHead>Family</TableHead>
-                                    <TableHead className="text-right">Volume</TableHead>
-                                    <TableHead className="text-right">List Revenue</TableHead>
-                                    <TableHead className="text-right">Realized</TableHead>
-                                    <TableHead className="text-right">Discount</TableHead>
-                                    <TableHead className="text-right">COGS</TableHead>
-                                    <TableHead className="text-right">Margin</TableHead>
+                                    <TableHead><HeaderWithTip label="SKU" tipKey="sku" /></TableHead>
+                                    <TableHead><HeaderWithTip label="Family" tipKey="family" /></TableHead>
+                                    <TableHead className="text-right"><HeaderWithTip label="Volume" tipKey="volume" className="justify-end" /></TableHead>
+                                    <TableHead className="text-right"><HeaderWithTip label="List Revenue" tipKey="list_revenue" className="justify-end" /></TableHead>
+                                    <TableHead className="text-right"><HeaderWithTip label="Realized" tipKey="realized" className="justify-end" /></TableHead>
+                                    <TableHead className="text-right"><HeaderWithTip label="Discount" tipKey="discount" className="justify-end" /></TableHead>
+                                    <TableHead className="text-right"><HeaderWithTip label="COGS" tipKey="cogs" className="justify-end" /></TableHead>
+                                    <TableHead className="text-right"><HeaderWithTip label="Margin" tipKey="margin" className="justify-end" /></TableHead>
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -1092,7 +1136,9 @@ export default function PricingAdminPage() {
           <div className="grid grid-cols-4 gap-4">
             <Card>
               <CardContent className="pt-6">
-                <div className="text-sm text-gray-500">Avg Discount (Enterprise)</div>
+                <div className="text-sm text-gray-500">
+                  <HeaderWithTip label="Avg Discount (Enterprise)" tipKey="avg_discount_enterprise" />
+                </div>
                 <div className="text-3xl font-bold">
                   {discountAnalytics.leakageBySegment.find(s => s.segment === 'Enterprise')?.avgDiscount.toFixed(1)}%
                 </div>
@@ -1100,7 +1146,9 @@ export default function PricingAdminPage() {
             </Card>
             <Card>
               <CardContent className="pt-6">
-                <div className="text-sm text-gray-500">Out-of-Policy Deals</div>
+                <div className="text-sm text-gray-500">
+                  <HeaderWithTip label="Out-of-Policy Deals" tipKey="out_of_policy_deals" />
+                </div>
                 <div className="text-3xl font-bold text-orange-600">
                   {discountAnalytics.byCustomer.filter(c => c.outOfPolicy).length}
                 </div>
@@ -1108,7 +1156,9 @@ export default function PricingAdminPage() {
             </Card>
             <Card>
               <CardContent className="pt-6">
-                <div className="text-sm text-gray-500">Total Leakage</div>
+                <div className="text-sm text-gray-500">
+                  <HeaderWithTip label="Total Leakage" tipKey="total_leakage" />
+                </div>
                 <div className="text-3xl font-bold text-red-600">
                   {formatCurrency(discountAnalytics.leakageByRep.reduce((sum, r) => sum + r.leakageDollars, 0), 0)}
                 </div>
@@ -1116,7 +1166,9 @@ export default function PricingAdminPage() {
             </Card>
             <Card>
               <CardContent className="pt-6">
-                <div className="text-sm text-gray-500">Self-Serve (No Discount)</div>
+                <div className="text-sm text-gray-500">
+                  <HeaderWithTip label="Self-Serve (No Discount)" tipKey="self_serve_no_discount" />
+                </div>
                 <div className="text-3xl font-bold text-green-600">
                   {discountAnalytics.byCustomer.filter(c => c.effectiveDiscount === 0).length}
                 </div>
@@ -1129,25 +1181,34 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Package className="w-5 h-5" />
-                Discount by Product
+                <HeaderWithTip label="Discount by Product" tipKey="discount_by_product" />
               </CardTitle>
               <CardDescription>
                 Average discount and distribution by SKU (illustrative)
               </CardDescription>
             </CardHeader>
             <CardContent>
+              <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                <span className="font-medium text-gray-600">Distribution buckets (box width = deal count):</span>
+                {DISTRIBUTION_BUCKETS.map((bucket) => (
+                  <span key={bucket.label} className="inline-flex items-center gap-1.5">
+                    <span className={`inline-block h-3 w-3 rounded ${bucket.color}`} />
+                    {bucket.label}
+                  </span>
+                ))}
+              </div>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>SKU</TableHead>
-                    <TableHead>Family</TableHead>
-                    <TableHead className="text-right">Deals</TableHead>
-                    <TableHead className="text-right">Avg Discount</TableHead>
-                    <TableHead className="text-right">Min</TableHead>
-                    <TableHead className="text-right">Max</TableHead>
-                    <TableHead className="text-right">List Revenue</TableHead>
-                    <TableHead className="text-right">Realized</TableHead>
-                    <TableHead>Distribution</TableHead>
+                    <TableHead><HeaderWithTip label="SKU" tipKey="sku" /></TableHead>
+                    <TableHead><HeaderWithTip label="Family" tipKey="family" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Deals" tipKey="deals" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Avg Discount" tipKey="avg_discount" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Min" tipKey="min_discount" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Max" tipKey="max_discount_observed" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="List Revenue" tipKey="list_revenue" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Realized" tipKey="realized" className="justify-end" /></TableHead>
+                    <TableHead><HeaderWithTip label="Distribution" tipKey="distribution" /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1174,7 +1235,7 @@ export default function PricingAdminPage() {
                           {row.discountDistribution.map((bucket, i) => (
                             <div
                               key={i}
-                              className="h-6 bg-indigo-100 rounded flex items-center justify-center text-xs"
+                              className={`h-6 rounded flex items-center justify-center text-xs ${DISTRIBUTION_BUCKETS[i]?.color ?? 'bg-indigo-100'} ${i >= 3 ? 'text-white' : ''}`}
                               style={{ width: `${Math.max(bucket.count * 8, 16)}px` }}
                               title={`${bucket.bucket}: ${bucket.count} deals`}
                             >
@@ -1195,7 +1256,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Users className="w-5 h-5" />
-                Leakage by Rep
+                <HeaderWithTip label="Leakage by Rep" tipKey="leakage_by_rep" />
               </CardTitle>
               <CardDescription>
                 Discount leakage (discount given beyond policy) by sales rep (illustrative)
@@ -1205,13 +1266,13 @@ export default function PricingAdminPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Rep</TableHead>
-                    <TableHead className="text-right">Deals</TableHead>
-                    <TableHead className="text-right">Avg Discount</TableHead>
-                    <TableHead className="text-right">Out-of-Policy</TableHead>
-                    <TableHead className="text-right">Leakage $</TableHead>
-                    <TableHead className="text-right">Total Revenue</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead><HeaderWithTip label="Rep" tipKey="rep" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Deals" tipKey="deals" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Avg Discount" tipKey="avg_discount" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Out-of-Policy" tipKey="out_of_policy" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Leakage $" tipKey="leakage_dollars" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Total Revenue" tipKey="total_revenue_rep" className="justify-end" /></TableHead>
+                    <TableHead><HeaderWithTip label="Status" tipKey="status" /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1264,7 +1325,7 @@ export default function PricingAdminPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-orange-500" />
-                Out-of-Policy Deals
+                <HeaderWithTip label="Out-of-Policy Deals" tipKey="out_of_policy_deals" />
               </CardTitle>
               <CardDescription>
                 Deals that exceeded discount policy (illustrative)
@@ -1274,12 +1335,12 @@ export default function PricingAdminPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Segment</TableHead>
-                    <TableHead>Rep</TableHead>
-                    <TableHead className="text-right">Deal Size</TableHead>
-                    <TableHead className="text-right">Discount</TableHead>
-                    <TableHead>Reason</TableHead>
+                    <TableHead><HeaderWithTip label="Customer" tipKey="customer" /></TableHead>
+                    <TableHead><HeaderWithTip label="Segment" tipKey="segment" /></TableHead>
+                    <TableHead><HeaderWithTip label="Rep" tipKey="rep" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Deal Size" tipKey="deal_size" className="justify-end" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Discount" tipKey="discount" className="justify-end" /></TableHead>
+                    <TableHead><HeaderWithTip label="Reason" tipKey="reason" /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

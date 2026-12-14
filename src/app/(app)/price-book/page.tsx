@@ -16,7 +16,8 @@ import {
 } from '@/components/ui/table';
 import { formatCurrency, METERS, BUNDLES, DISCOUNT_SCHEDULES, FX_RATES, convertCurrency } from '@/lib/data';
 import { Select } from '@/components/ui/select';
-import { Edit2, Check, X, Layers, Cpu, MessageSquare, Database, Tag, Package, Percent, TrendingUp, Globe } from 'lucide-react';
+import { HeaderWithTip } from '@/components/info-tip';
+import { Edit2, Check, X, Layers, Cpu, MessageSquare, Tag, Package, Percent, TrendingUp, Globe } from 'lucide-react';
 import type { Currency } from '@/lib/types';
 
 export default function PriceBookPage() {
@@ -75,24 +76,27 @@ export default function PriceBookPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Globe className="w-5 h-5" />
-            Multi-currency Price Lists
+            <HeaderWithTip label="Multi-currency Price Lists" tipKey="multi_currency_price_lists" />
             <Badge variant="proposed" className="text-xs">P1</Badge>
           </CardTitle>
           <CardDescription>View prices in different currencies (EUR/GBP)</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-4">
-            <Select
-              label="Display Currency"
-              value={displayCurrency}
-              onChange={(e) => setDisplayCurrency(e.target.value as Currency)}
-              options={[
-                { value: 'USD', label: 'USD ($)' },
-                { value: 'EUR', label: 'EUR (€)' },
-                { value: 'GBP', label: 'GBP (£)' },
-              ]}
-              className="w-48"
-            />
+            <div className="w-48">
+              <div className="block text-sm font-medium text-gray-700 mb-1">
+                <HeaderWithTip label="Display Currency" tipKey="display_currency" />
+              </div>
+              <Select
+                value={displayCurrency}
+                onChange={(e) => setDisplayCurrency(e.target.value as Currency)}
+                options={[
+                  { value: 'USD', label: 'USD ($)' },
+                  { value: 'EUR', label: 'EUR (€)' },
+                  { value: 'GBP', label: 'GBP (£)' },
+                ]}
+              />
+            </div>
             <div className="flex gap-4 text-sm text-gray-500">
               <span>FX Rates (illustrative):</span>
               <span>1 USD = {FX_RATES.EUR.toFixed(2)} EUR</span>
@@ -107,7 +111,7 @@ export default function PriceBookPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Layers className="w-5 h-5" />
-            Meters
+            <HeaderWithTip label="Meters" tipKey="meters" />
           </CardTitle>
           <CardDescription>Value metrics that drive pricing</CardDescription>
         </CardHeader>
@@ -138,7 +142,7 @@ export default function PriceBookPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Cpu className="w-5 h-5" />
-            Dedicated Inference (GPU)
+            <HeaderWithTip label="Dedicated Inference (GPU)" tipKey="dedicated_inference_gpu" />
             <Badge variant="baseten">Baseten Prices</Badge>
           </CardTitle>
           <CardDescription>Per-minute rates by GPU type</CardDescription>
@@ -147,11 +151,17 @@ export default function PriceBookPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>GPU</TableHead>
-                <TableHead>VRAM</TableHead>
-                <TableHead className="text-right">{displayCurrency}/min</TableHead>
-                <TableHead className="text-right">≈ {displayCurrency}/hr</TableHead>
-                <TableHead className="text-center">Tiering</TableHead>
+                <TableHead><HeaderWithTip label="GPU" tipKey="gpu" /></TableHead>
+                <TableHead><HeaderWithTip label="VRAM" tipKey="vram" /></TableHead>
+                <TableHead className="text-right">
+                  <HeaderWithTip label={`${displayCurrency}/min`} tipKey="price_per_min" className="justify-end" />
+                </TableHead>
+                <TableHead className="text-right">
+                  <HeaderWithTip label={`≈ ${displayCurrency}/hr`} tipKey="price_per_hr" className="justify-end" />
+                </TableHead>
+                <TableHead className="text-center">
+                  <HeaderWithTip label="Tiering" tipKey="tiering" className="justify-center" />
+                </TableHead>
                 <TableHead className="w-24"></TableHead>
               </TableRow>
             </TableHeader>
@@ -230,7 +240,7 @@ export default function PriceBookPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MessageSquare className="w-5 h-5" />
-            Model APIs
+            <HeaderWithTip label="Model APIs" tipKey="model_apis" />
             <Badge variant="baseten">Baseten Prices</Badge>
           </CardTitle>
           <CardDescription>Per 1M token rates by model</CardDescription>
@@ -239,9 +249,13 @@ export default function PriceBookPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Model</TableHead>
-                <TableHead className="text-right">Input $/1M</TableHead>
-                <TableHead className="text-right">Output $/1M</TableHead>
+                <TableHead><HeaderWithTip label="Model" tipKey="model" /></TableHead>
+                <TableHead className="text-right">
+                  <HeaderWithTip label="Input $/1M" tipKey="input_per_1m" className="justify-end" />
+                </TableHead>
+                <TableHead className="text-right">
+                  <HeaderWithTip label="Output $/1M" tipKey="output_per_1m" className="justify-end" />
+                </TableHead>
                 <TableHead className="w-24"></TableHead>
               </TableRow>
             </TableHeader>
@@ -312,7 +326,7 @@ export default function PriceBookPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <MessageSquare className="w-5 h-5" />
-              Model APIs - Batch
+              <HeaderWithTip label="Model APIs - Batch" tipKey="model_apis_batch" />
               <Badge variant="proposed">Proposed</Badge>
               <Badge variant="success">New!</Badge>
             </CardTitle>
@@ -324,10 +338,16 @@ export default function PriceBookPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Model</TableHead>
-                  <TableHead className="text-right">Batch Input $/1M</TableHead>
-                  <TableHead className="text-right">Batch Output $/1M</TableHead>
-                  <TableHead className="text-right">Savings vs Real-time</TableHead>
+                  <TableHead><HeaderWithTip label="Model" tipKey="model" /></TableHead>
+                  <TableHead className="text-right">
+                    <HeaderWithTip label="Batch Input $/1M" tipKey="batch_input_per_1m" className="justify-end" />
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <HeaderWithTip label="Batch Output $/1M" tipKey="batch_output_per_1m" className="justify-end" />
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <HeaderWithTip label="Savings vs Real-time" tipKey="savings_vs_realtime" className="justify-end" />
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -371,7 +391,9 @@ export default function PriceBookPage() {
       {/* Plans Overview */}
       <Card>
         <CardHeader>
-          <CardTitle>Plans & Packaging</CardTitle>
+          <CardTitle>
+            <HeaderWithTip label="Plans & Packaging" tipKey="plans_packaging" />
+          </CardTitle>
           <CardDescription>
             <Badge variant="proposed" className="mr-2">Proposed</Badge>
             Illustrative plan tiers (not Baseten&apos;s actual plans)
@@ -430,7 +452,7 @@ export default function PriceBookPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Tag className="w-5 h-5" />
-            Active Promotions
+            <HeaderWithTip label="Active Promotions" tipKey="active_promotions" />
             <Badge variant="proposed" className="text-xs">P1</Badge>
           </CardTitle>
           <CardDescription>Time-boxed discounts with auto expiry</CardDescription>
@@ -470,7 +492,7 @@ export default function PriceBookPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Package className="w-5 h-5" />
-            Product Bundles
+            <HeaderWithTip label="Product Bundles" tipKey="product_bundles" />
             <Badge variant="proposed" className="text-xs">P1</Badge>
           </CardTitle>
           <CardDescription>Cross-product bundles with unified spend pools</CardDescription>
@@ -500,7 +522,7 @@ export default function PriceBookPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Percent className="w-5 h-5" />
-            Discount Schedules
+            <HeaderWithTip label="Discount Schedules" tipKey="discount_schedules" />
             <Badge variant="proposed" className="text-xs">P1</Badge>
           </CardTitle>
           <CardDescription>Volume-based discount ladders with margin floors</CardDescription>
@@ -533,7 +555,7 @@ export default function PriceBookPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TrendingUp className="w-5 h-5" />
-            COGS & Margin Visibility
+            <HeaderWithTip label="COGS & Margin Visibility" tipKey="cogs_margin_visibility" />
             <Badge variant="proposed" className="text-xs">P1</Badge>
           </CardTitle>
           <CardDescription>Cost per meter and gross margin (illustrative sample data)</CardDescription>
@@ -542,11 +564,19 @@ export default function PriceBookPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>SKU</TableHead>
-                <TableHead className="text-right">List Price</TableHead>
-                <TableHead className="text-right">COGS</TableHead>
-                <TableHead className="text-right">Utilization</TableHead>
-                <TableHead className="text-right">Gross Margin</TableHead>
+                <TableHead><HeaderWithTip label="SKU" tipKey="sku" /></TableHead>
+                <TableHead className="text-right">
+                  <HeaderWithTip label="List Price" tipKey="list_price" className="justify-end" />
+                </TableHead>
+                <TableHead className="text-right">
+                  <HeaderWithTip label="COGS" tipKey="cogs" className="justify-end" />
+                </TableHead>
+                <TableHead className="text-right">
+                  <HeaderWithTip label="Utilization" tipKey="utilization" className="justify-end" />
+                </TableHead>
+                <TableHead className="text-right">
+                  <HeaderWithTip label="Gross Margin" tipKey="gross_margin" className="justify-end" />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

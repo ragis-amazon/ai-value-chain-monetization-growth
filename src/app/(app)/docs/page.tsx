@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { HeaderWithTip } from '@/components/info-tip';
+import type { GlossaryKey } from '@/lib/glossary';
 import {
   Search,
   BookOpen,
@@ -23,6 +25,25 @@ import {
   ArrowRight,
   Settings,
 } from 'lucide-react';
+
+const GLOSSARY_TERM_TIPS: Record<string, GlossaryKey> = {
+  Meter: 'doc_meter',
+  'Rate Card': 'doc_rate_card',
+  'Price Modifier': 'doc_price_modifier',
+  'Stacking Order': 'doc_stacking_order',
+  Entitlement: 'doc_entitlement',
+  Commit: 'doc_commit',
+  'Prepaid Credits': 'doc_prepaid_credits',
+  'Reserved Capacity': 'doc_reserved_capacity',
+  Burst: 'doc_burst',
+  Proration: 'doc_proration',
+  Breakage: 'doc_breakage',
+  'GiB-month': 'doc_gib_month',
+  'Blended Discount': 'doc_blended_discount',
+  'Margin Floor': 'doc_margin_floor',
+  'Graduated Tiers': 'doc_graduated_tiers',
+  'Volume Tiers': 'doc_volume_tiers',
+};
 
 interface DocSection {
   id: string;
@@ -236,6 +257,9 @@ export default function DocsPage() {
                 Monetize is an end-to-end pricing and monetization platform for AI inference providers. 
                 It connects the full lifecycle from rate cards to revenue recognition:
               </p>
+              <p className="text-sm text-gray-500 mb-4 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2">
+                Hover the gray info icons across the app to see what each field, formula, and unit means — same definitions as this glossary.
+              </p>
               <ul className="list-disc list-inside text-gray-600 space-y-2 ml-4">
                 <li><strong>Price Book</strong> — Unified catalog of meters, SKUs, and rates</li>
                 <li><strong>Plans & Packaging</strong> — Tiered pricing, bundles, and entitlements</li>
@@ -293,7 +317,13 @@ export default function DocsPage() {
                   { term: 'Volume Tiers', def: 'Single rate based on total quantity applies to all units' },
                 ].map(({ term, def }) => (
                   <div key={term} className="p-3 bg-gray-50 rounded-lg">
-                    <p className="font-semibold text-gray-900">{term}</p>
+                    <p className="font-semibold text-gray-900">
+                      {GLOSSARY_TERM_TIPS[term] ? (
+                        <HeaderWithTip label={term} tipKey={GLOSSARY_TERM_TIPS[term]} />
+                      ) : (
+                        term
+                      )}
+                    </p>
                     <p className="text-sm text-gray-600">{def}</p>
                   </div>
                 ))}
@@ -1036,7 +1066,9 @@ export default function DocsPage() {
             </p>
 
             <div id="stacking" data-section="stacking" className="mb-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">Modifier Stacking Order</h3>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                <HeaderWithTip label="Modifier Stacking Order" tipKey="doc_stacking_order" />
+              </h3>
               <p className="text-gray-600 mb-4">
                 Price modifiers apply in this sequence, each on the result of the previous:
               </p>
@@ -1056,7 +1088,9 @@ export default function DocsPage() {
             </div>
 
             <div id="tier-formulas" data-section="tier-formulas" className="mb-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">Tier Formulas</h3>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                <HeaderWithTip label="Tier Formulas" tipKey="doc_tier_formulas" />
+              </h3>
               <Card className="mb-4">
                 <CardContent className="pt-4">
                   <p className="text-sm font-mono bg-gray-50 p-3 rounded">
@@ -1071,7 +1105,9 @@ export default function DocsPage() {
             </div>
 
             <div id="proration-calc" data-section="proration-calc" className="mb-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">Proration</h3>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                <HeaderWithTip label="Proration" tipKey="doc_proration" />
+              </h3>
               <Card className="mb-4">
                 <CardContent className="pt-4">
                   <p className="text-sm font-mono bg-gray-50 p-3 rounded">
@@ -1086,7 +1122,9 @@ export default function DocsPage() {
             </div>
 
             <div id="reserved-burst" data-section="reserved-burst" className="mb-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">Reserved + Burst</h3>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                <HeaderWithTip label="Reserved + Burst" tipKey="doc_reserved_burst" />
+              </h3>
               <Card className="mb-4">
                 <CardContent className="pt-4">
                   <p className="text-sm font-mono bg-gray-50 p-3 rounded">
@@ -1101,7 +1139,9 @@ export default function DocsPage() {
             </div>
 
             <div id="discount-floors" data-section="discount-floors" className="mb-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">Discount Floors</h3>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                <HeaderWithTip label="Discount Floors" tipKey="discount_floors" />
+              </h3>
               <Card className="mb-4">
                 <CardContent className="pt-4">
                   <p className="text-sm font-mono bg-gray-50 p-3 rounded">
@@ -1115,7 +1155,9 @@ export default function DocsPage() {
             </div>
 
             <div id="fx" data-section="fx" className="mb-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">Currency Conversion</h3>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                <HeaderWithTip label="Currency Conversion" tipKey="doc_fx" />
+              </h3>
               <Card className="mb-4">
                 <CardContent className="pt-4">
                   <p className="text-sm font-mono bg-gray-50 p-3 rounded">
@@ -1129,7 +1171,9 @@ export default function DocsPage() {
             </div>
 
             <div id="breakage" data-section="breakage" className="mb-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">Credit Breakage</h3>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                <HeaderWithTip label="Credit Breakage" tipKey="doc_breakage" />
+              </h3>
               <Card className="mb-4">
                 <CardContent className="pt-4">
                   <p className="text-sm font-mono bg-gray-50 p-3 rounded">
@@ -1145,7 +1189,9 @@ export default function DocsPage() {
             </div>
 
             <div id="approval-logic" data-section="approval-logic" className="mb-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">Approval Logic</h3>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                <HeaderWithTip label="Approval Logic" tipKey="doc_approval_logic" />
+              </h3>
               <Card className="mb-4">
                 <CardContent className="pt-4">
                   <p className="text-sm font-mono bg-gray-50 p-3 rounded">
