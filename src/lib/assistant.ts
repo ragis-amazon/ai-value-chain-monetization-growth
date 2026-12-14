@@ -1,0 +1,737 @@
+/**
+ * Client-side demo assistant: keyword/synonym intent matching + walkthrough knowledge base.
+ * No LLM — deterministic scoring only.
+ */
+
+export interface AssistantTopic {
+  id: string;
+  /** Short label for chips / fallbacks */
+  title: string;
+  href: string;
+  /** CTA button label on the reply */
+  ctaLabel: string;
+  /** One-sentence answer */
+  answer: string;
+  /** Concrete UI steps on the target page */
+  steps: string[];
+  /** Keywords / phrases that boost this topic */
+  keywords: string[];
+}
+
+export interface AssistantMatch {
+  kind: 'topic' | 'greeting' | 'fallback';
+  topic?: AssistantTopic;
+  /** Closest topics when unmatched */
+  suggestions?: AssistantTopic[];
+  score: number;
+}
+
+export interface AssistantReply {
+  kind: 'topic' | 'greeting' | 'fallback';
+  answer: string;
+  href?: string;
+  ctaLabel?: string;
+  steps?: string[];
+  /** Related topics for greeting/fallback */
+  related?: { title: string; href: string }[];
+}
+
+const STOP_WORDS = new Set([
+  'a',
+  'an',
+  'the',
+  'to',
+  'for',
+  'of',
+  'and',
+  'or',
+  'in',
+  'on',
+  'at',
+  'is',
+  'are',
+  'do',
+  'does',
+  'how',
+  'what',
+  'where',
+  'when',
+  'why',
+  'can',
+  'i',
+  'me',
+  'my',
+  'we',
+  'you',
+  'with',
+  'from',
+  'this',
+  'that',
+  'it',
+  'please',
+  'show',
+  'tell',
+  'about',
+  'help',
+]);
+
+/** Normalize for matching: lowercase, strip punctuation, collapse spaces. */
+export function normalizeQuery(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/[’']/g, "'")
+    .replace(/[^a-z0-9\s/-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function tokenize(input: string): string[] {
+  return normalizeQuery(input)
+    .split(' ')
+    .filter((t) => t.length > 1 && !STOP_WORDS.has(t));
+}
+
+/** Simple Levenshtein distance for short fuzzy keyword matches. */
+export function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 0; i < a.length; i++) {
+    let prev = i + 1;
+    for (let j = 0; j < b.length; j++) {
+      const cur =
+        a[i] === b[j] ? row[j]! : 1 + Math.min(row[j]!, row[j + 1]!, prev);
+      row[j] = prev;
+      prev = cur;
+    }
+    row[b.length] = prev;
+  }
+  return row[b.length]!;
+}
+
+function keywordHits(normalizedQuery: string, tokens: string[], keyword: string): number {
+  const kw = normalizeQuery(keyword);
+  if (!kw) return 0;
+  const parts = kw.split(' ').filter(Boolean);
+
+  // Multi-word: require the full phrase in the query, or every content part in tokens.
+  // No partial credit — otherwise "pricing" alone pumps every "pricing …" keyword.
+  if (parts.length > 1) {
+    if (normalizedQuery.includes(kw)) return 1;
+    const contentParts = parts.filter((p) => !STOP_WORDS.has(p) && p.length > 1);
+    const required = contentParts.length > 0 ? contentParts : parts;
+    const allPresent = required.every(
+      (part) =>
+        tokens.some((t) => t === part) ||
+        (part.length >= 4 &&
+          tokens.some((t) => t.length >= 4 && levenshtein(t, part) <= 1))
+    );
+    return allPresent ? 0.9 : 0;
+  }
+
+  const k = parts[0]!;
+  for (const t of tokens) {
+    if (t === k) return 1;
+    if (t.length >= 4 && k.length >= 4 && (t.includes(k) || k.includes(t))) return 0.85;
+    if (t.length >= 4 && k.length >= 4 && levenshtein(t, k) <= 1) return 0.7;
+  }
+  return 0;
+}
+
+export function scoreTopic(query: string, topic: AssistantTopic): number {
+  const normalized = normalizeQuery(query);
+  const tokens = tokenize(query);
+  if (!normalized) return 0;
+
+  let score = 0;
+
+  // Title phrase bonus
+  const titleNorm = normalizeQuery(topic.title);
+  if (normalized.includes(titleNorm) || titleNorm.includes(normalized)) {
+    score += 4;
+  }
+
+  // Path / route bonus
+  const routeToken = topic.href.replace(/^\//, '');
+  if (normalized.includes(routeToken) || tokens.includes(routeToken)) {
+    score += 3;
+  }
+
+  for (const kw of topic.keywords) {
+    const hit = keywordHits(normalized, tokens, kw);
+    if (hit <= 0) continue;
+    // Longer / more specific keywords weigh more
+    const weight = 1 + Math.min(2, kw.split(' ').length * 0.5);
+    score += hit * weight;
+  }
+
+  // Soft boost if answer/title tokens overlap query
+  for (const t of tokenize(topic.title)) {
+    if (tokens.includes(t)) score += 0.35;
+  }
+
+  return score;
+}
+
+export const ASSISTANT_TOPICS: AssistantTopic[] = [
+  {
+    id: 'quotes',
+    title: 'Build a quote (CPQ)',
+    href: '/quotes',
+    ctaLabel: 'Open Quotes (CPQ)',
+    answer:
+      'Use Custom Quotes (CPQ) to pick a customer, add catalog lines, set commit/discount, then submit for approval or signature.',
+    steps: [
+      'Open Quotes (CPQ) from the sidebar.',
+      'Under Create Quote for, choose a customer (e.g. MegaCorp Enterprise).',
+      'In Line Items, use Quick add or the catalog picker to add products, commits, or reserved capacity.',
+      'Set Commit Term and Overall Discount % in the quote sidebar; watch Approval Required and margin guidance.',
+      'Click Submit for Approval (or Submit Quote if auto-approved), then Approve (Deal Desk) or Sign when ready.',
+    ],
+    keywords: [
+      'quote',
+      'quotes',
+      'cpq',
+      'deal',
+      'create quote',
+      'build a quote',
+      'approval',
+      'submit for approval',
+      'sign quote',
+      'line items',
+      'commit',
+      'enterprise deal',
+      'megacorp',
+      'discount',
+      'tcv',
+    ],
+  },
+  {
+    id: 'pricing-admin',
+    title: 'Change GPU prices & margins',
+    href: '/pricing-admin',
+    ctaLabel: 'Open Pricing & Margin Manager',
+    answer:
+      'Pricing & Margin Manager is where you edit list prices, discount floors, COGS, and margin analytics that flow into Quotes and Billing.',
+    steps: [
+      'Open Pricing & Margin Manager in the sidebar.',
+      'On the Manage Pricing tab, filter by product family and click Edit on a SKU (e.g. H100) to save a Draft.',
+      'Publish the draft (Approve & publish) so the live Price Book updates.',
+      'Open Discount Settings to adjust approval tiers and margin floors.',
+      'Use the Costs tab for GPU $/hr and utilization, then Product Margin / Customer Margin for analytics.',
+    ],
+    keywords: [
+      'gpu price',
+      'gpu prices',
+      'margin',
+      'margins',
+      'cogs',
+      'pricing admin',
+      'pricing & margin',
+      'pricing and margin',
+      'manage pricing',
+      'discount settings',
+      'discount floor',
+      'change price',
+      'edit price',
+      'list price',
+      'h100',
+      'utilization',
+      'gross margin',
+    ],
+  },
+  {
+    id: 'price-book',
+    title: 'Browse the Price Book',
+    href: '/price-book',
+    ctaLabel: 'Open Price Book',
+    answer:
+      'The Price Book & Catalog shows meters, GPU and Model API rates, plans, promotions, and bundles in one place.',
+    steps: [
+      'Open Price Book from the sidebar.',
+      'Optionally switch Display Currency (USD / EUR / GBP) at the top.',
+      'Scroll Dedicated Inference (GPU) or Model APIs tables; use Edit on a row to change a list price.',
+      'Review Plans & Packaging, Promotions, Bundles, and Discount Schedules further down the page.',
+      'Check COGS & Margin columns on rate rows for illustrative unit economics.',
+    ],
+    keywords: [
+      'price book',
+      'catalog',
+      'rate card',
+      'rates',
+      'meters',
+      'model api',
+      'model apis',
+      'dedicated inference',
+      'promotion',
+      'promotions',
+      'bundle',
+      'bundles',
+      'sku',
+      'list rates',
+    ],
+  },
+  {
+    id: 'billing',
+    title: 'Billing & metering',
+    href: '/billing',
+    ctaLabel: 'Open Usage & Billing',
+    answer:
+      'Usage & Billing lets you simulate usage, watch the credit ledger, draw down commits, and generate invoices.',
+    steps: [
+      'Open Usage & Billing and select a customer at the top.',
+      'In Simulate Usage, set GPU minutes (and other meters) then run the simulation.',
+      'Review Credit Ledger and Rated Usage for the period.',
+      'Click Generate Invoice to apply credits/commit then bill overage.',
+      'Explore Plan Changes & Proration and Credit Notes for mid-term changes and disputes.',
+    ],
+    keywords: [
+      'billing',
+      'invoice',
+      'invoices',
+      'metering',
+      'meter',
+      'usage',
+      'simulate usage',
+      'generate invoice',
+      'credit ledger',
+      'credits',
+      'drawdown',
+      'overage',
+      'proration',
+      'rated usage',
+    ],
+  },
+  {
+    id: 'onboarding',
+    title: 'Onboard existing customers',
+    href: '/onboarding',
+    ctaLabel: 'Open Client Onboarding',
+    answer:
+      'Client Onboarding walks through pricing templates, CSV imports, shadow billing, sales setup, self-serve, and metering.',
+    steps: [
+      'Open Onboarding and check Readiness score, Time to first invoice, and Remaining steps.',
+      'Select the Existing customers track (or Pricing setup for templates/CSV).',
+      'Load or upload a customers CSV, resolve dedupe/validation, then Import.',
+      'Run Shadow billing (Matched period vs Inject token drift) and Approve cutover when variance < 1%.',
+      'Complete Sales, New customers, and Metering tracks using their checklists.',
+    ],
+    keywords: [
+      'onboard',
+      'onboarding',
+      'import customers',
+      'existing customers',
+      'csv',
+      'shadow billing',
+      'cutover',
+      'migrate',
+      'migration',
+      'time to first invoice',
+      'pricing template',
+      'metering track',
+    ],
+  },
+  {
+    id: 'onboarding-pricing',
+    title: 'Onboarding: pricing setup',
+    href: '/onboarding',
+    ctaLabel: 'Open Pricing setup track',
+    answer:
+      'The Pricing setup track starts from inference templates or a price-list CSV, then maps columns and previews the price book.',
+    steps: [
+      'Open Onboarding and select the Pricing setup track.',
+      'Choose an Inference pricing template (Dedicated GPU, Model APIs, or Hybrid).',
+      'Click Load template CSV or Upload CSV, then adjust Column mapping.',
+      'Fix any Validation errors, review Price book preview, then Apply to live price book.',
+    ],
+    keywords: [
+      'pricing setup',
+      'pricing template',
+      'import price list',
+      'price list csv',
+      'column mapping',
+    ],
+  },
+  {
+    id: 'onboarding-metering',
+    title: 'Onboarding: metering',
+    href: '/onboarding',
+    ctaLabel: 'Open Metering track',
+    answer:
+      'The Metering track connects usage sources, validates test events with transaction_id, and shows a live deduped stream.',
+    steps: [
+      'Open Onboarding → Metering track.',
+      'Pick a usage source card (SDK, API/webhook, S3, or OpenTelemetry).',
+      'Edit the Test event validator JSON (keep transaction_id) and Send to live stream.',
+      'Confirm Live event stream notes Accepted vs Dedupe hit, then Enable live ingestion.',
+    ],
+    keywords: [
+      'metering onboarding',
+      'test event',
+      'transaction_id',
+      'otel',
+      'webhook events',
+      'live event stream',
+      'idempotent',
+    ],
+  },
+  {
+    id: 'onboarding-sales',
+    title: 'Onboarding: sales team',
+    href: '/onboarding',
+    ctaLabel: 'Open Sales team track',
+    answer:
+      'The Sales team track invites reps, sets discount approval limits, reviews the quote playbook, and finishes with a sandbox quote.',
+    steps: [
+      'Open Onboarding and select the Sales team track.',
+      'Invite sales reps and Assign roles & discount approval limits.',
+      'Review quote playbook (list → plan → promo → commit).',
+      'Complete the sandbox quote exercise checklist item.',
+    ],
+    keywords: [
+      'sales team',
+      'invite sales',
+      'sales reps',
+      'discount approval limits',
+      'quote playbook',
+      'sandbox quote',
+      'onboarding sales',
+    ],
+  },
+  {
+    id: 'onboarding-new-customers',
+    title: 'Onboarding: new customers',
+    href: '/onboarding',
+    ctaLabel: 'Open New customers track',
+    answer:
+      'The New customers track covers self-serve signup, hosted pricing page, free credits, and dry-running time-to-first-invoice.',
+    steps: [
+      'Open Onboarding and select the New customers track.',
+      'Publish hosted pricing page preview.',
+      'Configure signup → plan picker flow and free-credit / usage alert thresholds.',
+      'Dry-run the time-to-first-invoice path, then check Remaining steps / TTFI on the overview.',
+    ],
+    keywords: [
+      'new customers',
+      'self serve',
+      'self-serve',
+      'hosted pricing',
+      'signup',
+      'plan picker',
+      'free credit',
+      'time to first invoice',
+      'onboarding new',
+    ],
+  },
+  {
+    id: 'product-launch',
+    title: 'Launch a new product',
+    href: '/product-launch',
+    ctaLabel: 'Open New Product Launch',
+    answer:
+      'New Product Launch walks a SKU from definition through pricing, packaging, rollout, GTM, and Publish to Price Book.',
+    steps: [
+      'Open New Product Launch; pick a preset (e.g. Batch) or click New launch.',
+      'Work the stage tabs: 1. Product definition → 2. Pricing model → 3. Packaging.',
+      'Fill 4. Rollout (alpha/beta/GA dates) and 5. GTM, then 6. Success metrics.',
+      'Complete checklist items, then click Publish to Price Book.',
+      'Optionally Open Quotes → Model APIs (Batch) when the batch preset is live.',
+    ],
+    keywords: [
+      'launch',
+      'product launch',
+      'new product',
+      'batch inference',
+      'publish to price book',
+      'rollout',
+      'gtm',
+      'sku launch',
+      'preset',
+    ],
+  },
+  {
+    id: 'capacity',
+    title: 'Capacity & spend controls',
+    href: '/capacity',
+    ctaLabel: 'Open Capacity & Controls',
+    answer:
+      'Capacity & Controls covers reserved GPUs, burst, spend caps/alerts, and attribution chargeback.',
+    steps: [
+      'Open Capacity & Controls and select a customer with reserved capacity (e.g. MegaCorp).',
+      'Review Reserved Capacity utilization and burst minutes.',
+      'In Spend Controls, inspect Budget / Alert / Hard Cap rows and alert thresholds.',
+      'Use Attribution & Chargeback tables for project/team tags.',
+      'Check Live Usage Aggregation after generating usage on Usage & Billing.',
+    ],
+    keywords: [
+      'capacity',
+      'reserved',
+      'reserved capacity',
+      'burst',
+      'spend control',
+      'spend controls',
+      'hard cap',
+      'budget',
+      'attribution',
+      'chargeback',
+      'fleet',
+    ],
+  },
+  {
+    id: 'analytics',
+    title: 'Analytics & experiments',
+    href: '/analytics',
+    ctaLabel: 'Open Analytics',
+    answer:
+      'Analytics & Experiments shows margin by SKU, discount leakage, pricing experiments, WTP, and a price simulator.',
+    steps: [
+      'Open Analytics from the sidebar.',
+      'Scan Margin Analytics and GPU Utilization cards.',
+      'Review Discount Leakage by rep/segment/SKU.',
+      'Open Pricing Experiments to compare control vs treatment lift.',
+      'Try Price Simulator scenarios (e.g. Increase GPU prices by 15%) and glance at WTP Research.',
+    ],
+    keywords: [
+      'analytics',
+      'experiment',
+      'experiments',
+      'pricing experiments',
+      'ab test',
+      'a/b',
+      'discount leakage',
+      'leakage',
+      'simulator',
+      'price simulator',
+      'wtp',
+      'willingness to pay',
+      'lift',
+      'margin analytics',
+    ],
+  },
+  {
+    id: 'integrations',
+    title: 'Integrations (Salesforce & more)',
+    href: '/integrations',
+    ctaLabel: 'Open Integrations',
+    answer:
+      'Integrations simulates Salesforce opportunities, NetSuite rev rec, cloud marketplaces, and partner programs.',
+    steps: [
+      'Open Integrations from the sidebar.',
+      'On Salesforce, review opportunity stages and Close dates; click Sync (demo).',
+      'Check NetSuite Rev Rec entries tied to contracts.',
+      'Browse Cloud Marketplaces and Partner Programs cards for illustrative offers.',
+    ],
+    keywords: [
+      'integration',
+      'integrations',
+      'salesforce',
+      'sfdc',
+      'netsuite',
+      'rev rec',
+      'marketplace',
+      'partner',
+      'crm',
+      'sync',
+    ],
+  },
+  {
+    id: 'docs',
+    title: 'Documentation',
+    href: '/docs',
+    ctaLabel: 'Open Docs',
+    answer:
+      'Docs explain architecture, each product area, pricing math, client onboarding best practices, and the Coming up next roadmap.',
+    steps: [
+      'Open Docs from the sidebar.',
+      'Use the left nav (Overview, Quick Start, Price Book, Quotes, Billing, …).',
+      'Open Client Onboarding for shadow-billing and track rationale.',
+      'See Pricing Math Reference for stacking, tiers, and floors.',
+      'Scroll to Coming up next: across the AI value chain for the roadmap teaser.',
+    ],
+    keywords: [
+      'docs',
+      'documentation',
+      'guide',
+      'help docs',
+      'pricing math',
+      'glossary',
+      'faq',
+      'how it works',
+      'architecture',
+    ],
+  },
+  {
+    id: 'walkthrough',
+    title: 'Executive walkthrough',
+    href: '/walkthrough',
+    ctaLabel: 'Open Walkthrough',
+    answer:
+      'The Executive walkthrough is a ~3 minute path from the price-book problem through the MegaCorp deal to priorities for your inference platform.',
+    steps: [
+      'Open Walkthrough from the sidebar.',
+      'Read The problem, then follow the numbered Deterministic $500K path cards.',
+      'Use each card’s CTA link (Price Book → Quotes → Billing → Pricing & Margin Manager).',
+      'Finish with What I’d do first at your inference platform priorities.',
+    ],
+    keywords: [
+      'walkthrough',
+      'executive',
+      'demo path',
+      'megacorp',
+      'guided tour',
+      'closing path',
+      'priorities',
+    ],
+  },
+  {
+    id: 'dashboard',
+    title: 'Revenue Dashboard',
+    href: '/dashboard',
+    ctaLabel: 'Stay on Dashboard',
+    answer:
+      'The Revenue Dashboard summarizes NRR, ARPU, commits, product-line MRR, experiments, and the Coming up next teaser.',
+    steps: [
+      'You are on the Dashboard (or open it from the sidebar).',
+      'Scan KPI cards: Net Revenue Retention, ARPU, Quote Cycle Time, Billing Accuracy, Discount Leakage, Self-Serve → Commit.',
+      'Use the Self-Serve → Commit breakeven calculator.',
+      'Review Revenue by Product Line and Contract Summary.',
+      'Scroll to Coming up next: across the AI value chain for roadmap context.',
+    ],
+    keywords: [
+      'dashboard',
+      'kpi',
+      'kpis',
+      'nrr',
+      'arpu',
+      'mrr',
+      'revenue',
+      'metrics',
+      'home',
+      'overview',
+    ],
+  },
+];
+
+export const SUGGESTED_QUESTIONS = [
+  'How do I build a quote?',
+  'Where do I change GPU prices and margins?',
+  'How do I onboard existing customers?',
+  'How does billing and metering work?',
+  'How do I launch a new product?',
+] as const;
+
+const GREETING_RE =
+  /^(hi|hello|hey|yo|sup|help|what can you do|what do you do|how does this work|topics|menu)\b/;
+
+export function isGreeting(query: string): boolean {
+  const n = normalizeQuery(query);
+  if (!n) return false;
+  if (GREETING_RE.test(n)) return true;
+  if (
+    n.includes('what can you') ||
+    n.includes('what do you cover') ||
+    n.includes('show topics') ||
+    n === 'help'
+  ) {
+    return true;
+  }
+  return false;
+}
+
+const MATCH_THRESHOLD = 2.2;
+
+export function matchAssistantQuery(query: string): AssistantMatch {
+  const trimmed = query.trim();
+  if (!trimmed) {
+    return { kind: 'greeting', score: 0, suggestions: ASSISTANT_TOPICS.slice(0, 5) };
+  }
+
+  if (isGreeting(trimmed) && tokenize(trimmed).length <= 4) {
+    return {
+      kind: 'greeting',
+      score: 10,
+      suggestions: ASSISTANT_TOPICS.filter((t) =>
+        ['quotes', 'pricing-admin', 'billing', 'onboarding', 'product-launch', 'walkthrough'].includes(
+          t.id
+        )
+      ),
+    };
+  }
+
+  const scored = ASSISTANT_TOPICS.map((topic) => ({
+    topic,
+    score: scoreTopic(trimmed, topic),
+  })).sort((a, b) => b.score - a.score);
+
+  const best = scored[0]!;
+  const second = scored[1];
+  const third = scored[2];
+
+  if (best.score >= MATCH_THRESHOLD) {
+    return { kind: 'topic', topic: best.topic, score: best.score };
+  }
+
+  return {
+    kind: 'fallback',
+    score: best.score,
+    suggestions: [best, second, third]
+      .filter(Boolean)
+      .map((s) => s!.topic)
+      .filter((t, i, arr) => arr.findIndex((x) => x.id === t.id) === i)
+      .slice(0, 3),
+  };
+}
+
+export function buildAssistantReply(query: string): AssistantReply {
+  const match = matchAssistantQuery(query);
+
+  if (match.kind === 'greeting') {
+    const related = (match.suggestions ?? ASSISTANT_TOPICS.slice(0, 6)).map((t) => ({
+      title: t.title,
+      href: t.href,
+    }));
+    return {
+      kind: 'greeting',
+      answer:
+        'I can route you through this monetization demo — quotes, price book, Pricing & Margin Manager, billing, onboarding, launches, and more.',
+      related,
+      steps: related.map((r, i) => `${i + 1}. ${r.title} → ${r.href}`),
+    };
+  }
+
+  if (match.kind === 'topic' && match.topic) {
+    return {
+      kind: 'topic',
+      answer: match.topic.answer,
+      href: match.topic.href,
+      ctaLabel: match.topic.ctaLabel,
+      steps: match.topic.steps,
+    };
+  }
+
+  const suggestions = match.suggestions ?? [];
+  return {
+    kind: 'fallback',
+    answer:
+      "I couldn't match that precisely — try one of these topics, or ask about quotes, pricing, billing, or onboarding.",
+    related: suggestions.map((t) => ({ title: t.title, href: t.href })),
+    steps: suggestions.map((t, i) => `${i + 1}. ${t.title} (${t.href})`),
+  };
+}
+
+/** Topics that should be reachable for test coverage of primary routes. */
+export const PRIMARY_ROUTE_TOPIC_IDS = [
+  'dashboard',
+  'price-book',
+  'quotes',
+  'billing',
+  'capacity',
+  'product-launch',
+  'analytics',
+  'integrations',
+  'docs',
+  'pricing-admin',
+  'walkthrough',
+  'onboarding',
+] as const;

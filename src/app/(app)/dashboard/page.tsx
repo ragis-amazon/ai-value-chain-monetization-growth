@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { HeaderWithTip } from '@/components/info-tip';
 import { CommitBreakevenCalculator } from '@/components/commit-breakeven-calculator';
+import { DashboardAssistant } from '@/components/dashboard-assistant';
 import { formatCurrency } from '@/lib/data';
 import type { GlossaryKey } from '@/lib/glossary';
 import Link from 'next/link';
@@ -117,6 +118,8 @@ export default function DashboardPage() {
         <h1 className="text-2xl font-bold text-gray-900">Revenue Dashboard</h1>
         <p className="text-gray-500 mt-1">Platform KPIs and revenue analytics</p>
       </div>
+
+      <DashboardAssistant />
 
       {/* KPI Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
