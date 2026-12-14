@@ -378,11 +378,11 @@ describe('convertCurrency (P1)', () => {
 describe('calculateBreakage (P1)', () => {
   it('calculates expired credits correctly', () => {
     const credits = [
-      { amount: 1000, expiresAt: '2024-01-01' },
-      { amount: 500, expiresAt: '2024-06-01' },
-      { amount: 2000, expiresAt: '2025-01-01' },
+      { amount: 1000, expiresAt: '2026-01-01' },
+      { amount: 500, expiresAt: '2026-06-01' },
+      { amount: 2000, expiresAt: '2027-01-01' },
     ];
-    const asOf = new Date('2024-07-01');
+    const asOf = new Date('2026-07-01');
     const result = calculateBreakage(credits, asOf);
     expect(result.expired).toBe(1500); // First two expired
     expect(result.remaining).toBe(2000);
@@ -390,10 +390,10 @@ describe('calculateBreakage (P1)', () => {
 
   it('handles no expired credits', () => {
     const credits = [
-      { amount: 1000, expiresAt: '2025-01-01' },
-      { amount: 500, expiresAt: '2025-06-01' },
+      { amount: 1000, expiresAt: '2027-01-01' },
+      { amount: 500, expiresAt: '2027-06-01' },
     ];
-    const asOf = new Date('2024-07-01');
+    const asOf = new Date('2026-07-01');
     const result = calculateBreakage(credits, asOf);
     expect(result.expired).toBe(0);
     expect(result.remaining).toBe(1500);
@@ -401,10 +401,10 @@ describe('calculateBreakage (P1)', () => {
 
   it('handles all expired credits', () => {
     const credits = [
-      { amount: 1000, expiresAt: '2024-01-01' },
-      { amount: 500, expiresAt: '2024-03-01' },
+      { amount: 1000, expiresAt: '2026-01-01' },
+      { amount: 500, expiresAt: '2026-03-01' },
     ];
-    const asOf = new Date('2024-07-01');
+    const asOf = new Date('2026-07-01');
     const result = calculateBreakage(credits, asOf);
     expect(result.expired).toBe(1500);
     expect(result.remaining).toBe(0);

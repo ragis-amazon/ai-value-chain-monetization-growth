@@ -478,7 +478,7 @@ export default function DocsPage() {
               <Card className="mb-4">
                 <CardContent className="pt-4">
                   <p className="text-sm font-mono bg-gray-50 p-3 rounded">
-                    "B200 Launch Special": 15% off B200 GPU, Oct 2024 - Jan 2025
+                    "B200 Launch Special": 15% off B200 GPU, Oct 2026 - Jan 2027
                   </p>
                 </CardContent>
               </Card>

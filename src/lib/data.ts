@@ -46,40 +46,40 @@ const GPU_COGS: Record<string, { cogsPerUnit: number; utilization: number }> = {
 
 // Real Baseten GPU rates (from baseten.co/pricing, Dec 2026)
 export const GPU_RATES: Price[] = [
-  { id: 'gpu-l4', meterId: 'gpu_minute', sku: 'L4', name: 'L4 24 GiB', unitAmount: 0.01414, currency: 'USD', unit: '/min', dimensions: { gpu: 'L4', vram: '24' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.008, utilizationAssumption: 72, marginPercent: 43 }, tiers: [{ minQuantity: 0, maxQuantity: 10000, unitAmount: 0.01414 }, { minQuantity: 10000, maxQuantity: 50000, unitAmount: 0.01272 }, { minQuantity: 50000, unitAmount: 0.01131 }], tierType: 'graduated' },
-  { id: 'gpu-a10g', meterId: 'gpu_minute', sku: 'A10G', name: 'A10G 24 GiB', unitAmount: 0.02012, currency: 'USD', unit: '/min', dimensions: { gpu: 'A10G', vram: '24' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.012, utilizationAssumption: 68, marginPercent: 40 } },
-  { id: 'gpu-h100-mig', meterId: 'gpu_minute', sku: 'H100_MIG', name: 'H100 MIG 40 GiB', unitAmount: 0.0625, currency: 'USD', unit: '/min', dimensions: { gpu: 'H100_MIG', vram: '40' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.038, utilizationAssumption: 75, marginPercent: 39 } },
-  { id: 'gpu-a100', meterId: 'gpu_minute', sku: 'A100', name: 'A100 80 GiB', unitAmount: 0.06667, currency: 'USD', unit: '/min', dimensions: { gpu: 'A100', vram: '80' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.040, utilizationAssumption: 70, marginPercent: 40 } },
-  { id: 'gpu-rtx6000', meterId: 'gpu_minute', sku: 'RTX_PRO_6000', name: 'RTX PRO 6000 96 GiB', unitAmount: 0.06667, currency: 'USD', unit: '/min', dimensions: { gpu: 'RTX_PRO_6000', vram: '96' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.040, utilizationAssumption: 65, marginPercent: 40 } },
-  { id: 'gpu-h100', meterId: 'gpu_minute', sku: 'H100', name: 'H100 80 GiB', unitAmount: 0.10833, currency: 'USD', unit: '/min', dimensions: { gpu: 'H100', vram: '80' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.065, utilizationAssumption: 78, marginPercent: 40 }, tiers: [{ minQuantity: 0, maxQuantity: 5000, unitAmount: 0.10833 }, { minQuantity: 5000, maxQuantity: 20000, unitAmount: 0.0975 }, { minQuantity: 20000, unitAmount: 0.0867 }], tierType: 'volume' },
-  { id: 'gpu-b200', meterId: 'gpu_minute', sku: 'B200', name: 'B200 192 GiB', unitAmount: 0.16633, currency: 'USD', unit: '/min', dimensions: { gpu: 'B200', vram: '192' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.100, utilizationAssumption: 82, marginPercent: 40 } },
+  { id: 'gpu-l4', meterId: 'gpu_minute', sku: 'L4', name: 'L4 24 GiB', unitAmount: 0.01414, currency: 'USD', unit: '/min', dimensions: { gpu: 'L4', vram: '24' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.008, utilizationAssumption: 72, marginPercent: 43 }, tiers: [{ minQuantity: 0, maxQuantity: 10000, unitAmount: 0.01414 }, { minQuantity: 10000, maxQuantity: 50000, unitAmount: 0.01272 }, { minQuantity: 50000, unitAmount: 0.01131 }], tierType: 'graduated' },
+  { id: 'gpu-a10g', meterId: 'gpu_minute', sku: 'A10G', name: 'A10G 24 GiB', unitAmount: 0.02012, currency: 'USD', unit: '/min', dimensions: { gpu: 'A10G', vram: '24' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.012, utilizationAssumption: 68, marginPercent: 40 } },
+  { id: 'gpu-h100-mig', meterId: 'gpu_minute', sku: 'H100_MIG', name: 'H100 MIG 40 GiB', unitAmount: 0.0625, currency: 'USD', unit: '/min', dimensions: { gpu: 'H100_MIG', vram: '40' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.038, utilizationAssumption: 75, marginPercent: 39 } },
+  { id: 'gpu-a100', meterId: 'gpu_minute', sku: 'A100', name: 'A100 80 GiB', unitAmount: 0.06667, currency: 'USD', unit: '/min', dimensions: { gpu: 'A100', vram: '80' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.040, utilizationAssumption: 70, marginPercent: 40 } },
+  { id: 'gpu-rtx6000', meterId: 'gpu_minute', sku: 'RTX_PRO_6000', name: 'RTX PRO 6000 96 GiB', unitAmount: 0.06667, currency: 'USD', unit: '/min', dimensions: { gpu: 'RTX_PRO_6000', vram: '96' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.040, utilizationAssumption: 65, marginPercent: 40 } },
+  { id: 'gpu-h100', meterId: 'gpu_minute', sku: 'H100', name: 'H100 80 GiB', unitAmount: 0.10833, currency: 'USD', unit: '/min', dimensions: { gpu: 'H100', vram: '80' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.065, utilizationAssumption: 78, marginPercent: 40 }, tiers: [{ minQuantity: 0, maxQuantity: 5000, unitAmount: 0.10833 }, { minQuantity: 5000, maxQuantity: 20000, unitAmount: 0.0975 }, { minQuantity: 20000, unitAmount: 0.0867 }], tierType: 'volume' },
+  { id: 'gpu-b200', meterId: 'gpu_minute', sku: 'B200', name: 'B200 192 GiB', unitAmount: 0.16633, currency: 'USD', unit: '/min', dimensions: { gpu: 'B200', vram: '192' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.100, utilizationAssumption: 82, marginPercent: 40 } },
 ];
 
 // Real Baseten Model API rates (from baseten.co/pricing, Dec 2026)
 export const MODEL_API_RATES: Price[] = [
-  { id: 'model-gptoss-in', meterId: 'token_input', sku: 'gpt_oss_120b', name: 'GPT OSS 120B Input', unitAmount: 0.10, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'gpt_oss_120b' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.04, utilizationAssumption: 80, marginPercent: 60 } },
-  { id: 'model-gptoss-out', meterId: 'token_output', sku: 'gpt_oss_120b', name: 'GPT OSS 120B Output', unitAmount: 0.50, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'gpt_oss_120b' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.20, utilizationAssumption: 80, marginPercent: 60 } },
-  { id: 'model-dsflash-in', meterId: 'token_input', sku: 'deepseek_v4_flash', name: 'DeepSeek V4.1 Flash Input', unitAmount: 0.30, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'deepseek_v4_flash' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.12, utilizationAssumption: 75, marginPercent: 60 } },
-  { id: 'model-dsflash-out', meterId: 'token_output', sku: 'deepseek_v4_flash', name: 'DeepSeek V4.1 Flash Output', unitAmount: 1.20, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'deepseek_v4_flash' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.48, utilizationAssumption: 75, marginPercent: 60 } },
-  { id: 'model-nemotron-in', meterId: 'token_input', sku: 'nemotron_3_ultra', name: 'NVIDIA Nemotron 3 Ultra Input', unitAmount: 0.60, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'nemotron_3_ultra' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.24, utilizationAssumption: 70, marginPercent: 60 } },
-  { id: 'model-nemotron-out', meterId: 'token_output', sku: 'nemotron_3_ultra', name: 'NVIDIA Nemotron 3 Ultra Output', unitAmount: 2.40, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'nemotron_3_ultra' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.96, utilizationAssumption: 70, marginPercent: 60 } },
-  { id: 'model-glm53-in', meterId: 'token_input', sku: 'glm_5_3', name: 'GLM-5.3 Input', unitAmount: 1.40, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'glm_5_3' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.56, utilizationAssumption: 72, marginPercent: 60 }, tiers: [{ minQuantity: 0, maxQuantity: 100, unitAmount: 1.40 }, { minQuantity: 100, maxQuantity: 500, unitAmount: 1.26 }, { minQuantity: 500, unitAmount: 1.12 }], tierType: 'graduated' },
-  { id: 'model-glm53-out', meterId: 'token_output', sku: 'glm_5_3', name: 'GLM-5.3 Output', unitAmount: 4.40, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'glm_5_3' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 1.76, utilizationAssumption: 72, marginPercent: 60 }, tiers: [{ minQuantity: 0, maxQuantity: 100, unitAmount: 4.40 }, { minQuantity: 100, maxQuantity: 500, unitAmount: 3.96 }, { minQuantity: 500, unitAmount: 3.52 }], tierType: 'graduated' },
-  { id: 'model-kimi-in', meterId: 'token_input', sku: 'kimi_k3', name: 'Kimi K3 Input', unitAmount: 3.00, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'kimi_k3' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 1.20, utilizationAssumption: 68, marginPercent: 60 } },
-  { id: 'model-kimi-out', meterId: 'token_output', sku: 'kimi_k3', name: 'Kimi K3 Output', unitAmount: 15.00, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'kimi_k3' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 6.00, utilizationAssumption: 68, marginPercent: 60 } },
+  { id: 'model-gptoss-in', meterId: 'token_input', sku: 'gpt_oss_120b', name: 'GPT OSS 120B Input', unitAmount: 0.10, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'gpt_oss_120b' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.04, utilizationAssumption: 80, marginPercent: 60 } },
+  { id: 'model-gptoss-out', meterId: 'token_output', sku: 'gpt_oss_120b', name: 'GPT OSS 120B Output', unitAmount: 0.50, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'gpt_oss_120b' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.20, utilizationAssumption: 80, marginPercent: 60 } },
+  { id: 'model-dsflash-in', meterId: 'token_input', sku: 'deepseek_v4_flash', name: 'DeepSeek V4.1 Flash Input', unitAmount: 0.30, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'deepseek_v4_flash' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.12, utilizationAssumption: 75, marginPercent: 60 } },
+  { id: 'model-dsflash-out', meterId: 'token_output', sku: 'deepseek_v4_flash', name: 'DeepSeek V4.1 Flash Output', unitAmount: 1.20, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'deepseek_v4_flash' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.48, utilizationAssumption: 75, marginPercent: 60 } },
+  { id: 'model-nemotron-in', meterId: 'token_input', sku: 'nemotron_3_ultra', name: 'NVIDIA Nemotron 3 Ultra Input', unitAmount: 0.60, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'nemotron_3_ultra' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.24, utilizationAssumption: 70, marginPercent: 60 } },
+  { id: 'model-nemotron-out', meterId: 'token_output', sku: 'nemotron_3_ultra', name: 'NVIDIA Nemotron 3 Ultra Output', unitAmount: 2.40, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'nemotron_3_ultra' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.96, utilizationAssumption: 70, marginPercent: 60 } },
+  { id: 'model-glm53-in', meterId: 'token_input', sku: 'glm_5_3', name: 'GLM-5.3 Input', unitAmount: 1.40, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'glm_5_3' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.56, utilizationAssumption: 72, marginPercent: 60 }, tiers: [{ minQuantity: 0, maxQuantity: 100, unitAmount: 1.40 }, { minQuantity: 100, maxQuantity: 500, unitAmount: 1.26 }, { minQuantity: 500, unitAmount: 1.12 }], tierType: 'graduated' },
+  { id: 'model-glm53-out', meterId: 'token_output', sku: 'glm_5_3', name: 'GLM-5.3 Output', unitAmount: 4.40, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'glm_5_3' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 1.76, utilizationAssumption: 72, marginPercent: 60 }, tiers: [{ minQuantity: 0, maxQuantity: 100, unitAmount: 4.40 }, { minQuantity: 100, maxQuantity: 500, unitAmount: 3.96 }, { minQuantity: 500, unitAmount: 3.52 }], tierType: 'graduated' },
+  { id: 'model-kimi-in', meterId: 'token_input', sku: 'kimi_k3', name: 'Kimi K3 Input', unitAmount: 3.00, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'kimi_k3' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 1.20, utilizationAssumption: 68, marginPercent: 60 } },
+  { id: 'model-kimi-out', meterId: 'token_output', sku: 'kimi_k3', name: 'Kimi K3 Output', unitAmount: 15.00, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'kimi_k3' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 6.00, utilizationAssumption: 68, marginPercent: 60 } },
 ];
 
 // Training GPU rates (from baseten.co/pricing)
 export const TRAINING_RATES: Price[] = [
-  { id: 'train-t4', meterId: 'training_gpu_minute', sku: 'T4', name: 'T4 Training', unitAmount: 0.01052, currency: 'USD', unit: '/min', dimensions: { gpu: 'T4' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.006, utilizationAssumption: 65, marginPercent: 43 } },
-  { id: 'train-b200', meterId: 'training_gpu_minute', sku: 'B200_TRAIN', name: 'B200 Training', unitAmount: 0.16633, currency: 'USD', unit: '/min', dimensions: { gpu: 'B200' }, effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.100, utilizationAssumption: 80, marginPercent: 40 } },
+  { id: 'train-t4', meterId: 'training_gpu_minute', sku: 'T4', name: 'T4 Training', unitAmount: 0.01052, currency: 'USD', unit: '/min', dimensions: { gpu: 'T4' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.006, utilizationAssumption: 65, marginPercent: 43 } },
+  { id: 'train-b200', meterId: 'training_gpu_minute', sku: 'B200_TRAIN', name: 'B200 Training', unitAmount: 0.16633, currency: 'USD', unit: '/min', dimensions: { gpu: 'B200' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.100, utilizationAssumption: 80, marginPercent: 40 } },
 ];
 
 // Sandbox/Runtime rates (from baseten.co/pricing)
 export const SANDBOX_RATES: Price[] = [
-  { id: 'sandbox-vcpu', meterId: 'vcpu_hour', sku: 'vcpu', name: 'vCPU Hour', unitAmount: 0.0655, currency: 'USD', unit: '/vCPU-hr', effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.025, utilizationAssumption: 60, marginPercent: 62 } },
-  { id: 'sandbox-mem', meterId: 'gib_hour', sku: 'memory', name: 'Memory GiB Hour', unitAmount: 0.0211, currency: 'USD', unit: '/GiB-hr', effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.008, utilizationAssumption: 60, marginPercent: 62 } },
-  { id: 'sandbox-storage', meterId: 'gib_month', sku: 'storage', name: 'Snapshot Storage', unitAmount: 0.20, currency: 'USD', unit: '/GiB-mo', effectiveFrom: '2024-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.05, utilizationAssumption: 100, marginPercent: 75 } },
+  { id: 'sandbox-vcpu', meterId: 'vcpu_hour', sku: 'vcpu', name: 'vCPU Hour', unitAmount: 0.0655, currency: 'USD', unit: '/vCPU-hr', effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.025, utilizationAssumption: 60, marginPercent: 62 } },
+  { id: 'sandbox-mem', meterId: 'gib_hour', sku: 'memory', name: 'Memory GiB Hour', unitAmount: 0.0211, currency: 'USD', unit: '/GiB-hr', effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.008, utilizationAssumption: 60, marginPercent: 62 } },
+  { id: 'sandbox-storage', meterId: 'gib_month', sku: 'storage', name: 'Snapshot Storage', unitAmount: 0.20, currency: 'USD', unit: '/GiB-mo', effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.05, utilizationAssumption: 100, marginPercent: 75 } },
 ];
 
 // Cached token rates (Model APIs)
@@ -391,8 +391,8 @@ export const PRICING_EXPERIMENTS: PricingExperiment[] = [
     ],
     primaryMetric: 'batch_revenue_per_account',
     guardrailMetrics: ['realtime_revenue_per_account', 'gross_margin'],
-    startDate: '2024-10-01',
-    endDate: '2024-11-15',
+    startDate: '2026-10-01',
+    endDate: '2026-11-15',
     results: [
       { variantId: 'control', metric: 'batch_revenue_per_account', value: 127, lift: 0 },
       { variantId: 'treatment', metric: 'batch_revenue_per_account', value: 168, lift: 32.3 },
@@ -412,7 +412,7 @@ export const PRICING_EXPERIMENTS: PricingExperiment[] = [
     ],
     primaryMetric: 'revenue_per_account',
     guardrailMetrics: ['churn_rate', 'expansion_rate'],
-    startDate: '2024-11-01',
+    startDate: '2026-11-01',
     priority: 'P1',
   },
 ];
@@ -461,7 +461,7 @@ export const SAMPLE_CUSTOMERS: Customer[] = [
     planId: 'payg',
     addOnIds: [],
     creditBalance: 500,
-    createdAt: '2025-06-01',
+    createdAt: '2026-06-01',
     currency: 'USD',
     attributionTags: { project: 'chatbot-v2', team: 'ml-platform' },
   },
@@ -474,12 +474,12 @@ export const SAMPLE_CUSTOMERS: Customer[] = [
     addOnIds: [],
     contractId: 'contract-2',
     creditBalance: 2500,
-    createdAt: '2025-03-15',
+    createdAt: '2026-03-15',
     currency: 'USD',
     attributionTags: { project: 'data-pipeline', team: 'engineering', environment: 'production' },
     planHistory: [
-      { planId: 'payg', changedAt: '2025-03-15', reason: 'Initial signup' },
-      { planId: 'pro', changedAt: '2025-06-01', reason: 'Upgrade for priority support' },
+      { planId: 'payg', changedAt: '2026-03-15', reason: 'Initial signup' },
+      { planId: 'pro', changedAt: '2026-06-01', reason: 'Upgrade for priority support' },
     ],
   },
   {
@@ -491,7 +491,7 @@ export const SAMPLE_CUSTOMERS: Customer[] = [
     addOnIds: [],
     contractId: 'contract-1',
     creditBalance: 150000,
-    createdAt: '2025-01-01',
+    createdAt: '2026-01-01',
     currency: 'USD',
     attributionTags: { project: 'enterprise-ai', team: 'central-it', environment: 'production' },
   },
@@ -503,7 +503,7 @@ export const SAMPLE_CUSTOMERS: Customer[] = [
     planId: 'pro',
     addOnIds: [],
     creditBalance: 3000,
-    createdAt: '2025-08-01',
+    createdAt: '2026-08-01',
     currency: 'EUR',
     attributionTags: { project: 'nlp-service', team: 'ai-team' },
   },
@@ -516,7 +516,7 @@ export const SAMPLE_CUSTOMERS: Customer[] = [
     addOnIds: [],
     contractId: 'contract-3',
     creditBalance: 8000,
-    createdAt: '2025-09-01',
+    createdAt: '2026-09-01',
     currency: 'USD',
     attributionTags: { project: 'agent-runtime', team: 'product' },
   },
@@ -524,34 +524,34 @@ export const SAMPLE_CUSTOMERS: Customer[] = [
     id: 'cust-6', name: 'NovaSense', email: 'fin@novasense.io', segment: 'self_serve', planId: 'payg', addOnIds: [], creditBalance: 200, createdAt: '2026-01-12', currency: 'USD', attributionTags: { project: 'demo', team: 'eng' },
   },
   {
-    id: 'cust-7', name: 'BrightVector', email: 'ap@brightvector.com', segment: 'self_serve', planId: 'payg', addOnIds: [], creditBalance: 750, createdAt: '2025-11-01', currency: 'USD', attributionTags: { project: 'rag', team: 'ml' },
+    id: 'cust-7', name: 'BrightVector', email: 'ap@brightvector.com', segment: 'self_serve', planId: 'payg', addOnIds: [], creditBalance: 750, createdAt: '2026-11-01', currency: 'USD', attributionTags: { project: 'rag', team: 'ml' },
   },
   {
-    id: 'cust-8', name: 'Orbit Labs', email: 'billing@orbitlabs.ai', segment: 'startup', planId: 'pro', addOnIds: [], contractId: 'contract-4', creditBalance: 12000, createdAt: '2025-04-01', currency: 'USD', attributionTags: { project: 'search', team: 'platform' },
+    id: 'cust-8', name: 'Orbit Labs', email: 'billing@orbitlabs.ai', segment: 'startup', planId: 'pro', addOnIds: [], contractId: 'contract-4', creditBalance: 12000, createdAt: '2026-04-01', currency: 'USD', attributionTags: { project: 'search', team: 'platform' },
   },
   {
-    id: 'cust-9', name: 'Helix Health', email: 'it@helix.health', segment: 'enterprise', planId: 'enterprise', addOnIds: [], contractId: 'contract-5', creditBalance: 80000, createdAt: '2025-02-01', currency: 'USD', attributionTags: { project: 'clinical-nlp', team: 'it' },
+    id: 'cust-9', name: 'Helix Health', email: 'it@helix.health', segment: 'enterprise', planId: 'enterprise', addOnIds: [], contractId: 'contract-5', creditBalance: 80000, createdAt: '2026-02-01', currency: 'USD', attributionTags: { project: 'clinical-nlp', team: 'it' },
   },
   {
     id: 'cust-10', name: 'Quartz Media', email: 'ads@quartz.media', segment: 'startup', planId: 'pro', addOnIds: [], creditBalance: 4500, createdAt: '2026-02-01', currency: 'USD', attributionTags: { project: 'moderation', team: 'ads' },
   },
   {
-    id: 'cust-11', name: 'Northwind Robotics', email: 'cio@nwrobotics.com', segment: 'enterprise', planId: 'enterprise', addOnIds: [], contractId: 'contract-6', creditBalance: 220000, createdAt: '2024-12-01', currency: 'USD', attributionTags: { project: 'fleet', team: 'robotics' },
+    id: 'cust-11', name: 'Northwind Robotics', email: 'cio@nwrobotics.com', segment: 'enterprise', planId: 'enterprise', addOnIds: [], contractId: 'contract-6', creditBalance: 220000, createdAt: '2026-12-01', currency: 'USD', attributionTags: { project: 'fleet', team: 'robotics' },
   },
   {
     id: 'cust-12', name: 'PixelForge', email: 'hello@pixelforge.dev', segment: 'self_serve', planId: 'payg', addOnIds: [], creditBalance: 120, createdAt: '2026-03-01', currency: 'USD', attributionTags: { project: 'gen-image', team: 'product' },
   },
   {
-    id: 'cust-13', name: 'Summit Analytics', email: 'finance@summit.analytics', segment: 'startup', planId: 'pro', addOnIds: [], contractId: 'contract-7', creditBalance: 9000, createdAt: '2025-07-15', currency: 'USD', attributionTags: { project: 'bi-copilot', team: 'data' },
+    id: 'cust-13', name: 'Summit Analytics', email: 'finance@summit.analytics', segment: 'startup', planId: 'pro', addOnIds: [], contractId: 'contract-7', creditBalance: 9000, createdAt: '2026-07-15', currency: 'USD', attributionTags: { project: 'bi-copilot', team: 'data' },
   },
   {
-    id: 'cust-14', name: 'Atlas Bank', email: 'vendor@atlas.bank', segment: 'enterprise', planId: 'enterprise', addOnIds: [], contractId: 'contract-8', creditBalance: 300000, createdAt: '2025-01-15', currency: 'USD', attributionTags: { project: 'fraud', team: 'risk' },
+    id: 'cust-14', name: 'Atlas Bank', email: 'vendor@atlas.bank', segment: 'enterprise', planId: 'enterprise', addOnIds: [], contractId: 'contract-8', creditBalance: 300000, createdAt: '2026-01-15', currency: 'USD', attributionTags: { project: 'fraud', team: 'risk' },
   },
   {
     id: 'cust-15', name: 'Cedar Soft', email: 'ap@cedar.soft', segment: 'self_serve', planId: 'payg', addOnIds: [], creditBalance: 350, createdAt: '2026-04-01', currency: 'USD', attributionTags: { project: 'support-bot', team: 'cx' },
   },
   {
-    id: 'cust-16', name: 'Kinetic Energy AI', email: 'ops@kinetic.energy', segment: 'startup', planId: 'pro', addOnIds: [], creditBalance: 6000, createdAt: '2025-10-01', currency: 'USD', attributionTags: { project: 'forecast', team: 'ops' },
+    id: 'cust-16', name: 'Kinetic Energy AI', email: 'ops@kinetic.energy', segment: 'startup', planId: 'pro', addOnIds: [], creditBalance: 6000, createdAt: '2026-10-01', currency: 'USD', attributionTags: { project: 'forecast', team: 'ops' },
   },
 ];
 
@@ -591,7 +591,8 @@ export const SAMPLE_SF_OPPORTUNITIES: SalesforceOpportunity[] = [
     accountName: 'DataFlow Inc',
     stage: 'Proposal',
     amount: 60000,
-    closeDate: '2025-01-15',
+    // Noon UTC so integrations table stays on the intended close day in US timezones
+    closeDate: '2027-01-15T12:00:00Z',
     lastSynced: new Date().toISOString(),
     priority: 'P1',
   },
@@ -602,7 +603,7 @@ export const SAMPLE_SF_OPPORTUNITIES: SalesforceOpportunity[] = [
     accountName: 'MegaCorp Enterprise',
     stage: 'Negotiation',
     amount: 250000,
-    closeDate: '2025-02-28',
+    closeDate: '2027-02-28T12:00:00Z',
     contractId: 'contract-1',
     lastSynced: new Date().toISOString(),
     priority: 'P1',
@@ -1355,7 +1356,7 @@ export function withDerivedEffectiveDates(prices: Price[]): Price[] {
   const fromLog = latestEffectiveFromByPriceId();
   return prices.map((p) => ({
     ...p,
-    effectiveFrom: fromLog[p.id] ?? (p.effectiveFrom.startsWith('2024') ? '2026-01-01' : p.effectiveFrom),
+    effectiveFrom: fromLog[p.id] ?? (p.effectiveFrom.startsWith('2024') || p.effectiveFrom.startsWith('2025') ? '2026-01-01' : p.effectiveFrom),
   }));
 }
 
@@ -1385,12 +1386,12 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
     commitUsed: 150000,
     commitUtilization: 30,
     monthlyTrend: [
-      { month: '2024-07', revenue: 18500, margin: 46 },
-      { month: '2024-08', revenue: 21200, margin: 47 },
-      { month: '2024-09', revenue: 24800, margin: 48 },
-      { month: '2024-10', revenue: 28700, margin: 47 },
-      { month: '2024-11', revenue: 32500, margin: 48 },
-      { month: '2024-12', revenue: 11500, margin: 49 },
+      { month: '2026-07', revenue: 18500, margin: 46 },
+      { month: '2026-08', revenue: 21200, margin: 47 },
+      { month: '2026-09', revenue: 24800, margin: 48 },
+      { month: '2026-10', revenue: 28700, margin: 47 },
+      { month: '2026-11', revenue: 32500, margin: 48 },
+      { month: '2026-12', revenue: 11500, margin: 49 },
     ],
   },
   {
@@ -1411,12 +1412,12 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
     effectiveDiscount: 10.0,
     commitAmount: 10000,
     monthlyTrend: [
-      { month: '2024-07', revenue: 950, margin: 52 },
-      { month: '2024-08', revenue: 1150, margin: 53 },
-      { month: '2024-09', revenue: 1380, margin: 54 },
-      { month: '2024-10', revenue: 1650, margin: 55 },
-      { month: '2024-11', revenue: 1920, margin: 55 },
-      { month: '2024-12', revenue: 1100, margin: 54 },
+      { month: '2026-07', revenue: 950, margin: 52 },
+      { month: '2026-08', revenue: 1150, margin: 53 },
+      { month: '2026-09', revenue: 1380, margin: 54 },
+      { month: '2026-10', revenue: 1650, margin: 55 },
+      { month: '2026-11', revenue: 1920, margin: 55 },
+      { month: '2026-12', revenue: 1100, margin: 54 },
     ],
   },
   {
@@ -1434,12 +1435,12 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
     grossMarginPercent: 48.8,
     effectiveDiscount: 0,
     monthlyTrend: [
-      { month: '2024-07', revenue: 45, margin: 48 },
-      { month: '2024-08', revenue: 55, margin: 49 },
-      { month: '2024-09', revenue: 68, margin: 48 },
-      { month: '2024-10', revenue: 82, margin: 49 },
-      { month: '2024-11', revenue: 95, margin: 49 },
-      { month: '2024-12', revenue: 85, margin: 49 },
+      { month: '2026-07', revenue: 45, margin: 48 },
+      { month: '2026-08', revenue: 55, margin: 49 },
+      { month: '2026-09', revenue: 68, margin: 48 },
+      { month: '2026-10', revenue: 82, margin: 49 },
+      { month: '2026-11', revenue: 95, margin: 49 },
+      { month: '2026-12', revenue: 85, margin: 49 },
     ],
   },
   {
@@ -1458,11 +1459,11 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
     grossMarginPercent: 44.3,
     effectiveDiscount: 10.0,
     monthlyTrend: [
-      { month: '2024-08', revenue: 1200, margin: 43 },
-      { month: '2024-09', revenue: 1450, margin: 44 },
-      { month: '2024-10', revenue: 1700, margin: 44 },
-      { month: '2024-11', revenue: 1920, margin: 45 },
-      { month: '2024-12', revenue: 1200, margin: 44 },
+      { month: '2026-08', revenue: 1200, margin: 43 },
+      { month: '2026-09', revenue: 1450, margin: 44 },
+      { month: '2026-10', revenue: 1700, margin: 44 },
+      { month: '2026-11', revenue: 1920, margin: 45 },
+      { month: '2026-12', revenue: 1200, margin: 44 },
     ],
   },
   // Additional sample customers for richer analytics
@@ -1483,10 +1484,10 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
     effectiveDiscount: 15.0,
     commitAmount: 50000,
     monthlyTrend: [
-      { month: '2024-09', revenue: 680, margin: 54 },
-      { month: '2024-10', revenue: 820, margin: 55 },
-      { month: '2024-11', revenue: 1420, margin: 56 },
-      { month: '2024-12', revenue: 1500, margin: 55 },
+      { month: '2026-09', revenue: 680, margin: 54 },
+      { month: '2026-10', revenue: 820, margin: 55 },
+      { month: '2026-11', revenue: 1420, margin: 56 },
+      { month: '2026-12', revenue: 1500, margin: 55 },
     ],
   },
   {
@@ -1509,12 +1510,12 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
     commitUsed: 107250,
     commitUtilization: 26.8,
     monthlyTrend: [
-      { month: '2024-07', revenue: 12000, margin: 44 },
-      { month: '2024-08', revenue: 15500, margin: 45 },
-      { month: '2024-09', revenue: 18200, margin: 45 },
-      { month: '2024-10', revenue: 21500, margin: 46 },
-      { month: '2024-11', revenue: 25050, margin: 45 },
-      { month: '2024-12', revenue: 15000, margin: 46 },
+      { month: '2026-07', revenue: 12000, margin: 44 },
+      { month: '2026-08', revenue: 15500, margin: 45 },
+      { month: '2026-09', revenue: 18200, margin: 45 },
+      { month: '2026-10', revenue: 21500, margin: 46 },
+      { month: '2026-11', revenue: 25050, margin: 45 },
+      { month: '2026-12', revenue: 15000, margin: 46 },
     ],
   },
   {
@@ -1531,9 +1532,9 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
     grossMarginPercent: 42.9,
     effectiveDiscount: 0,
     monthlyTrend: [
-      { month: '2024-10', revenue: 100, margin: 42 },
-      { month: '2024-11', revenue: 180, margin: 43 },
-      { month: '2024-12', revenue: 140, margin: 43 },
+      { month: '2026-10', revenue: 100, margin: 42 },
+      { month: '2026-11', revenue: 180, margin: 43 },
+      { month: '2026-12', revenue: 140, margin: 43 },
     ],
   },
   {
@@ -1556,11 +1557,11 @@ export const SAMPLE_CUSTOMER_USAGE: CustomerUsageRecord[] = [
     commitUsed: 64000,
     commitUtilization: 21.3,
     monthlyTrend: [
-      { month: '2024-08', revenue: 8500, margin: 46 },
-      { month: '2024-09', revenue: 10200, margin: 47 },
-      { month: '2024-10', revenue: 14500, margin: 48 },
-      { month: '2024-11', revenue: 18300, margin: 48 },
-      { month: '2024-12', revenue: 12500, margin: 48 },
+      { month: '2026-08', revenue: 8500, margin: 46 },
+      { month: '2026-09', revenue: 10200, margin: 47 },
+      { month: '2026-10', revenue: 14500, margin: 48 },
+      { month: '2026-11', revenue: 18300, margin: 48 },
+      { month: '2026-12', revenue: 12500, margin: 48 },
     ],
   },
 ];

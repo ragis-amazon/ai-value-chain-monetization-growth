@@ -78,21 +78,21 @@ export const PRODUCT_LAUNCH_PRESETS: ProductLaunch[] = [
     rollout: [
       {
         phase: 'alpha',
-        startDate: '2025-10-01',
-        endDate: '2025-11-15',
+        startDate: '2026-10-01',
+        endDate: '2026-11-15',
         eligibility: 'Design partners on Enterprise',
         grandfathering: 'N/A — new dimension',
       },
       {
         phase: 'beta',
-        startDate: '2025-11-16',
-        endDate: '2025-12-31',
+        startDate: '2026-11-16',
+        endDate: '2026-12-31',
         eligibility: 'Pro + Enterprise opt-in',
         grandfathering: 'Existing real-time rates unchanged',
       },
       {
         phase: 'ga',
-        startDate: '2026-01-15',
+        startDate: '2027-01-15',
         eligibility: 'All plans',
         grandfathering: 'No migration required; additive SKU',
       },
