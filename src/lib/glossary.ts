@@ -231,7 +231,7 @@ export const GLOSSARY = {
   saves_per_month: 'Estimated monthly savings from the commit discount: PAYG Monthly × (Discount % ÷ 100). USD/month.',
   breakeven_months: 'Months of PAYG spend until cumulative dollars equal the annual commit: Annual Commit ÷ PAYG Monthly.',
   worth_it_commit: 'Whether the commit path is cheaper than staying on PAYG for a year at the stated discount (commit floor vs discounted annual usage).',
-  executive_walkthrough: 'Guided ~3 minute closing path: price book problem → MegaCorp $500K deal through quote, approval, billing, invoice, and margin admin → priorities for your inference platform.',
+  executive_walkthrough: 'Guided ~3 minute closing path: price book problem → MegaCorp $500K deal through quote, approval, billing, invoice, and Pricing & Margin Manager → priorities for your inference platform.',
   walkthrough_priorities: 'Suggested first moves at your inference platform after the demo: unify price book + meters, enforce margin floors in CPQ, clarify commit drawdown + overage, and ship a product-launch playbook for new SKUs.',
   discount_leakage_card: 'Where discounts exceeded policy, broken down by sales rep, segment, and SKU.',
   by_sales_rep: 'Discount leakage aggregated by the owning sales rep.',

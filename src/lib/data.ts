@@ -708,7 +708,7 @@ export const DEMO_STEPS: DemoStep[] = [
     id: 'step-6',
     title: 'Executive Walkthrough',
     description:
-      'Close the loop: price book → MegaCorp $500K quote → approval → billing → invoice → margin admin, then priorities for your inference platform.',
+      'Close the loop: price book → MegaCorp $500K quote → approval → billing → invoice → Pricing & Margin Manager, then priorities for your inference platform.',
     route: '/walkthrough',
     duration: '0:45',
     completed: false,
@@ -756,7 +756,7 @@ export const DEMO_STEPS: DemoStep[] = [
   },
   {
     id: 'step-dd-5',
-    title: 'Deep Dive: Pricing & Margin Admin',
+    title: 'Deep Dive: Pricing & Margin Manager',
     description: 'Manage pricing, discount settings, costs, and see margin analytics by product and customer.',
     route: '/pricing-admin',
     duration: '1:00',

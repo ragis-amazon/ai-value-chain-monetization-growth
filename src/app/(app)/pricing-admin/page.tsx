@@ -273,7 +273,7 @@ export default function PricingAdminPage() {
     <div className="p-8">
       <div className="mb-8">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold text-gray-900">Pricing & Margin Admin</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Pricing & Margin Manager</h1>
           <Badge variant="proposed">P1</Badge>
         </div>
         <p className="text-gray-500 mt-1">

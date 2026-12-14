@@ -45,11 +45,11 @@ const DEAL_STEPS = [
   },
   {
     n: 6,
-    title: 'Pricing & Margin admin',
+    title: 'Pricing & Margin Manager',
     detail:
       'Inspect GPU costs, utilization-adjusted COGS, product margin waterfall, and discount floors that gated the deal.',
     href: '/pricing-admin',
-    cta: 'Pricing & Margin',
+    cta: 'Pricing & Margin Manager',
   },
 ] as const;
 

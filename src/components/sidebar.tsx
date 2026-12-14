@@ -21,7 +21,7 @@ import {
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Price Book', href: '/price-book', icon: BookOpen },
-  { name: 'Pricing & Margin', href: '/pricing-admin', icon: Settings, badge: 'P1' },
+  { name: 'Pricing & Margin Manager', href: '/pricing-admin', icon: Settings, badge: 'P1' },
   { name: 'Quotes (CPQ)', href: '/quotes', icon: FileText },
   { name: 'Usage & Billing', href: '/billing', icon: Receipt },
   { name: 'Capacity', href: '/capacity', icon: Server, badge: 'P1' },

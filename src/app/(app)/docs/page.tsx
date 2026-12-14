@@ -74,7 +74,7 @@ const DOC_SECTIONS: DocSection[] = [
     { id: 'cogs-margin', title: 'COGS & Margin' },
     { id: 'multi-currency', title: 'Multi-Currency' },
   ]},
-  { id: 'pricing-admin', title: 'Pricing & Margin', icon: Settings, priority: 'P1', subsections: [
+  { id: 'pricing-admin', title: 'Pricing & Margin Manager', icon: Settings, priority: 'P1', subsections: [
     { id: 'manage-pricing', title: 'Manage Pricing' },
     { id: 'discount-settings', title: 'Discount Settings' },
     { id: 'cost-settings', title: 'Costs' },
@@ -551,11 +551,11 @@ export default function DocsPage() {
             </Link>
           </section>
 
-          {/* Pricing & Margin Admin */}
+          {/* Pricing & Margin Manager */}
           <section id="pricing-admin" data-section="pricing-admin" className="mb-16">
             <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
               <Settings className="w-6 h-6" />
-              Pricing &amp; Margin Admin
+              Pricing &amp; Margin Manager
               <Badge variant="proposed" className="text-xs">P1</Badge>
             </h2>
             <p className="text-gray-600 mb-6">
