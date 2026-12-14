@@ -16,6 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatCurrency, calculateProration } from '@/lib/data';
+import { formatDate } from '@/lib/dates';
 import {
   Zap,
   Plus,
@@ -384,7 +385,7 @@ export default function BillingPage() {
                             <TableCell>
                               <p className="font-medium text-sm">{entry.description}</p>
                               <p className="text-xs text-gray-500">
-                                {new Date(entry.timestamp).toLocaleDateString()}
+                                {formatDate(entry.timestamp)}
                               </p>
                             </TableCell>
                             <TableCell className="text-sm text-gray-600">
@@ -448,7 +449,7 @@ export default function BillingPage() {
                           </div>
                         </TableCell>
                         <TableCell className="text-right">
-                          {event.quantity.toLocaleString()}
+                          {event.quantity.toLocaleString('en-US')}
                         </TableCell>
                         <TableCell className="text-right font-medium">
                           {formatCurrency(event.ratedAmount ?? 0)}
@@ -596,8 +597,8 @@ export default function BillingPage() {
                         </div>
                       </div>
                       <p className="text-xs text-gray-400">
-                        Requested: {new Date(cn.requestedAt).toLocaleDateString()}
-                        {cn.resolvedAt && ` • Resolved: ${new Date(cn.resolvedAt).toLocaleDateString()}`}
+                        Requested: {formatDate(cn.requestedAt)}
+                        {cn.resolvedAt && ` • Resolved: ${formatDate(cn.resolvedAt)}`}
                       </p>
                     </div>
                   ))}

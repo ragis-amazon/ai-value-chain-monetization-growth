@@ -352,7 +352,7 @@ const INITIAL_LEDGER: CreditLedgerEntry[] = [
     amount: 500,
     balance: 500,
     description: 'Initial credit purchase',
-    // Noon UTC so toLocaleDateString stays on the intended calendar day in US timezones
+    // Noon UTC ISO; UI formats via formatDate() (UTC) for hydration-safe display
     timestamp: '2026-06-01T12:00:00Z',
     debitAccount: 'Cash',
     creditAccount: 'Customer Credits',
@@ -1070,7 +1070,7 @@ export const useStore = create<StoreState>()(
           type: 'grant',
           amount: quote.commitAmount,
           balance: (state.customers.find((c) => c.id === quote.customerId)?.creditBalance ?? 0) + quote.commitAmount,
-          description: `Contract commit: ${quote.commitAmount.toLocaleString()}`,
+          description: `Contract commit: ${quote.commitAmount.toLocaleString('en-US')}`,
           timestamp: new Date().toISOString(),
           recognitionSchedule: Array.from({ length: quote.commitTermMonths }, (_, i) => ({
             date: new Date(Date.now() + i * 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -1086,7 +1086,7 @@ export const useStore = create<StoreState>()(
           type: 'commit',
           amount: quote.commitAmount,
           recognitionDate: new Date().toISOString().split('T')[0],
-          journalEntry: `DR: Deferred Revenue ${quote.commitAmount.toLocaleString()}\nCR: Contract Liability ${quote.commitAmount.toLocaleString()}`,
+          journalEntry: `DR: Deferred Revenue ${quote.commitAmount.toLocaleString('en-US')}\nCR: Contract Liability ${quote.commitAmount.toLocaleString('en-US')}`,
           asc606Schedule: Array.from({ length: quote.commitTermMonths }, (_, i) => ({
             period: `Month ${i + 1}`,
             amount: quote.commitAmount / quote.commitTermMonths,

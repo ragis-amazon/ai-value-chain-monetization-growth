@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/table';
 import { HeaderWithTip } from '@/components/info-tip';
 import { formatCurrency, calculateReservedWithBurst } from '@/lib/data';
+import { DEMO_AS_OF, formatTime } from '@/lib/dates';
 import {
   Server,
   AlertTriangle,
@@ -173,7 +174,7 @@ export default function CapacityPage() {
                             </p>
                             <p className="text-lg font-semibold mt-1">
                               {rc.burstUsage > 0 ? (
-                                <span className="text-orange-600">{rc.burstUsage.toLocaleString()} min</span>
+                                <span className="text-orange-600">{rc.burstUsage.toLocaleString('en-US')} min</span>
                               ) : (
                                 <span className="text-green-600">None</span>
                               )}
@@ -376,7 +377,7 @@ export default function CapacityPage() {
                           <Badge variant="outline">{row.environment}</Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                          {row.quantity.toLocaleString()}
+                          {row.quantity.toLocaleString('en-US')}
                         </TableCell>
                         <TableCell className="text-right font-medium">
                           {formatCurrency(row.amount)}
@@ -446,9 +447,9 @@ export default function CapacityPage() {
                       <p className="text-sm text-gray-500 capitalize">
                         <HeaderWithTip label={meterId.replace('_', ' ')} tipKey="meter" />
                       </p>
-                      <p className="text-2xl font-bold mt-1">{qty.toLocaleString()}</p>
+                      <p className="text-2xl font-bold mt-1">{qty.toLocaleString('en-US')}</p>
                       <p className="text-xs text-gray-400 mt-1">
-                        Last updated: {new Date().toLocaleTimeString()}
+                        Last updated: {formatTime(DEMO_AS_OF)}
                       </p>
                     </div>
                   ))}

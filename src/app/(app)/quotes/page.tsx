@@ -24,6 +24,7 @@ import {
   applyDiscountWithFloor,
   CatalogProduct,
 } from '@/lib/data';
+import { formatDate, formatDateTime } from '@/lib/dates';
 import {
   Plus,
   FileText,
@@ -494,7 +495,7 @@ export default function QuotesPage() {
                       <div key={contract.id} className="p-3 bg-blue-50 rounded-lg">
                         <p className="text-sm font-medium">{customer.name}</p>
                         <p className="text-xs text-gray-500">
-                          Expires: {new Date(contract.endDate).toLocaleDateString()}
+                          Expires: {formatDate(contract.endDate)}
                         </p>
                         <p className="text-xs text-blue-600 mt-1">
                           {formatCurrency(contract.commitAmount)} commit, {contract.discountPercent}% discount
@@ -552,7 +553,7 @@ export default function QuotesPage() {
                           <p className="text-xs text-gray-500">Add H100 reserved capacity</p>
                           <p className="text-xs text-purple-600 mt-1">
                             {contract
-                              ? `Co-term with existing contract (ends ${new Date(contract.endDate).toLocaleDateString()})`
+                              ? `Co-term with existing contract (ends ${formatDate(contract.endDate)})`
                               : 'Co-term with new or existing agreement'}
                           </p>
                         </div>
@@ -1157,7 +1158,7 @@ export default function QuotesPage() {
                     <p className="text-red-700 font-medium">Quote Rejected</p>
                     {currentQuote.rejectedAt && (
                       <p className="text-xs text-red-500 mt-1">
-                        {new Date(currentQuote.rejectedAt).toLocaleString()}
+                        {formatDateTime(currentQuote.rejectedAt)}
                       </p>
                     )}
                   </div>

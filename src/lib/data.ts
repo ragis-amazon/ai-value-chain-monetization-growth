@@ -593,7 +593,7 @@ export const SAMPLE_SF_OPPORTUNITIES: SalesforceOpportunity[] = [
     amount: 60000,
     // Noon UTC so integrations table stays on the intended close day in US timezones
     closeDate: '2027-01-15T12:00:00Z',
-    lastSynced: new Date().toISOString(),
+    lastSynced: '2026-12-13T12:00:00.000Z',
     priority: 'P1',
   },
   {
@@ -605,7 +605,7 @@ export const SAMPLE_SF_OPPORTUNITIES: SalesforceOpportunity[] = [
     amount: 250000,
     closeDate: '2027-02-28T12:00:00Z',
     contractId: 'contract-1',
-    lastSynced: new Date().toISOString(),
+    lastSynced: '2026-12-13T12:00:00.000Z',
     priority: 'P1',
   },
 ];

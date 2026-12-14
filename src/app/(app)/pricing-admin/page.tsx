@@ -22,6 +22,7 @@ import {
   generateMarginWaterfall,
   effectiveGpuCogsPerHour,
 } from '@/lib/data';
+import { demoTodayUtc, formatDateTime } from '@/lib/dates';
 import { HeaderWithTip } from '@/components/info-tip';
 import { GpuUtilizationMarginCard } from '@/components/gpu-utilization-margin';
 import type { GlossaryKey } from '@/lib/glossary';
@@ -225,7 +226,7 @@ export default function PricingAdminPage() {
       setEditValue('');
       return;
     }
-    const today = new Date().toISOString().split('T')[0];
+    const today = demoTodayUtc();
     saveDraftPrice(priceId, {
       ...price,
       unitAmount: newAmount,
@@ -497,7 +498,7 @@ export default function PricingAdminPage() {
                                 className="text-xs h-8"
                               />
                               <p className="text-xs text-gray-500">
-                                Effective: {draft.effectiveFrom || new Date().toISOString().split('T')[0]}
+                                Effective: {draft.effectiveFrom || demoTodayUtc()}
                               </p>
                               <div className="flex gap-1">
                                 <Button
@@ -508,7 +509,7 @@ export default function PricingAdminPage() {
                                       price.id,
                                       'Demo User',
                                       publishNotes[price.id] ||
-                                        `Approve & publish effective ${draft.effectiveFrom || new Date().toISOString().split('T')[0]}`
+                                        `Approve & publish effective ${draft.effectiveFrom || demoTodayUtc()}`
                                     );
                                     setPublishNotes((prev) => {
                                       const next = { ...prev };
@@ -587,7 +588,7 @@ export default function PricingAdminPage() {
                   {priceChangeLog.slice(0, 10).map((log) => (
                     <TableRow key={log.id}>
                       <TableCell className="text-gray-500 text-xs">
-                        {new Date(log.timestamp).toLocaleString()}
+                        {formatDateTime(log.timestamp)}
                       </TableCell>
                       <TableCell>{log.user}</TableCell>
                       <TableCell>

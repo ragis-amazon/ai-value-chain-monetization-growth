@@ -248,7 +248,7 @@ export default function AnalyticsPage() {
                           <span className="font-medium">{variant.name}</span>
                           {isWinner && <Badge variant="success">Winner</Badge>}
                         </div>
-                        <p className="text-sm text-gray-500 mb-2">n = {variant.sampleSize.toLocaleString()}</p>
+                        <p className="text-sm text-gray-500 mb-2">n = {variant.sampleSize.toLocaleString('en-US')}</p>
                         {result && (
                           <div className="space-y-1">
                             <div className="flex justify-between text-sm">

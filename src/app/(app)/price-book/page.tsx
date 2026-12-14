@@ -26,6 +26,7 @@ import {
   discountBreachesMarginFloor,
   GPU_RATES,
 } from '@/lib/data';
+import { DEMO_AS_OF, formatDate } from '@/lib/dates';
 import { Select } from '@/components/ui/select';
 import { HeaderWithTip } from '@/components/info-tip';
 import { Edit2, Check, X, Layers, Cpu, MessageSquare, Tag, Package, Percent, TrendingUp, Globe } from 'lucide-react';
@@ -74,7 +75,6 @@ export default function PriceBookPage() {
   });
 
   // Demo "today" for promotion expiry (avoids prerender Date.now())
-  const DEMO_AS_OF = new Date('2026-12-13T12:00:00Z');
   const isPromoActive = (p: (typeof promotions)[number]) => isPromotionActive(p, DEMO_AS_OF);
 
   const formatTierLabel = (
@@ -570,7 +570,7 @@ export default function PriceBookPage() {
                       <span className="text-gray-600">{ent.name}</span>
                       {ent.limit && (
                         <span className="text-gray-400">
-                          {ent.limit.toLocaleString()} {ent.unit}
+                          {ent.limit.toLocaleString('en-US')} {ent.unit}
                         </span>
                       )}
                       {!ent.limit && ent.enabled && (
@@ -617,7 +617,7 @@ export default function PriceBookPage() {
                 <p className="text-sm text-gray-600 mb-2">{promo.description}</p>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-500">
-                    {new Date(promo.startDate).toLocaleDateString()} - {new Date(promo.endDate).toLocaleDateString()}
+                    {formatDate(promo.startDate)} - {formatDate(promo.endDate)}
                   </span>
                   <Badge variant="success">{promo.discountPercent}% off</Badge>
                 </div>

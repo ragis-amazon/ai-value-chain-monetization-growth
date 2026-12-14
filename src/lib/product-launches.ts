@@ -472,7 +472,7 @@ export function buildLaunchPrices(launch: ProductLaunch): Price[] {
       ...(launch.presetKey === 'fine_tuning' ? { job: 'fine_tune' } : {}),
       ...(isReserved ? { capacity: 'reserved' } : {}),
     },
-    effectiveFrom: new Date().toISOString().slice(0, 10),
+    effectiveFrom: '2026-12-13',
     isBaseten: false,
     cogs: {
       cogsPerUnit: isReserved ? launch.pricing.cogsPerUnit : launch.pricing.cogsPerUnit / (meterId.includes('minute') ? 60 : 1),

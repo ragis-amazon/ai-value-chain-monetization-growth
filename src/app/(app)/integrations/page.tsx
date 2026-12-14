@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/table';
 import { HeaderWithTip } from '@/components/info-tip';
 import { formatCurrency, PARTNER_PROGRAMS } from '@/lib/data';
+import { formatDate } from '@/lib/dates';
 import {
   RefreshCw,
   CheckCircle2,
@@ -174,7 +175,7 @@ export default function IntegrationsPage() {
                     </span>
                   </TableCell>
                   <TableCell className="text-right font-medium">{formatCurrency(opp.amount)}</TableCell>
-                  <TableCell>{new Date(opp.closeDate).toLocaleDateString()}</TableCell>
+                  <TableCell>{formatDate(opp.closeDate)}</TableCell>
                   <TableCell className="text-gray-500 text-sm">
                     <div className="flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3 text-green-500" />
