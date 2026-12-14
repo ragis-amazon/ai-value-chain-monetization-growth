@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { HeaderWithTip } from '@/components/info-tip';
 import { formatCurrency, calculateReservedWithBurst } from '@/lib/data';
 import {
   Server,
@@ -82,13 +83,16 @@ export default function CapacityPage() {
             Reserved capacity, spend controls, and chargeback attribution
           </p>
         </div>
-        <Select
-          label="Customer"
-          options={customers.map((c) => ({ value: c.id, label: c.name }))}
-          value={selectedCustomerId ?? ''}
-          onChange={(e) => setSelectedCustomerId(e.target.value)}
-          className="w-64"
-        />
+        <div className="w-64">
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            <HeaderWithTip label="Customer" tipKey="customer" />
+          </label>
+          <Select
+            options={customers.map((c) => ({ value: c.id, label: c.name }))}
+            value={selectedCustomerId ?? ''}
+            onChange={(e) => setSelectedCustomerId(e.target.value)}
+          />
+        </div>
       </div>
 
       {selectedCustomer && (
@@ -98,7 +102,7 @@ export default function CapacityPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Server className="w-5 h-5" />
-                Reserved GPU Capacity
+                <HeaderWithTip label="Reserved GPU Capacity" tipKey="reserved_gpu_capacity" />
                 <Badge variant="proposed" className="text-xs">P1</Badge>
               </CardTitle>
               <CardDescription>Reserved capacity with burst billing and utilization tracking</CardDescription>
@@ -139,13 +143,17 @@ export default function CapacityPage() {
                           </div>
                           <div className="text-right">
                             <p className="text-lg font-bold">{formatCurrency(rc.monthlyFee)}/mo</p>
-                            <p className="text-sm text-gray-500">Reserved fee</p>
+                            <p className="text-sm text-gray-500">
+                              <HeaderWithTip label="Reserved fee" tipKey="reserved_fee" />
+                            </p>
                           </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4 mb-4">
                           <div className="p-3 bg-gray-50 rounded-lg">
-                            <p className="text-sm text-gray-600">Utilization</p>
+                            <p className="text-sm text-gray-600">
+                              <HeaderWithTip label="Utilization" tipKey="utilization" />
+                            </p>
                             <div className="flex items-center gap-2 mt-1">
                               <div className="flex-1 bg-gray-200 rounded-full h-3">
                                 <div
@@ -160,7 +168,9 @@ export default function CapacityPage() {
                             </div>
                           </div>
                           <div className="p-3 bg-gray-50 rounded-lg">
-                            <p className="text-sm text-gray-600">Burst Usage</p>
+                            <p className="text-sm text-gray-600">
+                              <HeaderWithTip label="Burst Usage" tipKey="burst_usage" />
+                            </p>
                             <p className="text-lg font-semibold mt-1">
                               {rc.burstUsage > 0 ? (
                                 <span className="text-orange-600">{rc.burstUsage.toLocaleString()} min</span>
@@ -175,7 +185,9 @@ export default function CapacityPage() {
                           <div className="p-3 bg-orange-50 rounded-lg flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <AlertTriangle className="w-5 h-5 text-orange-500" />
-                              <span className="text-sm text-orange-800">Burst billing (above reservation)</span>
+                              <span className="text-sm text-orange-800">
+                                <HeaderWithTip label="Burst billing" tipKey="burst_billing" /> (above reservation)
+                              </span>
                             </div>
                             <span className="font-semibold text-orange-700">
                               +{formatCurrency(burstCost.burstCost)}
@@ -199,7 +211,7 @@ export default function CapacityPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Shield className="w-5 h-5" />
-                Spend Controls
+                <HeaderWithTip label="Spend Controls" tipKey="spend_controls" />
                 <Badge variant="proposed" className="text-xs">P1</Badge>
               </CardTitle>
               <CardDescription>Budgets, alerts (50/80/100%), and hard caps per team/project</CardDescription>
@@ -322,7 +334,7 @@ export default function CapacityPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Folder className="w-5 h-5" />
-                Attribution & Chargeback
+                <HeaderWithTip label="Attribution & Chargeback" tipKey="attribution_chargeback" />
                 <Badge variant="proposed" className="text-xs">P1</Badge>
               </CardTitle>
               <CardDescription>Usage breakdown by project, team, environment, API key</CardDescription>
@@ -338,11 +350,11 @@ export default function CapacityPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Project</TableHead>
-                      <TableHead>Team</TableHead>
-                      <TableHead>Environment</TableHead>
-                      <TableHead className="text-right">Usage</TableHead>
-                      <TableHead className="text-right">Cost</TableHead>
+                      <TableHead><HeaderWithTip label="Project" tipKey="project" /></TableHead>
+                      <TableHead><HeaderWithTip label="Team" tipKey="team" /></TableHead>
+                      <TableHead><HeaderWithTip label="Environment" tipKey="environment" /></TableHead>
+                      <TableHead className="text-right"><HeaderWithTip label="Usage" tipKey="usage" /></TableHead>
+                      <TableHead className="text-right"><HeaderWithTip label="Cost" tipKey="cost" /></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -386,19 +398,19 @@ export default function CapacityPage() {
                 <div className="grid grid-cols-4 gap-4 text-sm">
                   <div className="flex items-center gap-2">
                     <Folder className="w-4 h-4 text-indigo-500" />
-                    <span>Project</span>
+                    <HeaderWithTip label="Project" tipKey="project" />
                   </div>
                   <div className="flex items-center gap-2">
                     <Activity className="w-4 h-4 text-green-500" />
-                    <span>Environment</span>
+                    <HeaderWithTip label="Environment" tipKey="environment" />
                   </div>
                   <div className="flex items-center gap-2">
                     <Users className="w-4 h-4 text-blue-500" />
-                    <span>Team</span>
+                    <HeaderWithTip label="Team" tipKey="team" />
                   </div>
                   <div className="flex items-center gap-2">
                     <Key className="w-4 h-4 text-purple-500" />
-                    <span>API Key</span>
+                    <HeaderWithTip label="API Key" tipKey="api_key" />
                   </div>
                 </div>
               </div>
@@ -410,7 +422,7 @@ export default function CapacityPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Activity className="w-5 h-5" />
-                Real-time Usage Aggregates
+                <HeaderWithTip label="Real-time Usage Aggregates" tipKey="realtime_usage_aggregates" />
                 <Badge variant="proposed" className="text-xs">P1</Badge>
               </CardTitle>
               <CardDescription>Aggregated usage updated in real-time</CardDescription>
@@ -431,7 +443,9 @@ export default function CapacityPage() {
                     }, {} as Record<string, number>)
                   ).map(([meterId, qty]) => (
                     <div key={meterId} className="p-4 bg-gray-50 rounded-lg">
-                      <p className="text-sm text-gray-500 capitalize">{meterId.replace('_', ' ')}</p>
+                      <p className="text-sm text-gray-500 capitalize">
+                        <HeaderWithTip label={meterId.replace('_', ' ')} tipKey="meter" />
+                      </p>
                       <p className="text-2xl font-bold mt-1">{qty.toLocaleString()}</p>
                       <p className="text-xs text-gray-400 mt-1">
                         Last updated: {new Date().toLocaleTimeString()}

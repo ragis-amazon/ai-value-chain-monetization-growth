@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { HeaderWithTip } from '@/components/info-tip';
 import { formatCurrency, WTP_SURVEYS } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,7 +50,7 @@ export default function AnalyticsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <DollarSign className="w-5 h-5" />
-              Margin by SKU
+              <HeaderWithTip label="Margin by SKU" tipKey="margin_by_sku" />
               <Badge variant="proposed" className="text-xs">P1</Badge>
             </CardTitle>
             <CardDescription>Gross margin analysis by product (illustrative)</CardDescription>
@@ -58,10 +59,10 @@ export default function AnalyticsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>SKU</TableHead>
-                  <TableHead className="text-right">Revenue</TableHead>
-                  <TableHead className="text-right">COGS</TableHead>
-                  <TableHead className="text-right">Margin</TableHead>
+                  <TableHead><HeaderWithTip label="SKU" tipKey="sku" /></TableHead>
+                  <TableHead className="text-right"><HeaderWithTip label="Revenue" tipKey="revenue" /></TableHead>
+                  <TableHead className="text-right"><HeaderWithTip label="COGS" tipKey="cogs" /></TableHead>
+                  <TableHead className="text-right"><HeaderWithTip label="Margin" tipKey="margin" /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -86,7 +87,7 @@ export default function AnalyticsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="w-5 h-5" />
-              GPU Utilization
+              <HeaderWithTip label="GPU Utilization" tipKey="gpu_utilization" />
               <Badge variant="proposed" className="text-xs">P1</Badge>
             </CardTitle>
             <CardDescription>Reserved capacity utilization (illustrative)</CardDescription>
@@ -95,10 +96,10 @@ export default function AnalyticsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>GPU Type</TableHead>
-                  <TableHead className="text-right">Revenue</TableHead>
-                  <TableHead className="text-right">Margin</TableHead>
-                  <TableHead className="text-right">Utilization</TableHead>
+                  <TableHead><HeaderWithTip label="GPU Type" tipKey="gpu_type" /></TableHead>
+                  <TableHead className="text-right"><HeaderWithTip label="Revenue" tipKey="revenue" /></TableHead>
+                  <TableHead className="text-right"><HeaderWithTip label="Margin" tipKey="margin" /></TableHead>
+                  <TableHead className="text-right"><HeaderWithTip label="Utilization" tipKey="utilization" /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -131,7 +132,7 @@ export default function AnalyticsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-orange-500" />
-            Discount Leakage
+            <HeaderWithTip label="Discount Leakage" tipKey="discount_leakage_card" />
             <Badge variant="proposed" className="text-xs">P1</Badge>
           </CardTitle>
           <CardDescription>Realized price versus list beyond guardrails (illustrative)</CardDescription>
@@ -139,7 +140,9 @@ export default function AnalyticsPage() {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <h4 className="text-sm font-medium text-gray-700 mb-3">By Sales Rep</h4>
+              <h4 className="text-sm font-medium text-gray-700 mb-3">
+                <HeaderWithTip label="By Sales Rep" tipKey="by_sales_rep" />
+              </h4>
               <div className="space-y-3">
                 {discountLeakage.byRep.map((row) => (
                   <div key={row.rep} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
@@ -156,7 +159,9 @@ export default function AnalyticsPage() {
             </div>
 
             <div>
-              <h4 className="text-sm font-medium text-gray-700 mb-3">By Segment</h4>
+              <h4 className="text-sm font-medium text-gray-700 mb-3">
+                <HeaderWithTip label="By Segment" tipKey="by_segment" />
+              </h4>
               <div className="space-y-3">
                 {discountLeakage.bySegment.map((row) => (
                   <div key={row.segment} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
@@ -173,7 +178,9 @@ export default function AnalyticsPage() {
             </div>
 
             <div>
-              <h4 className="text-sm font-medium text-gray-700 mb-3">By SKU</h4>
+              <h4 className="text-sm font-medium text-gray-700 mb-3">
+                <HeaderWithTip label="By SKU" tipKey="by_sku" />
+              </h4>
               <div className="space-y-3">
                 {discountLeakage.bySku.map((row) => (
                   <div key={row.sku} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
@@ -197,7 +204,7 @@ export default function AnalyticsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Beaker className="w-5 h-5" />
-            Pricing Experiments
+            <HeaderWithTip label="Pricing Experiments" tipKey="pricing_experiments" />
             <Badge variant="proposed" className="text-xs">P1</Badge>
           </CardTitle>
           <CardDescription>A/B tests on pricing and packaging (illustrative)</CardDescription>
@@ -269,7 +276,7 @@ export default function AnalyticsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="w-5 h-5" />
-            Willingness-to-Pay Research
+            <HeaderWithTip label="Willingness-to-Pay Research" tipKey="wtp_research" />
             <Badge variant="proposed" className="text-xs">P2</Badge>
           </CardTitle>
           <CardDescription>Van Westendorp and Gabor-Granger survey results (illustrative)</CardDescription>
@@ -289,13 +296,17 @@ export default function AnalyticsPage() {
                 <div className="space-y-3">
                   {survey.optimalPrice && (
                     <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
-                      <span className="text-sm font-medium text-green-800">Optimal Price Point</span>
+                      <span className="text-sm font-medium text-green-800">
+                        <HeaderWithTip label="Optimal Price Point" tipKey="optimal_price_point" />
+                      </span>
                       <span className="text-lg font-bold text-green-700">{formatCurrency(survey.optimalPrice)}</span>
                     </div>
                   )}
                   {survey.acceptableRange && (
                     <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
-                      <span className="text-sm font-medium text-blue-800">Acceptable Range</span>
+                      <span className="text-sm font-medium text-blue-800">
+                        <HeaderWithTip label="Acceptable Range" tipKey="acceptable_range" />
+                      </span>
                       <span className="text-sm font-bold text-blue-700">
                         {formatCurrency(survey.acceptableRange.min)} - {formatCurrency(survey.acceptableRange.max)}
                       </span>
@@ -313,7 +324,7 @@ export default function AnalyticsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calculator className="w-5 h-5" />
-            Price Simulator
+            <HeaderWithTip label="Price Simulator" tipKey="price_simulator" />
             <Badge variant="proposed" className="text-xs">P2</Badge>
           </CardTitle>
           <CardDescription>Re-rate the last 90 days under a draft price book</CardDescription>
@@ -323,7 +334,9 @@ export default function AnalyticsPage() {
             <div className="space-y-4">
               <h4 className="font-medium text-gray-700">Simulation Parameters</h4>
               <div>
-                <label className="text-sm text-gray-600 block mb-1">Price Change</label>
+                <label className="text-sm text-gray-600 block mb-1">
+                  <HeaderWithTip label="Price Change" tipKey="price_change" />
+                </label>
                 <Select
                   options={[
                     { value: 'increase_10', label: 'Increase all prices by 10%' },
@@ -335,7 +348,9 @@ export default function AnalyticsPage() {
                 />
               </div>
               <div>
-                <label className="text-sm text-gray-600 block mb-1">Lookback Period</label>
+                <label className="text-sm text-gray-600 block mb-1">
+                  <HeaderWithTip label="Lookback Period" tipKey="lookback_period" />
+                </label>
                 <Select
                   options={[
                     { value: '30', label: 'Last 30 days' },
@@ -355,21 +370,29 @@ export default function AnalyticsPage() {
               <h4 className="font-medium text-gray-700 mb-4">Simulation Results (Illustrative)</h4>
               <div className="space-y-3">
                 <div className="flex justify-between items-center p-3 bg-white rounded border">
-                  <span className="text-gray-600">Total Revenue (Before)</span>
+                  <span className="text-gray-600">
+                    <HeaderWithTip label="Total Revenue (Before)" tipKey="total_revenue_before" />
+                  </span>
                   <span className="font-semibold">{formatCurrency(1250000)}</span>
                 </div>
                 <div className="flex justify-between items-center p-3 bg-white rounded border">
-                  <span className="text-gray-600">Total Revenue (After)</span>
+                  <span className="text-gray-600">
+                    <HeaderWithTip label="Total Revenue (After)" tipKey="total_revenue_after" />
+                  </span>
                   <span className="font-semibold">{formatCurrency(1375000)}</span>
                 </div>
                 <div className="flex justify-between items-center p-3 bg-green-50 rounded border border-green-200">
-                  <span className="text-green-700 font-medium">Revenue Delta</span>
+                  <span className="text-green-700 font-medium">
+                    <HeaderWithTip label="Revenue Delta" tipKey="revenue_delta" />
+                  </span>
                   <span className="font-bold text-green-700">+{formatCurrency(125000)} (+10%)</span>
                 </div>
               </div>
 
               <div className="mt-4 pt-4 border-t">
-                <h5 className="text-sm font-medium text-gray-700 mb-2">Customer Impacts</h5>
+                <h5 className="text-sm font-medium text-gray-700 mb-2">
+                  <HeaderWithTip label="Customer Impacts" tipKey="customer_impacts" />
+                </h5>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span>MegaCorp Enterprise</span>
@@ -398,7 +421,7 @@ export default function AnalyticsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Beaker className="w-5 h-5" />
-            Packaging Experiments
+            <HeaderWithTip label="Packaging Experiments" tipKey="packaging_experiments" />
             <Badge variant="proposed" className="text-xs">P2</Badge>
           </CardTitle>
           <CardDescription>Test different plan structures and feature bundles</CardDescription>
@@ -407,7 +430,9 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="border rounded-lg p-4">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="font-semibold">Bundle vs. À La Carte</h4>
+                <h4 className="font-semibold">
+                  <HeaderWithTip label="Bundle vs. À La Carte" tipKey="bundle_vs_alacarte" />
+                </h4>
                 <Badge variant="default">Running</Badge>
               </div>
               <p className="text-sm text-gray-600 mb-3">
@@ -429,7 +454,9 @@ export default function AnalyticsPage() {
 
             <div className="border rounded-lg p-4">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="font-semibold">Freemium Tier Test</h4>
+                <h4 className="font-semibold">
+                  <HeaderWithTip label="Freemium Tier Test" tipKey="freemium_tier_test" />
+                </h4>
                 <Badge variant="success">Completed</Badge>
               </div>
               <p className="text-sm text-gray-600 mb-3">

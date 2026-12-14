@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { HeaderWithTip } from '@/components/info-tip';
 import { formatCurrency, PARTNER_PROGRAMS } from '@/lib/data';
 import {
   RefreshCw,
@@ -134,7 +135,7 @@ export default function IntegrationsPage() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Cloud className="w-5 h-5 text-blue-500" />
-                Salesforce Opportunities
+                <HeaderWithTip label="Salesforce Opportunities" tipKey="salesforce_opportunities" />
                 <Badge variant="proposed" className="text-xs">P1</Badge>
               </CardTitle>
               <CardDescription>Synced opportunities and quotes (simulated)</CardDescription>
@@ -149,12 +150,12 @@ export default function IntegrationsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Opportunity</TableHead>
-                <TableHead>Account</TableHead>
-                <TableHead>Stage</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-                <TableHead>Close Date</TableHead>
-                <TableHead>Last Sync</TableHead>
+                <TableHead><HeaderWithTip label="Opportunity" tipKey="opportunity" /></TableHead>
+                <TableHead><HeaderWithTip label="Account" tipKey="crm_account" /></TableHead>
+                <TableHead><HeaderWithTip label="Stage" tipKey="stage" /></TableHead>
+                <TableHead className="text-right"><HeaderWithTip label="Amount" tipKey="amount" /></TableHead>
+                <TableHead><HeaderWithTip label="Close Date" tipKey="close_date" /></TableHead>
+                <TableHead><HeaderWithTip label="Last Sync" tipKey="last_sync" /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -192,7 +193,7 @@ export default function IntegrationsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileSpreadsheet className="w-5 h-5 text-green-500" />
-            Revenue Recognition (ASC 606)
+            <HeaderWithTip label="Revenue Recognition (ASC 606)" tipKey="revenue_recognition" />
             <Badge variant="proposed" className="text-xs">P1</Badge>
           </CardTitle>
           <CardDescription>Commit schedules and NetSuite journal entries (simulated)</CardDescription>
@@ -222,7 +223,9 @@ export default function IntegrationsPage() {
 
                   {entry.journalEntry && (
                     <div className="bg-gray-50 p-3 rounded-lg mb-3">
-                      <p className="text-xs font-medium text-gray-700 mb-1">NetSuite Journal Entry</p>
+                      <p className="text-xs font-medium text-gray-700 mb-1">
+                        <HeaderWithTip label="NetSuite Journal Entry" tipKey="netsuite_journal" />
+                      </p>
                       <pre className="text-xs text-gray-600 font-mono whitespace-pre-wrap">
                         {entry.journalEntry}
                       </pre>
@@ -231,7 +234,9 @@ export default function IntegrationsPage() {
 
                   {entry.asc606Schedule && (
                     <div>
-                      <p className="text-xs font-medium text-gray-700 mb-2">Recognition Schedule</p>
+                      <p className="text-xs font-medium text-gray-700 mb-2">
+                        <HeaderWithTip label="Recognition Schedule" tipKey="recognition_schedule" />
+                      </p>
                       <div className="grid grid-cols-6 gap-2">
                         {entry.asc606Schedule.slice(0, 6).map((period, i) => (
                           <div key={i} className="text-center p-2 bg-green-50 rounded">
@@ -261,7 +266,7 @@ export default function IntegrationsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Building2 className="w-5 h-5 text-orange-500" />
-            Cloud Marketplace Offers
+            <HeaderWithTip label="Cloud Marketplace Offers" tipKey="cloud_marketplace_offers" />
             <Badge variant="proposed" className="text-xs">P2</Badge>
           </CardTitle>
           <CardDescription>Private offers that draw down cloud commits (simulated)</CardDescription>
@@ -273,7 +278,9 @@ export default function IntegrationsPage() {
                 <div className="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-lg flex items-center justify-center">
                   <span className="font-bold text-gray-500">{provider}</span>
                 </div>
-                <h4 className="font-medium">{provider} Marketplace</h4>
+                <h4 className="font-medium">
+                  <HeaderWithTip label={`${provider} Marketplace`} tipKey="provider" />
+                </h4>
                 <p className="text-sm text-gray-500 mt-1">0 active offers</p>
                 <Button variant="outline" size="sm" className="mt-3" disabled>
                   Create Offer
@@ -285,19 +292,21 @@ export default function IntegrationsPage() {
           {/* P2: Marketplace Billing Usage Reporting */}
           <div className="border-t pt-4">
             <div className="flex items-center gap-2 mb-4">
-              <h4 className="font-medium">Marketplace Billing Usage Reporting</h4>
+              <h4 className="font-medium">
+                <HeaderWithTip label="Marketplace Billing Usage Reporting" tipKey="marketplace_billing" />
+              </h4>
               <Badge variant="proposed" className="text-xs">P2</Badge>
             </div>
             <div className="bg-gray-50 rounded-lg p-4">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Provider</TableHead>
-                    <TableHead>Commit</TableHead>
-                    <TableHead className="text-right">Usage Reported</TableHead>
-                    <TableHead className="text-right">Remaining</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead><HeaderWithTip label="Customer" tipKey="customer" /></TableHead>
+                    <TableHead><HeaderWithTip label="Provider" tipKey="provider" /></TableHead>
+                    <TableHead><HeaderWithTip label="Commit" tipKey="commit" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Usage Reported" tipKey="usage_reported" /></TableHead>
+                    <TableHead className="text-right"><HeaderWithTip label="Remaining" tipKey="remaining" /></TableHead>
+                    <TableHead><HeaderWithTip label="Status" tipKey="status" /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -340,7 +349,7 @@ export default function IntegrationsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Gift className="w-5 h-5 text-purple-500" />
-            Partner & Startup Programs
+            <HeaderWithTip label="Partner & Startup Programs" tipKey="partner_startup_programs" />
             <Badge variant="proposed" className="text-xs">P2</Badge>
           </CardTitle>
           <CardDescription>Credit grants with eligibility rules (illustrative)</CardDescription>

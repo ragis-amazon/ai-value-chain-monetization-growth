@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { HeaderWithTip } from '@/components/info-tip';
 import { formatCurrency } from '@/lib/data';
 import {
   Rocket,
@@ -129,7 +130,9 @@ export default function LaunchBatchPage() {
               <div className="flex items-center gap-6 mt-4">
                 <div className="flex items-center gap-2">
                   <Clock className="w-5 h-5 text-indigo-600" />
-                  <span className="text-sm font-medium">24h completion window</span>
+                  <span className="text-sm font-medium">
+                    <HeaderWithTip label="24h completion window" tipKey="completion_window" />
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant="success" className="text-base px-3 py-1">50% off</Badge>
@@ -146,7 +149,9 @@ export default function LaunchBatchPage() {
         <div className="lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle>Platform Launch Steps</CardTitle>
+              <CardTitle>
+                <HeaderWithTip label="Platform Launch Steps" tipKey="platform_launch_steps" />
+              </CardTitle>
               <CardDescription>
                 How the monetization platform supports the launch
               </CardDescription>
@@ -217,7 +222,7 @@ export default function LaunchBatchPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Calculator className="w-5 h-5" />
-              Savings Calculator
+              <HeaderWithTip label="Savings Calculator" tipKey="savings_calculator" />
             </CardTitle>
             <CardDescription>
               <Badge variant="proposed" className="mr-1">Proposed</Badge>
@@ -225,47 +230,69 @@ export default function LaunchBatchPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Select
-              label="Model"
-              options={MODELS.map((m) => ({
-                value: m.id,
-                label: `${m.name} ($${m.inp}/$${m.out})`,
-              }))}
-              value={selectedModel}
-              onChange={(e) => setSelectedModel(e.target.value)}
-            />
-            <div className="grid grid-cols-2 gap-3">
-              <Input
-                label="Input tokens (M)"
-                type="number"
-                value={inputTokens}
-                onChange={(e) => setInputTokens(e.target.value)}
-              />
-              <Input
-                label="Output tokens (M)"
-                type="number"
-                value={outputTokens}
-                onChange={(e) => setOutputTokens(e.target.value)}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                <HeaderWithTip label="Model" tipKey="model" />
+              </label>
+              <Select
+                options={MODELS.map((m) => ({
+                  value: m.id,
+                  label: `${m.name} ($${m.inp}/$${m.out})`,
+                }))}
+                value={selectedModel}
+                onChange={(e) => setSelectedModel(e.target.value)}
               />
             </div>
-            <Input
-              label="Batch discount %"
-              type="number"
-              value={discount}
-              onChange={(e) => setDiscount(e.target.value)}
-            />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <HeaderWithTip label="Input tokens (M)" tipKey="input_tokens_m" />
+                </label>
+                <Input
+                  type="number"
+                  value={inputTokens}
+                  onChange={(e) => setInputTokens(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <HeaderWithTip label="Output tokens (M)" tipKey="output_tokens_m" />
+                </label>
+                <Input
+                  type="number"
+                  value={outputTokens}
+                  onChange={(e) => setOutputTokens(e.target.value)}
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                <HeaderWithTip label="Batch discount %" tipKey="batch_discount_pct" />
+              </label>
+              <Input
+                type="number"
+                value={discount}
+                onChange={(e) => setDiscount(e.target.value)}
+              />
+            </div>
 
             <div className="border-t pt-4 space-y-3">
               <div className="flex justify-between">
-                <span className="text-gray-600">Real-time cost</span>
+                <span className="text-gray-600">
+                  <HeaderWithTip label="Real-time cost" tipKey="realtime_cost" />
+                </span>
                 <span className="font-medium">{formatCurrency(realtimeCost)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">Batch cost</span>
+                <span className="text-gray-600">
+                  <HeaderWithTip label="Batch cost" tipKey="batch_cost" />
+                </span>
                 <span className="font-medium text-green-600">{formatCurrency(batchCost)}</span>
               </div>
               <div className="flex justify-between pt-3 border-t">
-                <span className="font-semibold">Customer saves</span>
+                <span className="font-semibold">
+                  <HeaderWithTip label="Customer saves" tipKey="customer_saves" />
+                </span>
                 <span className="font-bold text-lg text-green-600">
                   {formatCurrency(savings)}
                 </span>
@@ -279,7 +306,7 @@ export default function LaunchBatchPage() {
       <Card className="mb-6">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            Proposed Batch Pricing
+            <HeaderWithTip label="Proposed Batch Pricing" tipKey="proposed_batch_pricing" />
             <Badge variant="proposed">Illustrative</Badge>
           </CardTitle>
           <CardDescription>
@@ -290,15 +317,15 @@ export default function LaunchBatchPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Model</TableHead>
-                <TableHead className="text-right">List Input</TableHead>
-                <TableHead className="text-right">List Output</TableHead>
+                <TableHead><HeaderWithTip label="Model" tipKey="model" /></TableHead>
+                <TableHead className="text-right"><HeaderWithTip label="List Input" tipKey="list_input" /></TableHead>
+                <TableHead className="text-right"><HeaderWithTip label="List Output" tipKey="list_output" /></TableHead>
                 <TableHead className="text-center">
                   <ArrowRight className="w-4 h-4 mx-auto" />
                 </TableHead>
-                <TableHead className="text-right">Batch Input</TableHead>
-                <TableHead className="text-right">Batch Output</TableHead>
-                <TableHead className="text-right">Savings</TableHead>
+                <TableHead className="text-right"><HeaderWithTip label="Batch Input" tipKey="batch_input" /></TableHead>
+                <TableHead className="text-right"><HeaderWithTip label="Batch Output" tipKey="batch_output" /></TableHead>
+                <TableHead className="text-right"><HeaderWithTip label="Savings" tipKey="savings" /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -327,7 +354,9 @@ export default function LaunchBatchPage() {
       {/* Plan Entitlements */}
       <Card>
         <CardHeader>
-          <CardTitle>Batch Entitlements by Plan</CardTitle>
+          <CardTitle>
+            <HeaderWithTip label="Batch Entitlements by Plan" tipKey="batch_entitlements_by_plan" />
+          </CardTitle>
           <CardDescription>
             <Badge variant="proposed" className="mr-1">Proposed</Badge>
             Queue limits and access by plan tier
@@ -337,10 +366,10 @@ export default function LaunchBatchPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Plan</TableHead>
-                <TableHead>Batch Access</TableHead>
-                <TableHead>Queue Limit</TableHead>
-                <TableHead>Completion Window</TableHead>
+                <TableHead><HeaderWithTip label="Plan" tipKey="plan" /></TableHead>
+                <TableHead><HeaderWithTip label="Batch Access" tipKey="batch_access" /></TableHead>
+                <TableHead><HeaderWithTip label="Queue Limit" tipKey="queue_limit" /></TableHead>
+                <TableHead><HeaderWithTip label="Completion Window" tipKey="completion_window" /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
