@@ -35,4 +35,13 @@ describe('DashboardAssistant mobile layout', () => {
     expect(inputIdx).toBeGreaterThan(-1);
     expect(chipIdx).toBeGreaterThan(inputIdx);
   });
+
+  it('does not use the tiny mobile thread cap that clipped answers', () => {
+    const html = renderToStaticMarkup(<DashboardAssistant />);
+    expect(html).not.toContain('max-h-[min(36vh,14rem)]');
+    expect(html).not.toContain('max-h-80');
+    // Latest-answer anchor exists only after turns; structure is covered by Playwright.
+    // Guard against regressing to the previous 14rem / 36vh mobile clamp in source markup defaults.
+    expect(html.includes('36vh')).toBe(false);
+  });
 });
