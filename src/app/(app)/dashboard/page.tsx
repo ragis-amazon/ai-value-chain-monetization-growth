@@ -113,10 +113,10 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="p-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Revenue Dashboard</h1>
-        <p className="text-gray-500 mt-1">Platform KPIs and revenue analytics</p>
+    <div className="w-full max-w-full overflow-x-hidden p-4 sm:p-6 lg:p-8">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Revenue Dashboard</h1>
+        <p className="mt-1 text-sm text-gray-500 sm:text-base">Platform KPIs and revenue analytics</p>
       </div>
 
       <DashboardAssistant />
@@ -216,34 +216,34 @@ export default function DashboardPage() {
             <CardDescription>Active commitments and utilization</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-6">
-              <div>
+            <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 sm:gap-6">
+              <div className="min-w-0">
                 <p className="text-sm font-medium text-gray-500">
                   <HeaderWithTip label="Active Contracts" tipKey="active_contracts" />
                 </p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">{activeContracts}</p>
+                <p className="mt-1 break-words text-2xl font-bold text-gray-900 sm:text-3xl">{activeContracts}</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm font-medium text-gray-500">
                   <HeaderWithTip label="Total Commit Value" tipKey="total_commit_value" />
                 </p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">
+                <p className="mt-1 break-words text-2xl font-bold text-gray-900 sm:text-3xl">
                   {formatCurrency(totalCommitValue)}
                 </p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm font-medium text-gray-500">
                   <HeaderWithTip label="Avg Utilization" tipKey="avg_utilization" />
                 </p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">
+                <p className="mt-1 break-words text-2xl font-bold text-gray-900 sm:text-3xl">
                   {commitUtilization.toFixed(0)}%
                 </p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm font-medium text-gray-500">
                   <HeaderWithTip label="Pending Quotes" tipKey="pending_quotes" />
                 </p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">
+                <p className="mt-1 break-words text-2xl font-bold text-gray-900 sm:text-3xl">
                   {quotes.filter((q) => q.status === 'pending_approval').length}
                 </p>
               </div>
@@ -261,11 +261,11 @@ export default function DashboardPage() {
                     const utilization = (contract.commitUsed / contract.commitAmount) * 100;
                     return (
                       <div key={contract.id}>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm text-gray-700">
+                        <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                          <span className="min-w-0 flex-1 break-words text-sm text-gray-700">
                             {customer?.name || 'Unknown'}
                           </span>
-                          <span className="text-sm text-gray-500">
+                          <span className="shrink-0 break-words text-sm text-gray-500">
                             {formatCurrency(contract.commitUsed)} / {formatCurrency(contract.commitAmount)}
                           </span>
                         </div>
@@ -306,7 +306,7 @@ export default function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 md:grid-cols-4 md:gap-6">
               <div className="bg-green-50 rounded-lg p-4">
                 <p className="text-sm font-medium text-green-700">
                   <HeaderWithTip label="Batch Adopters" tipKey="batch_adopters" />
@@ -341,9 +341,9 @@ export default function DashboardPage() {
               <h4 className="text-sm font-medium text-gray-700 mb-3">
                 <HeaderWithTip label="Pricing Experiment: 40% vs 50% Discount" tipKey="pricing_experiment" />
               </h4>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="bg-gray-50 rounded-lg p-4">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-medium text-gray-700">40% Off Cohort</span>
                     <Badge variant="outline">Control</Badge>
                   </div>
@@ -362,8 +362,8 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 </div>
-                <div className="bg-indigo-50 rounded-lg p-4 ring-2 ring-indigo-500">
-                  <div className="flex items-center justify-between mb-2">
+                <div className="rounded-lg bg-indigo-50 p-4 ring-2 ring-indigo-500">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-medium text-gray-700">50% Off Cohort</span>
                     <Badge variant="success">Winner</Badge>
                   </div>
@@ -401,8 +401,8 @@ export default function DashboardPage() {
           <CardDescription>Active customers by segment</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-3 gap-6">
-            <div className="text-center p-4 bg-gray-50 rounded-lg">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
+            <div className="rounded-lg bg-gray-50 p-4 text-center">
               <p className="text-3xl font-bold text-gray-900">
                 {customers.filter((c) => c.segment === 'self_serve').length}
               </p>

@@ -12,11 +12,14 @@ export default function AppLayout({
 }) {
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex min-h-screen">
+      <div className="flex min-h-screen min-w-0 flex-col lg:flex-row">
         <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
           <ComingUpBanner />
-          <main className="flex-1 overflow-auto pb-20">{children}</main>
+          {/* Extra bottom pad so floating walkthrough / demo bar never covers content */}
+          <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto pb-[calc(11rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(8rem+env(safe-area-inset-bottom,0px))] md:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]">
+            {children}
+          </main>
         </div>
         <DemoGuide />
       </div>

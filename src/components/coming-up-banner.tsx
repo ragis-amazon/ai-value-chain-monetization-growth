@@ -38,7 +38,7 @@ export function ComingUpBanner() {
         <button
           type="button"
           aria-label="Dismiss coming up next banner"
-          className="shrink-0 rounded p-1 text-indigo-500 hover:bg-indigo-100 hover:text-indigo-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-indigo-500 hover:bg-indigo-100 hover:text-indigo-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           onClick={() => {
             dismissComingUpBanner();
             setVisible(false);
