@@ -30,7 +30,7 @@ export const NAVIGATION = [
   { name: 'Quotes (CPQ)', href: '/quotes', icon: FileText },
   { name: 'Usage & Billing', href: '/billing', icon: Receipt },
   { name: 'Capacity', href: '/capacity', icon: Server, badge: 'P1' },
-  { name: 'Analytics', href: '/analytics', icon: TrendingUp, badge: 'P1' },
+  { name: 'Products & Customer Insights', href: '/analytics', icon: TrendingUp, badge: 'P1' },
   { name: 'Integrations', href: '/integrations', icon: Link2, badge: 'P1' },
   { name: 'New Product Launch', href: '/product-launch', icon: Rocket },
   { name: 'Walkthrough', href: '/walkthrough', icon: Play },

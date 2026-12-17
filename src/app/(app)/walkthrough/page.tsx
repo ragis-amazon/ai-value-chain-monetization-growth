@@ -56,7 +56,7 @@ const DEAL_STEPS = [
 const PRIORITIES = [
   {
     title: 'Unify price book + meters',
-    body: 'One catalog and meter model for Model APIs, GPUs, batch, training, and sandboxes — so Quotes, Billing, and Analytics never diverge.',
+    body: 'One catalog and meter model for Model APIs, GPUs, batch, training, and sandboxes — so Quotes, Billing, and Products & Customer Insights never diverge.',
   },
   {
     title: 'Margin-floor enforcement in CPQ',

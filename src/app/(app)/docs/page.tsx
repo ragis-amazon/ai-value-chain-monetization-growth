@@ -112,7 +112,9 @@ const DOC_SECTIONS: DocSection[] = [
     { id: 'launch-stages', title: 'Launch Stages' },
     { id: 'launch-presets', title: 'Presets & Publish' },
   ]},
-  { id: 'analytics', title: 'Analytics', icon: TrendingUp, priority: 'P1', subsections: [
+  { id: 'analytics', title: 'Products & Customer Insights', icon: TrendingUp, priority: 'P1', subsections: [
+    { id: 'product-insights-docs', title: 'Product Insights' },
+    { id: 'customer-insights-docs', title: 'Customer Insights' },
     { id: 'margin-analytics', title: 'Margin Analytics' },
     { id: 'utilization', title: 'GPU Utilization' },
     { id: 'discount-leakage', title: 'Discount Leakage' },
@@ -282,7 +284,7 @@ export default function DocsPage() {
                 <li><strong>Metering & Rating</strong> — Usage collection with real-time aggregation</li>
                 <li><strong>Billing</strong> — Credit ledger, invoicing, and payment application</li>
                 <li><strong>Revenue Recognition</strong> — ASC 606 schedules and journal entries</li>
-                <li><strong>Analytics</strong> — Margin analysis, experiments, and pricing optimization</li>
+                <li><strong>Products & Customer Insights</strong> — Product margin/experiments plus customer opportunities, growth, and cohorts (<code className="text-xs">/analytics</code> or <code className="text-xs">/insights</code>)</li>
               </ul>
             </div>
 
@@ -569,7 +571,7 @@ export default function DocsPage() {
             <p className="text-gray-600 mb-6">
               The single source of truth for list prices, discount policy, and costs. Changes made
               here flow live into the Price Book, Quotes (list prices, floors, approval rules),
-              Billing, Capacity, New Product Launch, Dashboard, and Analytics — they all read from the
+              Billing, Capacity, New Product Launch, Dashboard, and Products & Customer Insights — they all read from the
               same Zustand store.
             </p>
 
@@ -974,13 +976,37 @@ export default function DocsPage() {
             </Link>
           </section>
 
-          {/* Analytics */}
+          {/* Products & Customer Insights */}
           <section id="analytics" data-section="analytics" className="mb-16">
             <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
               <TrendingUp className="w-6 h-6" />
-              Analytics
+              Products & Customer Insights
               <Badge variant="proposed" className="text-xs">P1</Badge>
             </h2>
+            <p className="text-gray-600 mb-6">
+              Formerly &quot;Analytics.&quot; Routes <code className="text-xs bg-gray-100 px-1 rounded">/analytics</code> and{' '}
+              <code className="text-xs bg-gray-100 px-1 rounded">/insights</code> open the same page with a
+              Product Insights / Customer Insights switcher.
+            </p>
+
+            <div id="product-insights-docs" data-section="product-insights-docs" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Product Insights</h3>
+              <p className="text-gray-600">
+                SKU and GPU margin, utilization cost model, discount leakage, pricing and packaging
+                experiments, WTP research, and the price simulator.
+              </p>
+            </div>
+
+            <div id="customer-insights-docs" data-section="customer-insights-docs" className="mb-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Customer Insights</h3>
+              <p className="text-gray-600">
+                Sales opportunities (cross-sell adoption matrix + share-of-wallet volume growth),
+                high revenue growth customers (≥25% QoQ with a revenue floor), cohorts (NRR heatmap,
+                spend/use-case, lifecycle), customer margin, reserved utilization, and the
+                self-serve → commit breakeven calculator. Share of wallet = spend with us ÷
+                estimated total inference spend.
+              </p>
+            </div>
 
             <div id="margin-analytics" data-section="margin-analytics" className="mb-8">
               <h3 className="text-xl font-semibold text-gray-900 mb-4">Margin Analytics</h3>

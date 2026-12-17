@@ -252,6 +252,83 @@ export const GLOSSARY = {
   bundle_vs_alacarte: 'Experiment comparing bundled packaging against buying SKUs separately.',
   freemium_tier_test: 'Experiment measuring conversion from a free tier into paid plans.',
 
+  // ── Products & Customer Insights ────────────────────────────────
+  products_customer_insights:
+    'Combined workspace for product-level margin/experiments and customer-level sales opportunities, cohorts, and margin. Route /analytics (alias /insights).',
+  product_insights:
+    'SKU, GPU, packaging, and experiment analytics — margin by product, utilization, leakage by SKU, WTP, and price simulation.',
+  customer_insights:
+    'Account-level view: sales opportunities (cross-sell and share of wallet), cohorts, lifecycle, customer margin, and commit tools.',
+  sales_opportunities:
+    'Prioritized expansion plays: cross-sell whitespace inside the account and volume growth where share of wallet is low.',
+  cross_sell_opportunities:
+    'Customers spending heavily on one product line but not others. Opportunity size ≈ estimated incremental monthly revenue from recommended pitches.',
+  product_adoption_matrix:
+    'Customers × products grid. Cell fill intensity = that customer’s monthly spend on the product; empty = whitespace (unused).',
+  primary_products_used:
+    'Product lines with the highest spend for this customer in the demo month (top 1–2 by $).',
+  products_not_used:
+    'Catalog product lines with $0 spend for this customer — whitespace for cross-sell.',
+  recommended_products:
+    'Suggested product(s) to pitch based on unused lines adjacent to the customer’s primary stack.',
+  cross_sell_rationale:
+    'Short narrative: heavy product(s) + missing product(s) → pitch. Demo copy aligned to the adoption matrix.',
+  estimated_incremental_monthly:
+    'Illustrative uplift if the customer adopts recommended products: ≈ primary spend × (12–31% deterministic factor). USD/month.',
+  volume_growth_opportunities:
+    'Accounts where estimated share of wallet is under 50% (filterable). Headroom shows dollars to capture to 50% / 75%.',
+  estimated_total_inference_spend:
+    'Demo estimate of the customer’s total inference spend across all providers (ours + others). Labeled estimated — not billed fact. USD/month.',
+  spend_with_us:
+    'Monthly spend on our platform (sum of product lines in the adoption matrix). USD/month.',
+  share_of_wallet:
+    'Share of wallet % = Spend with us ÷ Estimated total inference spend × 100. Threshold callout at 50%.',
+  share_of_wallet_threshold:
+    'Default filter: show accounts with share of wallet under 50%, i.e. more than half of estimated inference spend is elsewhere.',
+  rest_of_spend_providers:
+    'Where the remainder of estimated inference spend likely goes (e.g. AWS Bedrock, Together, Fireworks, in-house GPUs) — illustrative.',
+  headroom_to_50:
+    'Dollars/month to capture to reach 50% share: max(0, Estimated total × 0.50 − Spend with us).',
+  headroom_to_75:
+    'Dollars/month to capture to reach 75% share: max(0, Estimated total × 0.75 − Spend with us).',
+  suggested_wallet_play:
+    'Recommended sales motion (commit, credits, migration) to take share from the named alternate provider.',
+  wallet_spend_chart:
+    'Stacked bar per customer: spend with us vs. estimated other-provider spend (Estimated total − Spend with us).',
+  customer_cohorts:
+    'Grouped customer analytics: signup-month NRR heatmap, spend-tier / use-case cohorts, and lifecycle stages.',
+  nrr_cohort_heatmap:
+    'Rows = signup-month cohort; columns = months since start; cell = Net Revenue Retention % for that age. NRR > 100% means expansion.',
+  nrr_pct_cell:
+    'Net Revenue Retention for the cohort at that tenure: starting cohort revenue retained/expanded including upsells, net of churn (illustrative %).',
+  segment_cohorts:
+    'Cohorts by spend tier (Enterprise / Growth / Self-serve) or use case (LLM, GPU, training, sandboxes) with counts, spend, growth %, and margin %.',
+  cohort_customer_count: 'Number of distinct customers in the cohort.',
+  cohort_monthly_spend: 'Sum of demo monthly spend for customers (or product line) in the cohort. USD/month.',
+  cohort_growth_pct: 'Illustrative month-over-month revenue growth rate for the cohort.',
+  cohort_margin_pct: 'Illustrative blended gross margin % for the cohort.',
+  lifecycle_view:
+    'Customers bucketed as New, Expanding, Steady, Contracting, or At-risk with counts and monthly revenue.',
+  lifecycle_stage:
+    'Lifecycle label derived from signup recency, segment, and spend (deterministic demo rules).',
+  lifecycle_monthly_revenue: 'Sum of demo monthly spend for customers in this lifecycle stage. USD/month.',
+  customer_margin_table:
+    'Gross margin by customer: Revenue, COGS, Margin % = (Revenue − COGS) ÷ Revenue. Same sample set as Pricing & Margin Manager.',
+  reserved_utilization_customer:
+    'Per-customer reserved GPU count vs used, with utilization % = used ÷ reserved × 100.',
+  high_revenue_growth_customers:
+    'Fastest-growing accounts by revenue. Default filter: QoQ growth ≥ 25% and current monthly revenue ≥ $2,500 so tiny accounts do not dominate.',
+  high_growth_threshold:
+    'Inclusion rule: QoQ growth % ≥ 25 and current monthly revenue ≥ $2,500. QoQ = (Current − Revenue 3 months ago) ÷ Revenue 3 months ago × 100.',
+  current_monthly_revenue: 'Latest demo-month platform revenue for the customer (sum of product-line spend). USD/month.',
+  revenue_3_mo_ago: 'Platform revenue for the same customer three months before the current demo month. USD/month.',
+  revenue_6_mo_ago: 'Platform revenue for the same customer six months before the current demo month. USD/month.',
+  mom_growth_pct: 'Month-over-month growth % = (Current − Prior month) ÷ Prior month × 100.',
+  qoq_growth_pct: 'Quarter-over-quarter (3-month) growth % = (Current − Revenue 3 months ago) ÷ Revenue 3 months ago × 100.',
+  absolute_growth_6_mo: 'Absolute dollar growth over six months: Current monthly revenue − Revenue 6 months ago. USD/month.',
+  growth_driving_products: 'Product lines with the largest current spend that explain most of the revenue ramp.',
+  revenue_trend_sparkline: 'Six-point monthly revenue series (oldest → newest) ending at current monthly revenue.',
+
   // ── Integrations ────────────────────────────────────────────────
   salesforce_opportunities: 'CRM opportunities synced from Salesforce for quote/commit alignment.',
   opportunity: 'Salesforce opportunity name or ID linked to the deal.',

@@ -17,7 +17,7 @@ const NATURAL_QUESTIONS: { question: string; topicId: string; href: string }[] =
   { question: 'How does billing and metering work?', topicId: 'billing', href: '/billing' },
   { question: 'Where do I set reserved capacity and hard caps?', topicId: 'capacity', href: '/capacity' },
   { question: 'How do I launch a new product?', topicId: 'product-launch', href: '/product-launch' },
-  { question: 'Show pricing experiments and discount leakage', topicId: 'analytics', href: '/analytics' },
+  { question: 'Show product insights pricing experiments and discount leakage', topicId: 'analytics', href: '/analytics' },
   { question: 'How do I sync Salesforce opportunities?', topicId: 'integrations', href: '/integrations' },
   { question: 'Open the documentation and pricing math', topicId: 'docs', href: '/docs' },
   {

@@ -736,8 +736,8 @@ export const DEMO_STEPS: DemoStep[] = [
   },
   {
     id: 'step-dd-3',
-    title: 'Deep Dive: Analytics',
-    description: 'Margin analytics, discount leakage, and pricing experiments.',
+    title: 'Deep Dive: Products & Customer Insights',
+    description: 'Product margin/experiments and customer opportunities, growth, and cohorts.',
     route: '/analytics',
     duration: '0:45',
     completed: false,
