@@ -13,6 +13,8 @@ export type PrdMeta = {
   landingLabel: string;
   title: string;
   liveDemo?: boolean;
+  /** Dashboard href when liveDemo is true */
+  demoHref?: string;
 };
 
 export const PRDS: readonly PrdMeta[] = [
@@ -32,6 +34,7 @@ export const PRDS: readonly PrdMeta[] = [
     landingLabel: 'Baseten — Inference Platform Monetization',
     title: 'Baseten — Inference Platform Monetization PRD',
     liveDemo: true,
+    demoHref: '/dashboard',
   },
   {
     slug: 'frontier-models',
@@ -40,6 +43,8 @@ export const PRDS: readonly PrdMeta[] = [
     badge: 'Frontier Models · SpaceXAI + GrokBot',
     landingLabel: 'SpaceXAI + GrokBot — Frontier Models Monetization',
     title: 'SpaceXAI + GrokBot — Frontier Models Monetization PRD',
+    liveDemo: true,
+    demoHref: '/frontier/dashboard',
   },
   {
     slug: 'ai-applications',

@@ -52,7 +52,7 @@ export default async function PrdPage({ params }: PageProps) {
               </span>
               {prd.liveDemo ? (
                 <Link
-                  href="/dashboard"
+                  href={prd.demoHref ?? '/dashboard'}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
                 >
                   Open Live Demo

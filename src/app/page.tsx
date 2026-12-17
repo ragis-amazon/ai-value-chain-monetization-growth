@@ -22,7 +22,8 @@ const TOOLS = [
   {
     id: 'frontier',
     title: 'Monetization for Frontier Models',
-    status: 'under_construction' as const,
+    status: 'live' as const,
+    href: '/frontier/dashboard',
     prdSlug: 'frontier-models' as PrdSlug,
   },
   {
@@ -132,7 +133,7 @@ export default function Home() {
                           [LIVE]
                         </span>
                         <span className="text-[#7CFFA8]/75 group-hover:text-[#7CFFA8]">
-                          → /dashboard
+                          → {tool.href}
                         </span>
                       </Link>
                       <div>

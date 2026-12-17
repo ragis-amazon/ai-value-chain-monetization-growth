@@ -39,9 +39,13 @@ describe('PRD catalog', () => {
     expect(html).toContain('Moneti');
   });
 
-  it('marks inference as the live demo PRD', () => {
+  it('marks inference and frontier-models as live demo PRDs', () => {
     const inference = PRDS.find((p) => p.slug === 'inference');
+    const frontier = PRDS.find((p) => p.slug === 'frontier-models');
     expect(inference?.liveDemo).toBe(true);
-    expect(PRDS.filter((p) => p.liveDemo)).toHaveLength(1);
+    expect(inference?.demoHref).toBe('/dashboard');
+    expect(frontier?.liveDemo).toBe(true);
+    expect(frontier?.demoHref).toBe('/frontier/dashboard');
+    expect(PRDS.filter((p) => p.liveDemo)).toHaveLength(2);
   });
 });

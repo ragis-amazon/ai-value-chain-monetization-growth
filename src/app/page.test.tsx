@@ -19,14 +19,19 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('ragis-garage.dev');
   });
 
-  it('links only Inference Platforms to the dashboard as Live', () => {
+  it('links Inference and Frontier demos as Live', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('href="/dashboard"');
+    expect(html).toContain('href="/frontier/dashboard"');
     expect(html).toContain('[LIVE]');
     expect(html).toContain('[UNDER CONSTRUCTION]');
-    // Under-construction tools are not links to dashboard (dashboard may appear in PRD row CTA text)
+    // Two live rows + the footer prompt ("select a [LIVE] module…")
+    const liveBadges = html.split('[LIVE]').length - 1;
+    expect(liveBadges).toBe(3);
     const dashboardLinks = html.split('href="/dashboard"').length - 1;
     expect(dashboardLinks).toBe(1);
+    const frontierLinks = html.split('href="/frontier/dashboard"').length - 1;
+    expect(frontierLinks).toBe(1);
   });
 
   it('links each vertical to its PRD under the row', () => {
