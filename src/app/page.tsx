@@ -81,10 +81,16 @@ export default function Home() {
               >
                 Welcome to Ragi&apos;s Garage
               </h1>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#7CFFA8] sm:text-base">
-                Here I work to build the world&apos;s best Monetization systems for builders across
-                the AI Value Chain.
-              </p>
+              <div className="mt-4 max-w-2xl space-y-2 text-sm leading-relaxed text-[#7CFFA8] sm:text-base">
+                <p>
+                  Building the world&apos;s best monetization systems for builders across the AI
+                  Value Chain.
+                </p>
+                <p>
+                  One product. GTM → billing. Pricing, packaging, quoting, and insights — straight
+                  through to metering and invoicing.
+                </p>
+              </div>
             </div>
 
             <div>

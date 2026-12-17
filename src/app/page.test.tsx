@@ -8,6 +8,9 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('Welcome to Ragi');
     expect(html).toContain('world');
     expect(html).toContain('AI Value Chain');
+    expect(html).toContain('GTM');
+    expect(html).toContain('billing');
+    expect(html).toContain('One product');
     expect(html).toContain('Monetization for Hyperscalers');
     expect(html).toContain('Monetization for Inference Platforms');
     expect(html).toContain('Monetization for Frontier Models');
