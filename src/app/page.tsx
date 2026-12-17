@@ -53,12 +53,12 @@ export default function Home() {
       />
 
       <main
-        className="relative z-10 mx-auto flex min-h-full max-w-2xl flex-col justify-center px-8 py-24 sm:px-12 sm:py-32"
+        className="relative z-10 mx-auto flex min-h-full max-w-4xl flex-col justify-center px-8 py-24 sm:px-12 sm:py-32"
         role="region"
         aria-label="Ragi's Garage terminal"
       >
         {/* Slide block — floats in black space */}
-        <div className="w-full max-w-lg">
+        <div className="w-full max-w-3xl">
           <p className="mb-5 text-xs tracking-wide text-[#00ff41]/50">
             <span className="text-[#00ff41]/70">&gt;</span> ragis-garage.dev
             <span className="cursor-blink ml-0.5 inline-block h-3 w-1.5 translate-y-0.5 bg-[#00ff41]/75 align-middle" />
@@ -71,14 +71,14 @@ export default function Home() {
             Welcome to Ragi&apos;s Garage
           </h1>
 
-          <p className="mt-4 text-sm font-normal leading-relaxed text-[#7CFFA8]/85 sm:text-base">
+          <p className="mt-4 text-sm font-normal leading-relaxed text-[#7CFFA8]/85 sm:text-base md:whitespace-nowrap">
             Building the world&apos;s best monetization systems for builders across the AI Value
             Chain.
           </p>
 
           <div className="mt-10">
             <p className="text-[13px] font-bold leading-snug text-[#00ff41] sm:text-sm">
-              One product. GTM → billing. Pricing, packaging, quoting, and insights — straight
+              One product. GTM → billing: pricing, packaging, quoting, and insights — straight
               through to metering and invoicing.
             </p>
 
