@@ -1,7 +1,21 @@
 /**
- * Client-side demo assistant: keyword/synonym intent matching + walkthrough knowledge base.
+ * Moneti — client-side monetization copilot.
+ * Keyword/synonym intent matching + walkthrough KB + insights answers from src/lib/insights.ts.
  * No LLM — deterministic scoring only.
  */
+
+import { SAMPLE_CUSTOMERS } from '@/lib/data';
+import {
+  SHARE_OF_WALLET_THRESHOLD,
+  buildCrossSellOpportunities,
+  buildHighGrowthCustomers,
+  buildNrrCohorts,
+  buildVolumeGrowthOpportunities,
+  getSalesOpportunityHighlightSummary,
+} from '@/lib/insights';
+
+export const ASSISTANT_NAME = 'Moneti';
+export const ASSISTANT_TAGLINE = 'your monetization copilot';
 
 export interface AssistantTopic {
   id: string;
@@ -19,15 +33,24 @@ export interface AssistantTopic {
 }
 
 export interface AssistantMatch {
-  kind: 'topic' | 'greeting' | 'fallback';
+  kind: 'topic' | 'greeting' | 'fallback' | 'insights';
   topic?: AssistantTopic;
   /** Closest topics when unmatched */
   suggestions?: AssistantTopic[];
+  /** Insights intent id when kind === 'insights' */
+  insightsIntent?: InsightsIntent;
   score: number;
 }
 
+export type InsightsIntent =
+  | 'cross_sell'
+  | 'volume_wallet'
+  | 'high_growth'
+  | 'cohorts'
+  | 'pitch_customer';
+
 export interface AssistantReply {
-  kind: 'topic' | 'greeting' | 'fallback';
+  kind: 'topic' | 'greeting' | 'fallback' | 'insights';
   answer: string;
   href?: string;
   ctaLabel?: string;
@@ -596,13 +619,13 @@ export const ASSISTANT_TOPICS: AssistantTopic[] = [
     href: '/dashboard',
     ctaLabel: 'Stay on Dashboard',
     answer:
-      'The Revenue Dashboard summarizes NRR, ARPU, commits, product-line MRR, experiments, and the Coming up next teaser.',
+      'The Revenue Dashboard leads with a Sales Opportunities highlight, then Moneti, KPIs, commits, product-line MRR, and Coming up next.',
     steps: [
       'You are on the Dashboard (or open it from the sidebar).',
-      'Scan KPI cards: Net Revenue Retention, ARPU, Quote Cycle Time, Billing Accuracy, Discount Leakage, Self-Serve → Commit.',
+      'Scan Sales Opportunities tiles (cross-sell, volume growth, high growth) and open See more for Customer Insights.',
+      'Ask Moneti a question, then scan KPI cards: NRR, ARPU, Quote Cycle Time, Billing Accuracy, Discount Leakage, Self-Serve → Commit.',
       'Use the Self-Serve → Commit breakeven calculator.',
-      'Review Revenue by Product Line and Contract Summary.',
-      'Scroll to Coming up next: across the AI value chain for roadmap context.',
+      'Review Revenue by Product Line, Contract Summary, and Coming up next.',
     ],
     keywords: [
       'dashboard',
@@ -615,20 +638,21 @@ export const ASSISTANT_TOPICS: AssistantTopic[] = [
       'metrics',
       'home',
       'overview',
+      'sales opportunities',
     ],
   },
 ];
 
 export const SUGGESTED_QUESTIONS = [
+  'Who are our best cross-sell opportunities?',
+  'Which customers are under 50% share of wallet?',
+  "Who's growing fastest?",
   'How do I build a quote?',
   'Where do I change GPU prices and margins?',
-  'How do I onboard existing customers?',
-  'How does billing and metering work?',
-  'How do I launch a new product?',
 ] as const;
 
 const GREETING_RE =
-  /^(hi|hello|hey|yo|sup|help|what can you do|what do you do|how does this work|topics|menu)\b/;
+  /^(hi|hello|hey|yo|sup|help|what can you do|what do you do|how does this work|topics|menu|moneti)\b/;
 
 export function isGreeting(query: string): boolean {
   const n = normalizeQuery(query);
@@ -638,11 +662,190 @@ export function isGreeting(query: string): boolean {
     n.includes('what can you') ||
     n.includes('what do you cover') ||
     n.includes('show topics') ||
-    n === 'help'
+    n === 'help' ||
+    n.includes('who are you') ||
+    n.includes('your name')
   ) {
     return true;
   }
   return false;
+}
+
+const INSIGHTS_CUSTOMER_HREF = '/insights?section=customer#sales-opportunities';
+const INSIGHTS_GROWTH_HREF = '/insights?section=customer#high-revenue-growth';
+const INSIGHTS_COHORTS_HREF = '/insights?section=customer#customer-cohorts';
+
+/** Detect insights-specific questions before generic topic matching. */
+export function matchInsightsIntent(query: string): InsightsIntent | null {
+  const n = normalizeQuery(query);
+  if (!n) return null;
+
+  // Pitch to a named customer
+  if (
+    (n.includes('pitch') || n.includes('recommend') || n.includes('cross sell') || n.includes('cross-sell')) &&
+    SAMPLE_CUSTOMERS.some((c) => n.includes(normalizeQuery(c.name)))
+  ) {
+    return 'pitch_customer';
+  }
+  if (n.includes('what should i pitch') || n.includes('what to pitch')) {
+    return 'pitch_customer';
+  }
+
+  if (
+    n.includes('cross sell') ||
+    n.includes('cross-sell') ||
+    n.includes('crosssell') ||
+    (n.includes('best') && n.includes('opportunit')) ||
+    (n.includes('who') && n.includes('cross'))
+  ) {
+    return 'cross_sell';
+  }
+
+  if (
+    n.includes('share of wallet') ||
+    n.includes('under 50') ||
+    (n.includes('wallet') && (n.includes('under') || n.includes('below') || n.includes('50'))) ||
+    (n.includes('volume growth') && n.includes('customer'))
+  ) {
+    return 'volume_wallet';
+  }
+
+  if (
+    n.includes('growing fastest') ||
+    n.includes('grow fastest') ||
+    n.includes('high growth') ||
+    n.includes('fastest growing') ||
+    (n.includes('who') && n.includes('grow'))
+  ) {
+    return 'high_growth';
+  }
+
+  if (
+    n.includes('cohort') ||
+    n.includes('retention heatmap') ||
+    (n.includes('nrr') && n.includes('cohort')) ||
+    n.includes('show cohort')
+  ) {
+    return 'cohorts';
+  }
+
+  return null;
+}
+
+function findCustomerInQuery(query: string) {
+  const n = normalizeQuery(query);
+  return SAMPLE_CUSTOMERS.find((c) => n.includes(normalizeQuery(c.name)));
+}
+
+export function buildInsightsReply(query: string, intent: InsightsIntent): AssistantReply {
+  if (intent === 'cross_sell') {
+    const top = buildCrossSellOpportunities().slice(0, 3);
+    return {
+      kind: 'insights',
+      answer: `Top cross-sell plays: ${top.map((o) => `${o.customerName} (+$${o.estimatedIncrementalMonthly.toLocaleString('en-US')}/mo)`).join('; ')}.`,
+      href: INSIGHTS_CUSTOMER_HREF,
+      ctaLabel: 'Open Sales Opportunities',
+      steps: top.map(
+        (o, i) =>
+          `${i + 1}. ${o.customerName}: ${o.rationale} → est. +$${o.estimatedIncrementalMonthly.toLocaleString('en-US')}/mo`
+      ),
+    };
+  }
+
+  if (intent === 'volume_wallet') {
+    const under = buildVolumeGrowthOpportunities().filter(
+      (v) => v.shareOfWalletPct < SHARE_OF_WALLET_THRESHOLD
+    );
+    const top = under.slice(0, 3);
+    return {
+      kind: 'insights',
+      answer: `${under.length} customers are under ${SHARE_OF_WALLET_THRESHOLD}% share of wallet (estimated). Largest headroom: ${top.map((o) => `${o.customerName} (${o.shareOfWalletPct}%, +$${o.headroomTo50.toLocaleString('en-US')} to 50%)`).join('; ')}.`,
+      href: INSIGHTS_CUSTOMER_HREF,
+      ctaLabel: 'Open volume growth',
+      steps: top.map(
+        (o, i) =>
+          `${i + 1}. ${o.customerName}: SoW ${o.shareOfWalletPct}% vs ${o.restGoesTo} — ${o.suggestedPlay}`
+      ),
+    };
+  }
+
+  if (intent === 'high_growth') {
+    const top = buildHighGrowthCustomers().slice(0, 3);
+    return {
+      kind: 'insights',
+      answer: `Fastest growers by QoQ: ${top.map((o) => `${o.customerName} (+${o.qoqGrowthPct}% QoQ)`).join('; ')}.`,
+      href: INSIGHTS_GROWTH_HREF,
+      ctaLabel: 'Open high revenue growth',
+      steps: top.map(
+        (o, i) =>
+          `${i + 1}. ${o.customerName}: $${o.currentMonthlyRevenue.toLocaleString('en-US')}/mo now vs $${o.revenue3MoAgo.toLocaleString('en-US')} 3 mo ago (+${o.qoqGrowthPct}% QoQ)`
+      ),
+    };
+  }
+
+  if (intent === 'cohorts') {
+    const rows = buildNrrCohorts();
+    const latest = rows[rows.length - 1]!;
+    const m0 = latest.cells[0]?.nrrPct;
+    const m5 = latest.cells[5]?.nrrPct;
+    return {
+      kind: 'insights',
+      answer: `Signup-month NRR cohorts are on Customer Insights — e.g. ${latest.label} starts near ${m0}% NRR and reaches ~${m5}% by month 5 (illustrative heatmap).`,
+      href: INSIGHTS_COHORTS_HREF,
+      ctaLabel: 'Open customer cohorts',
+      steps: [
+        'Open Products & Customer Insights → Customer Insights.',
+        'Scroll to Customer cohorts for the NRR heatmap (rows = signup month, columns = months since start).',
+        'Review spend-tier / use-case cohort cards and the lifecycle view (new → at-risk).',
+      ],
+    };
+  }
+
+  // pitch_customer
+  const customer = findCustomerInQuery(query);
+  if (!customer) {
+    const summary = getSalesOpportunityHighlightSummary(3);
+    return {
+      kind: 'insights',
+      answer: `Name a customer (e.g. MegaCorp Enterprise) and I will pull their cross-sell pitch. Top overall plays right now: ${summary.topOpportunities.map((o) => o.customerName).join(', ')}.`,
+      href: INSIGHTS_CUSTOMER_HREF,
+      ctaLabel: 'Browse Sales Opportunities',
+      steps: summary.topOpportunities.map(
+        (o, i) => `${i + 1}. ${o.customerName} (${o.typeLabel}): ${o.pitch}`
+      ),
+    };
+  }
+
+  const xsell = buildCrossSellOpportunities().find((o) => o.customerId === customer.id);
+  const volume = buildVolumeGrowthOpportunities().find((o) => o.customerId === customer.id);
+  const growth = buildHighGrowthCustomers().find((o) => o.customerId === customer.id);
+  const steps: string[] = [];
+  if (xsell) {
+    steps.push(
+      `Cross-sell: ${xsell.rationale} (est. +$${xsell.estimatedIncrementalMonthly.toLocaleString('en-US')}/mo)`
+    );
+  }
+  if (volume && volume.shareOfWalletPct < SHARE_OF_WALLET_THRESHOLD) {
+    steps.push(
+      `Share of wallet ${volume.shareOfWalletPct}% — ${volume.suggestedPlay}`
+    );
+  }
+  if (growth) {
+    steps.push(`High growth: +${growth.qoqGrowthPct}% QoQ; drivers: ${growth.drivingProducts.map((p) => p.label).join(', ')}`);
+  }
+  if (steps.length === 0) {
+    steps.push('No strong whitespace play in the demo matrix — check Product Insights margins for attach pricing.');
+  }
+
+  return {
+    kind: 'insights',
+    answer: xsell
+      ? `For ${customer.name}: ${xsell.rationale}`
+      : `For ${customer.name}, here is what Customer Insights shows.`,
+    href: INSIGHTS_CUSTOMER_HREF,
+    ctaLabel: `Open insights for ${customer.name.split(' ')[0]}`,
+    steps,
+  };
 }
 
 const MATCH_THRESHOLD = 2.2;
@@ -653,16 +856,21 @@ export function matchAssistantQuery(query: string): AssistantMatch {
     return { kind: 'greeting', score: 0, suggestions: ASSISTANT_TOPICS.slice(0, 5) };
   }
 
-  if (isGreeting(trimmed) && tokenize(trimmed).length <= 4) {
+  if (isGreeting(trimmed) && tokenize(trimmed).length <= 5) {
     return {
       kind: 'greeting',
       score: 10,
       suggestions: ASSISTANT_TOPICS.filter((t) =>
-        ['quotes', 'pricing-admin', 'billing', 'onboarding', 'product-launch', 'walkthrough'].includes(
+        ['quotes', 'pricing-admin', 'billing', 'analytics', 'onboarding', 'walkthrough'].includes(
           t.id
         )
       ),
     };
+  }
+
+  const insightsIntent = matchInsightsIntent(trimmed);
+  if (insightsIntent) {
+    return { kind: 'insights', insightsIntent, score: 12 };
   }
 
   const scored = ASSISTANT_TOPICS.map((topic) => ({
@@ -699,11 +907,14 @@ export function buildAssistantReply(query: string): AssistantReply {
     }));
     return {
       kind: 'greeting',
-      answer:
-        'I can route you through this monetization demo — quotes, price book, Pricing & Margin Manager, billing, onboarding, launches, and more.',
+      answer: `Hi, I'm ${ASSISTANT_NAME}, ${ASSISTANT_TAGLINE}. I can route you through quotes, Pricing & Margin Manager, billing, Products & Customer Insights, and more — ask about cross-sell, share of wallet, or growth.`,
       related,
       steps: related.map((r, i) => `${i + 1}. ${r.title} → ${r.href}`),
     };
+  }
+
+  if (match.kind === 'insights' && match.insightsIntent) {
+    return buildInsightsReply(query, match.insightsIntent);
   }
 
   if (match.kind === 'topic' && match.topic) {
@@ -719,10 +930,8 @@ export function buildAssistantReply(query: string): AssistantReply {
   const suggestions = match.suggestions ?? [];
   return {
     kind: 'fallback',
-    answer:
-      "I couldn't match that precisely — try one of these topics, or ask about quotes, pricing, billing, or onboarding.",
+    answer: `I couldn't match that precisely — try asking ${ASSISTANT_NAME} about cross-sell, share of wallet, growth, quotes, or pricing.`,
     related: suggestions.map((t) => ({ title: t.title, href: t.href })),
-    // Suggestions are shown once as link chips via `related` — no duplicate steps list.
     steps: [],
   };
 }

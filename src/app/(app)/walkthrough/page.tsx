@@ -6,6 +6,14 @@ import { HeaderWithTip } from '@/components/info-tip';
 const DEAL_STEPS = [
   {
     n: 1,
+    title: 'Dashboard — opportunities + Moneti',
+    detail:
+      'Sales Opportunities tiles (cross-sell, volume growth under 50% share of wallet, high revenue growth) plus Moneti, your monetization copilot. See more deep-links into Customer Insights.',
+    href: '/dashboard',
+    cta: 'Revenue Dashboard',
+  },
+  {
+    n: 2,
     title: 'Open the problem — fragmented price book',
     detail:
       'Tokens, GPU-minutes, sandboxes, and Grid are priced separately. Start on the unified Price Book.',
@@ -13,7 +21,7 @@ const DEAL_STEPS = [
     cta: 'Price Book',
   },
   {
-    n: 2,
+    n: 3,
     title: 'MegaCorp $500K deterministic deal',
     detail:
       'Seeded quote quote-megacorp-seed: MegaCorp Enterprise, $500K commit, 25% discount, pending approval (margin under floor).',
@@ -21,7 +29,7 @@ const DEAL_STEPS = [
     cta: 'Quotes → MegaCorp',
   },
   {
-    n: 3,
+    n: 4,
     title: 'Deal desk approval',
     detail:
       'Approve or reject with a comment. Blended discount and margin floor drive the approval path.',
@@ -29,7 +37,7 @@ const DEAL_STEPS = [
     cta: 'Quotes approval queue',
   },
   {
-    n: 4,
+    n: 5,
     title: 'Contract → usage → commit drawdown',
     detail:
       'After signature, usage streams against the commit. Simulate usage and watch remaining commit.',
@@ -37,19 +45,27 @@ const DEAL_STEPS = [
     cta: 'Usage & Billing',
   },
   {
-    n: 5,
+    n: 6,
     title: 'Generate invoice',
     detail: 'Credits and commit apply first; overage bills after commit is exhausted.',
     href: '/billing',
     cta: 'Generate invoice',
   },
   {
-    n: 6,
+    n: 7,
     title: 'Pricing & Margin Manager',
     detail:
       'Inspect GPU costs, utilization-adjusted COGS, product margin waterfall, and discount floors that gated the deal.',
     href: '/pricing-admin',
     cta: 'Pricing & Margin Manager',
+  },
+  {
+    n: 8,
+    title: 'Products & Customer Insights',
+    detail:
+      'Product Insights: SKU/GPU margin, leakage, experiments. Customer Insights: Sales Opportunities (cross-sell + volume), high revenue growth, NRR cohorts, lifecycle — same data as the dashboard highlight.',
+    href: '/insights?section=customer#sales-opportunities',
+    cta: 'Customer Insights',
   },
 ] as const;
 
@@ -70,6 +86,10 @@ const PRIORITIES = [
     title: 'Product-launch playbook for new SKUs',
     body: 'Checklist from value metric → rate card → entitlements → Quotes catalog → GTM, with Batch as the reference path.',
   },
+  {
+    title: 'Run expansion from Customer Insights',
+    body: 'Use Sales Opportunities (cross-sell whitespace, share-of-wallet headroom) and high-growth accounts — ask Moneti, then work the queue on /insights.',
+  },
 ] as const;
 
 export default function WalkthroughPage() {
@@ -83,8 +103,8 @@ export default function WalkthroughPage() {
         <p className="text-gray-500">
           <HeaderWithTip label="Closing path for the demo" tipKey="executive_walkthrough" />
           {' — '}
-          from the price-book problem through a seeded $500K MegaCorp deal to billing and margin,
-          then what to do first at your inference platform.
+          dashboard opportunities and Moneti, then the price-book problem through a seeded $500K
+          MegaCorp deal to billing, margin, and Products & Customer Insights.
         </p>
       </div>
 
@@ -141,7 +161,7 @@ export default function WalkthroughPage() {
               tipKey="walkthrough_priorities"
             />
           </CardTitle>
-          <CardDescription>Four crisp priorities after the demo</CardDescription>
+          <CardDescription>Priorities after the demo — including expansion from Customer Insights</CardDescription>
         </CardHeader>
         <CardContent>
           <ol className="space-y-4">

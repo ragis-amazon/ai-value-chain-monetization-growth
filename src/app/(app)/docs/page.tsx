@@ -405,23 +405,26 @@ export default function DocsPage() {
               <Badge variant="outline">P0</Badge>
             </h2>
             <p className="text-gray-600 mb-4">
-              The Dashboard provides an executive overview of monetization health: ARR, MRR growth, 
-              customer distribution, usage trends, and new-product adoption metrics.
+              The Dashboard opens with a Sales Opportunities highlight (cross-sell, volume growth under
+              50% share of wallet, high revenue growth) that matches Customer Insights numbers, then
+              Moneti (monetization copilot), KPIs, product-line revenue, and contracts.
             </p>
             <div className="mb-4">
               <h4 className="font-semibold text-gray-900 mb-2">What it does</h4>
               <ul className="list-disc list-inside text-gray-600 space-y-1 ml-4">
-                <li>Displays ARR and MRR with period-over-period comparison</li>
-                <li>Shows customer count by segment (self-serve, startup, enterprise)</li>
-                <li>Tracks batch inference adoption rate</li>
-                <li>Visualizes revenue by product line</li>
+                <li>Surfaces top sales opportunities with a See more link to{' '}
+                  <code className="text-xs bg-gray-100 px-1 rounded">/insights?section=customer#sales-opportunities</code>
+                </li>
+                <li>Hosts Moneti — ask about cross-sell, share of wallet, growth, quotes, and pricing</li>
+                <li>Displays NRR, ARPU, quote cycle time, billing accuracy, discount leakage, self-serve → commit</li>
+                <li>Tracks batch inference adoption and revenue by product line</li>
               </ul>
             </div>
             <div className="mb-4">
               <h4 className="font-semibold text-gray-900 mb-2">Why it matters</h4>
               <p className="text-gray-600">
-                Quick health check for pricing leaders to spot trends, validate new feature launches, 
-                and monitor segment mix without diving into individual accounts.
+                Pricing leaders see expansion plays and platform health in one place, then drill into
+                Products & Customer Insights or ask Moneti without leaving the demo.
               </p>
             </div>
             <Link href="/dashboard" className="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-medium">
@@ -1004,7 +1007,9 @@ export default function DocsPage() {
                 high revenue growth customers (≥25% QoQ with a revenue floor), cohorts (NRR heatmap,
                 spend/use-case, lifecycle), customer margin, reserved utilization, and the
                 self-serve → commit breakeven calculator. Share of wallet = spend with us ÷
-                estimated total inference spend.
+                estimated total inference spend. The dashboard Sales Opportunities highlight and
+                Moneti answers use the same deterministic data (
+                <code className="text-xs bg-gray-100 px-1 rounded">src/lib/insights.ts</code>).
               </p>
             </div>
 

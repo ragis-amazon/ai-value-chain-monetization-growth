@@ -231,7 +231,7 @@ export const GLOSSARY = {
   saves_per_month: 'Estimated monthly savings from the commit discount: PAYG Monthly × (Discount % ÷ 100). USD/month.',
   breakeven_months: 'Months of PAYG spend until cumulative dollars equal the annual commit: Annual Commit ÷ PAYG Monthly.',
   worth_it_commit: 'Whether the commit path is cheaper than staying on PAYG for a year at the stated discount (commit floor vs discounted annual usage).',
-  executive_walkthrough: 'Guided ~3 minute closing path: price book problem → MegaCorp $500K deal through quote, approval, billing, invoice, and Pricing & Margin Manager → priorities for your inference platform.',
+  executive_walkthrough: 'Guided closing path: dashboard Sales Opportunities + Moneti → price book → MegaCorp $500K deal through quote, approval, billing, invoice, Pricing & Margin Manager → Products & Customer Insights → priorities for your inference platform.',
   walkthrough_priorities: 'Suggested first moves at your inference platform after the demo: unify price book + meters, enforce margin floors in CPQ, clarify commit drawdown + overage, and ship a product-launch playbook for new SKUs.',
   discount_leakage_card: 'Where discounts exceeded policy, broken down by sales rep, segment, and SKU.',
   by_sales_rep: 'Discount leakage aggregated by the owning sales rep.',
@@ -328,6 +328,16 @@ export const GLOSSARY = {
   absolute_growth_6_mo: 'Absolute dollar growth over six months: Current monthly revenue − Revenue 6 months ago. USD/month.',
   growth_driving_products: 'Product lines with the largest current spend that explain most of the revenue ramp.',
   revenue_trend_sparkline: 'Six-point monthly revenue series (oldest → newest) ending at current monthly revenue.',
+  dashboard_sales_opportunities:
+    'Dashboard snapshot of Customer Insights sales plays — same deterministic data as /insights Customer Insights. See more opens Sales Opportunities.',
+  dash_cross_sell_tile:
+    'Count of cross-sell opportunity accounts and sum of estimated incremental monthly revenue if recommended products are adopted.',
+  dash_volume_growth_tile:
+    'Count of accounts with share of wallet under 50% and sum of headroom dollars to reach 50% share (estimated totals).',
+  dash_high_growth_tile:
+    'Count of high-growth accounts (≥25% QoQ and ≥$2,500 MRR) and sum of absolute 6-month revenue growth.',
+  monet_assistant:
+    'Moneti is the in-app monetization copilot. Client-side Q&A over the demo — no LLM API keys. Ask about quotes, pricing, billing, Products & Customer Insights, and more.',
 
   // ── Integrations ────────────────────────────────────────────────
   salesforce_opportunities: 'CRM opportunities synced from Salesforce for quote/commit alignment.',

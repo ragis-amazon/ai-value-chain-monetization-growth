@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
+  ASSISTANT_NAME,
+  ASSISTANT_TAGLINE,
   SUGGESTED_QUESTIONS,
   buildAssistantReply,
   type AssistantReply,
@@ -128,10 +130,10 @@ export function DashboardAssistant() {
           <div className="min-w-0 flex-1">
             <CardTitle className="flex items-center gap-2 text-base">
               <MessageCircle className="h-4 w-4 shrink-0 text-indigo-600" aria-hidden />
-              Ask the demo
+              {ASSISTANT_NAME}
             </CardTitle>
             <CardDescription className="mt-1 text-xs sm:text-sm">
-              Client-side guide to every screen — no API keys. Ask where to click next.
+              Hi, I&apos;m {ASSISTANT_NAME}, {ASSISTANT_TAGLINE} — client-side, no API keys.
             </CardDescription>
           </div>
           <div className="flex shrink-0 items-center gap-0.5">
@@ -169,8 +171,8 @@ export function DashboardAssistant() {
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask anything — e.g. 'How do I create a quote?'"
-                aria-label="Ask the demo"
+                placeholder="Ask Moneti — e.g. 'Who are our best cross-sell opportunities?'"
+                aria-label={`Ask ${ASSISTANT_NAME}`}
                 className="min-h-11 text-base"
               />
             </div>

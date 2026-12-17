@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ASSISTANT_NAME,
   ASSISTANT_TOPICS,
   PRIMARY_ROUTE_TOPIC_IDS,
   SUGGESTED_QUESTIONS,
   buildAssistantReply,
   isGreeting,
   matchAssistantQuery,
+  matchInsightsIntent,
   normalizeQuery,
   scoreTopic,
 } from './assistant';
@@ -35,18 +37,21 @@ describe('assistant normalizeQuery', () => {
   });
 });
 
-describe('assistant greetings', () => {
+describe('Moneti greetings', () => {
   it('detects hello / help / what can you do', () => {
     expect(isGreeting('hi')).toBe(true);
     expect(isGreeting('Help')).toBe(true);
     expect(isGreeting('What can you do?')).toBe(true);
+    expect(isGreeting('Moneti')).toBe(true);
   });
 
-  it('buildAssistantReply returns greeting with related topics', () => {
+  it('introduces Moneti as monetization copilot', () => {
     const reply = buildAssistantReply('what can you do?');
     expect(reply.kind).toBe('greeting');
     expect(reply.related?.length).toBeGreaterThan(2);
-    expect(reply.answer.toLowerCase()).toMatch(/quote|billing|onboard|demo/);
+    expect(reply.answer).toContain(ASSISTANT_NAME);
+    expect(reply.answer.toLowerCase()).toMatch(/monetization copilot/);
+    expect(reply.answer).not.toContain('Margo');
   });
 });
 
@@ -68,13 +73,13 @@ describe('assistant topic matching', () => {
     }
   });
 
-  it('suggested chips resolve to topic replies with CTAs', () => {
+  it('suggested chips resolve to topic or insights replies with CTAs', () => {
     for (const q of SUGGESTED_QUESTIONS) {
       const reply = buildAssistantReply(q);
-      expect(reply.kind).toBe('topic');
+      expect(['topic', 'insights']).toContain(reply.kind);
       expect(reply.href).toBeTruthy();
       expect(reply.ctaLabel).toBeTruthy();
-      expect(reply.steps?.length).toBeGreaterThanOrEqual(3);
+      expect(reply.steps?.length).toBeGreaterThanOrEqual(1);
     }
   });
 
@@ -83,6 +88,41 @@ describe('assistant topic matching', () => {
     const docs = ASSISTANT_TOPICS.find((t) => t.id === 'docs')!;
     const q = 'how do I submit a quote for approval';
     expect(scoreTopic(q, quotes)).toBeGreaterThan(scoreTopic(q, docs));
+  });
+});
+
+describe('Moneti insights intents', () => {
+  it('answers cross-sell, wallet, growth, cohorts, and pitch questions', () => {
+    expect(matchInsightsIntent('Who are our best cross-sell opportunities?')).toBe('cross_sell');
+    expect(matchInsightsIntent('Which customers are under 50% share of wallet?')).toBe(
+      'volume_wallet'
+    );
+    expect(matchInsightsIntent("Who's growing fastest?")).toBe('high_growth');
+    expect(matchInsightsIntent('Show cohort retention')).toBe('cohorts');
+    expect(matchInsightsIntent('What should I pitch to MegaCorp Enterprise?')).toBe(
+      'pitch_customer'
+    );
+
+    const cross = buildAssistantReply('Who are our best cross-sell opportunities?');
+    expect(cross.kind).toBe('insights');
+    expect(cross.href).toContain('sales-opportunities');
+    expect(cross.steps!.length).toBeGreaterThan(0);
+
+    const wallet = buildAssistantReply('Which customers are under 50% share of wallet?');
+    expect(wallet.kind).toBe('insights');
+    expect(wallet.answer).toMatch(/share of wallet|50%/i);
+
+    const growth = buildAssistantReply("Who's growing fastest?");
+    expect(growth.kind).toBe('insights');
+    expect(growth.href).toContain('high-revenue-growth');
+
+    const cohorts = buildAssistantReply('Show cohort retention');
+    expect(cohorts.kind).toBe('insights');
+    expect(cohorts.href).toContain('customer-cohorts');
+
+    const pitch = buildAssistantReply('What should I pitch to MegaCorp Enterprise?');
+    expect(pitch.kind).toBe('insights');
+    expect(pitch.answer).toMatch(/MegaCorp/i);
   });
 });
 
@@ -96,7 +136,7 @@ describe('assistant fallback', () => {
     const reply = buildAssistantReply('asdf qwerty zxcv purple elephant ballet');
     expect(reply.kind).toBe('fallback');
     expect(reply.related?.length).toBeGreaterThanOrEqual(2);
-    // Suggestions appear only as related chips — not duplicated in steps
     expect(reply.steps ?? []).toEqual([]);
+    expect(reply.answer).toContain(ASSISTANT_NAME);
   });
 });

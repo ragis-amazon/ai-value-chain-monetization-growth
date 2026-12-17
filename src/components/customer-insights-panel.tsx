@@ -123,7 +123,7 @@ export function CustomerInsightsPanel() {
   return (
     <div className="space-y-6">
       {/* Sales Opportunities */}
-      <Card>
+      <Card id="sales-opportunities" className="scroll-mt-24">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Target className="h-5 w-5 text-indigo-600" />
@@ -324,7 +324,7 @@ export function CustomerInsightsPanel() {
       </Card>
 
       {/* High revenue growth */}
-      <Card>
+      <Card id="high-revenue-growth" className="scroll-mt-24">
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-2">
             <TrendingUp className="h-5 w-5 text-emerald-600" />
@@ -408,7 +408,7 @@ export function CustomerInsightsPanel() {
       </Card>
 
       {/* Cohorts */}
-      <Card>
+      <Card id="customer-cohorts" className="scroll-mt-24">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Layers className="h-5 w-5" />

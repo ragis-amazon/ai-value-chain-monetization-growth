@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { startTransition, useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { HeaderWithTip } from '@/components/info-tip';
 import { ProductInsightsPanel } from '@/components/product-insights-panel';
@@ -10,8 +10,43 @@ import { Boxes, Users } from 'lucide-react';
 
 type InsightsSection = 'product' | 'customer';
 
+function sectionFromLocation(): InsightsSection {
+  if (typeof window === 'undefined') return 'customer';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('section') || params.get('tab');
+    if (tab === 'product' || tab === 'products') return 'product';
+    if (tab === 'customer' || tab === 'customers') return 'customer';
+    const hash = window.location.hash.replace(/^#/, '');
+    if (
+      hash === 'sales-opportunities' ||
+      hash === 'high-revenue-growth' ||
+      hash === 'customer-cohorts' ||
+      hash.startsWith('customer')
+    ) {
+      return 'customer';
+    }
+    if (hash.startsWith('product')) return 'product';
+  } catch {
+    /* ignore */
+  }
+  return 'customer';
+}
+
 export default function ProductsCustomerInsightsPage() {
   const [section, setSection] = useState<InsightsSection>('customer');
+
+  // Client-only deep-link: ?section=customer#sales-opportunities (no useSearchParams / SSR Date)
+  useEffect(() => {
+    const next = sectionFromLocation();
+    startTransition(() => setSection(next));
+    const hash = window.location.hash.replace(/^#/, '');
+    if (!hash) return;
+    const t = window.setTimeout(() => {
+      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+    return () => window.clearTimeout(t);
+  }, []);
 
   return (
     <div className="w-full max-w-full overflow-x-hidden p-4 sm:p-6 lg:p-8">
@@ -74,7 +109,8 @@ export default function ProductsCustomerInsightsPage() {
           All insights data is illustrative sample data for demonstration purposes. Actual
           implementation would connect to real usage and billing systems. Routes:{' '}
           <code className="text-[11px]">/analytics</code> and{' '}
-          <code className="text-[11px]">/insights</code>.
+          <code className="text-[11px]">/insights</code>. Ask Moneti on the dashboard for
+          opportunity Q&amp;A.
         </p>
       </div>
     </div>

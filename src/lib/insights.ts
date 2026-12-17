@@ -397,6 +397,93 @@ function monthlyTrendEndingAt(customerId: string, current: number): number[] {
   return points;
 }
 
+export type OpportunityType = 'cross_sell' | 'volume_growth' | 'high_growth';
+
+export interface RankedOpportunity {
+  customerId: string;
+  customerName: string;
+  type: OpportunityType;
+  typeLabel: string;
+  pitch: string;
+  /** Dollar signal used for ranking (incremental / headroom / absolute growth). */
+  estDollars: number;
+  href: string;
+}
+
+export interface SalesOpportunityHighlightSummary {
+  crossSellCustomerCount: number;
+  crossSellIncrementalTotal: number;
+  volumeCustomerCount: number;
+  volumeHeadroomTo50Total: number;
+  highGrowthCustomerCount: number;
+  highGrowthAbsoluteTotal: number;
+  topOpportunities: RankedOpportunity[];
+}
+
+const INSIGHTS_CUSTOMER_SALES_HREF = '/insights?section=customer#sales-opportunities';
+
+/** Dashboard + assistant: same numbers as Customer Insights panels. */
+export function getSalesOpportunityHighlightSummary(
+  limit = 3
+): SalesOpportunityHighlightSummary {
+  const spend = buildCustomerProductSpend();
+  const cross = buildCrossSellOpportunities(spend);
+  const volume = buildVolumeGrowthOpportunities(spend).filter(
+    (v) => v.shareOfWalletPct < SHARE_OF_WALLET_THRESHOLD
+  );
+  const growth = buildHighGrowthCustomers(spend);
+
+  const ranked: RankedOpportunity[] = [
+    ...cross.map((o) => ({
+      customerId: o.customerId,
+      customerName: o.customerName,
+      type: 'cross_sell' as const,
+      typeLabel: 'Cross-sell',
+      pitch: o.rationale,
+      estDollars: o.estimatedIncrementalMonthly,
+      href: INSIGHTS_CUSTOMER_SALES_HREF,
+    })),
+    ...volume.map((o) => ({
+      customerId: o.customerId,
+      customerName: o.customerName,
+      type: 'volume_growth' as const,
+      typeLabel: 'Volume growth',
+      pitch: o.suggestedPlay,
+      estDollars: o.headroomTo50 > 0 ? o.headroomTo50 : o.headroomTo75,
+      href: INSIGHTS_CUSTOMER_SALES_HREF,
+    })),
+    ...growth.map((o) => ({
+      customerId: o.customerId,
+      customerName: o.customerName,
+      type: 'high_growth' as const,
+      typeLabel: 'High growth',
+      pitch: `Growing +${o.qoqGrowthPct}% QoQ — driven by ${o.drivingProducts.map((p) => p.label.split(' ')[0]).join(', ')}`,
+      estDollars: o.absoluteGrowth6Mo,
+      href: '/insights?section=customer#high-revenue-growth',
+    })),
+  ].sort((a, b) => b.estDollars - a.estDollars);
+
+  // Dedupe by customer keeping highest-ranked opportunity
+  const seen = new Set<string>();
+  const topOpportunities: RankedOpportunity[] = [];
+  for (const r of ranked) {
+    if (seen.has(r.customerId)) continue;
+    seen.add(r.customerId);
+    topOpportunities.push(r);
+    if (topOpportunities.length >= limit) break;
+  }
+
+  return {
+    crossSellCustomerCount: cross.length,
+    crossSellIncrementalTotal: cross.reduce((s, o) => s + o.estimatedIncrementalMonthly, 0),
+    volumeCustomerCount: volume.length,
+    volumeHeadroomTo50Total: volume.reduce((s, o) => s + o.headroomTo50, 0),
+    highGrowthCustomerCount: growth.length,
+    highGrowthAbsoluteTotal: growth.reduce((s, o) => s + o.absoluteGrowth6Mo, 0),
+    topOpportunities,
+  };
+}
+
 export function buildHighGrowthCustomers(
   rows: CustomerProductSpend[] = buildCustomerProductSpend()
 ): HighGrowthCustomer[] {

@@ -11,6 +11,7 @@ import {
   buildNrrCohorts,
   buildSegmentCohorts,
   buildVolumeGrowthOpportunities,
+  getSalesOpportunityHighlightSummary,
   stableHash,
 } from './insights';
 
@@ -84,5 +85,22 @@ describe('insights demo data', () => {
     for (let i = 1; i < list.length; i++) {
       expect(list[i - 1]!.qoqGrowthPct).toBeGreaterThanOrEqual(list[i]!.qoqGrowthPct);
     }
+  });
+
+  it('dashboard highlight summary matches panel aggregates', () => {
+    const summary = getSalesOpportunityHighlightSummary(3);
+    const cross = buildCrossSellOpportunities();
+    const volume = buildVolumeGrowthOpportunities().filter(
+      (v) => v.shareOfWalletPct < SHARE_OF_WALLET_THRESHOLD
+    );
+    const growth = buildHighGrowthCustomers();
+    expect(summary.crossSellCustomerCount).toBe(cross.length);
+    expect(summary.crossSellIncrementalTotal).toBe(
+      cross.reduce((s, o) => s + o.estimatedIncrementalMonthly, 0)
+    );
+    expect(summary.volumeCustomerCount).toBe(volume.length);
+    expect(summary.highGrowthCustomerCount).toBe(growth.length);
+    expect(summary.topOpportunities.length).toBeGreaterThan(0);
+    expect(summary.topOpportunities.length).toBeLessThanOrEqual(3);
   });
 });

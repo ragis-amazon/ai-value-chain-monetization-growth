@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { HeaderWithTip } from '@/components/info-tip';
 import { CommitBreakevenCalculator } from '@/components/commit-breakeven-calculator';
 import { DashboardAssistant } from '@/components/dashboard-assistant';
+import { SalesOpportunitiesHighlight } from '@/components/sales-opportunities-highlight';
 import { formatCurrency } from '@/lib/data';
 import type { GlossaryKey } from '@/lib/glossary';
 import Link from 'next/link';
@@ -118,6 +119,8 @@ export default function DashboardPage() {
         <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Revenue Dashboard</h1>
         <p className="mt-1 text-sm text-gray-500 sm:text-base">Platform KPIs and revenue analytics</p>
       </div>
+
+      <SalesOpportunitiesHighlight />
 
       <DashboardAssistant />
 

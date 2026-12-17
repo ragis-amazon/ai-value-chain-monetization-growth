@@ -699,7 +699,8 @@ export const DEMO_STEPS: DemoStep[] = [
   {
     id: 'step-5',
     title: 'Measure',
-    description: 'Dashboard showing adoption, revenue, margin, and experiment results.',
+    description:
+      'Dashboard Sales Opportunities highlight + Moneti, then KPIs, adoption, and margin. See more opens Customer Insights.',
     route: '/dashboard',
     duration: '0:45',
     completed: false,
@@ -708,7 +709,7 @@ export const DEMO_STEPS: DemoStep[] = [
     id: 'step-6',
     title: 'Executive Walkthrough',
     description:
-      'Close the loop: price book → MegaCorp $500K quote → approval → billing → invoice → Pricing & Margin Manager, then priorities for your inference platform.',
+      'Close the loop: dashboard/Moneti → price book → MegaCorp $500K → billing → Pricing & Margin Manager → Products & Customer Insights.',
     route: '/walkthrough',
     duration: '0:45',
     completed: false,
@@ -737,8 +738,9 @@ export const DEMO_STEPS: DemoStep[] = [
   {
     id: 'step-dd-3',
     title: 'Deep Dive: Products & Customer Insights',
-    description: 'Product margin/experiments and customer opportunities, growth, and cohorts.',
-    route: '/analytics',
+    description:
+      'Product vs Customer sections: Sales Opportunities (cross-sell, share of wallet), high growth, cohorts — ask Moneti too.',
+    route: '/insights?section=customer#sales-opportunities',
     duration: '0:45',
     completed: false,
     isDeepDive: true,
