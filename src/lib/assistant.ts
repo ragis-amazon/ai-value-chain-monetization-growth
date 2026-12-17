@@ -619,11 +619,12 @@ export const ASSISTANT_TOPICS: AssistantTopic[] = [
     href: '/dashboard',
     ctaLabel: 'Stay on Dashboard',
     answer:
-      'The Revenue Dashboard leads with a Sales Opportunities highlight, then Moneti, KPIs, commits, product-line MRR, and Coming up next.',
+      'The Revenue Dashboard leads with Moneti, then Sales Opportunities, KPIs, commits, product-line MRR, and Coming up next.',
     steps: [
       'You are on the Dashboard (or open it from the sidebar).',
-      'Scan Sales Opportunities tiles (cross-sell, volume growth, high growth) and open See more for Customer Insights.',
-      'Ask Moneti a question, then scan KPI cards: NRR, ARPU, Quote Cycle Time, Billing Accuracy, Discount Leakage, Self-Serve → Commit.',
+      'Ask Moneti a question (directly under the Coming up next banner).',
+      'Scan Sales Opportunities tiles below Moneti, then open See more for Customer Insights.',
+      'Review KPI cards: NRR, ARPU, Quote Cycle Time, Billing Accuracy, Discount Leakage, Self-Serve → Commit.',
       'Use the Self-Serve → Commit breakeven calculator.',
       'Review Revenue by Product Line, Contract Summary, and Coming up next.',
     ],

@@ -8,7 +8,7 @@ const DEAL_STEPS = [
     n: 1,
     title: 'Dashboard — opportunities + Moneti',
     detail:
-      'Sales Opportunities tiles (cross-sell, volume growth under 50% share of wallet, high revenue growth) plus Moneti, your monetization copilot. See more deep-links into Customer Insights.',
+      'Moneti (monetization copilot), then Sales Opportunities tiles (cross-sell, volume growth under 50% share of wallet, high revenue growth). See more deep-links into Customer Insights.',
     href: '/dashboard',
     cta: 'Revenue Dashboard',
   },
@@ -88,7 +88,7 @@ const PRIORITIES = [
   },
   {
     title: 'Run expansion from Customer Insights',
-    body: 'Use Sales Opportunities (cross-sell whitespace, share-of-wallet headroom) and high-growth accounts — ask Moneti, then work the queue on /insights.',
+    body: 'Ask Moneti, then use Sales Opportunities (cross-sell whitespace, share-of-wallet headroom) and high-growth accounts — work the queue on /insights.',
   },
 ] as const;
 

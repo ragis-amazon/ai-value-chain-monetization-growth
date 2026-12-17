@@ -120,9 +120,9 @@ export default function DashboardPage() {
         <p className="mt-1 text-sm text-gray-500 sm:text-base">Platform KPIs and revenue analytics</p>
       </div>
 
-      <SalesOpportunitiesHighlight />
-
       <DashboardAssistant />
+
+      <SalesOpportunitiesHighlight />
 
       {/* KPI Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">

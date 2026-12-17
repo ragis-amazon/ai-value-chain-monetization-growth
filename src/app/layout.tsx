@@ -5,8 +5,9 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Monetize — AI Pricing Platform Demo',
-  description: 'End-to-end pricing and monetization platform concept demo',
+  title: "Ragi's Garage — Monetization across the AI Value Chain",
+  description:
+    "Ragi's Garage: monetization systems for builders across the AI Value Chain. Explore the live Inference Platforms demo.",
 };
 
 export default function RootLayout({

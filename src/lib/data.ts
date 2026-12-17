@@ -700,7 +700,7 @@ export const DEMO_STEPS: DemoStep[] = [
     id: 'step-5',
     title: 'Measure',
     description:
-      'Dashboard Sales Opportunities highlight + Moneti, then KPIs, adoption, and margin. See more opens Customer Insights.',
+      'Dashboard Moneti + Sales Opportunities highlight, then KPIs, adoption, and margin. See more opens Customer Insights.',
     route: '/dashboard',
     duration: '0:45',
     completed: false,
