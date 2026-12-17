@@ -18,11 +18,12 @@ describe('PRD catalog', () => {
     expect(PRDS).toHaveLength(5);
   });
 
-  it('loads placeholder markdown and TOC for each PRD', () => {
+  it('loads full markdown and TOC for each PRD', () => {
     for (const prd of PRDS) {
       const markdown = readPrdMarkdown(prd.slug);
-      expect(markdown.length).toBeGreaterThan(40);
+      expect(markdown.length).toBeGreaterThan(10000);
       expect(markdown).toContain('#');
+      expect(markdown).not.toContain('Placeholder PRD');
       const toc = extractToc(markdown);
       expect(toc.length).toBeGreaterThan(0);
       expect(toc[0]?.level).toBe(2);
@@ -33,8 +34,9 @@ describe('PRD catalog', () => {
     const markdown = readPrdMarkdown('inference');
     const html = renderToStaticMarkup(<PrdMarkdown content={markdown} />);
     expect(html).toContain('Baseten');
-    expect(html).toContain('id="overview"');
-    expect(html).toContain('id="goals"');
+    expect(html).toContain('id="1-context-baseten-pricing-and-packaging-today"');
+    expect(html).toContain('id="2-vision-goals-and-personas"');
+    expect(html).toContain('Moneti');
   });
 
   it('marks inference as the live demo PRD', () => {
