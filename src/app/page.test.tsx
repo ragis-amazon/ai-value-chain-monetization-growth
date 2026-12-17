@@ -15,7 +15,7 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('Monetization for Inference Platforms');
     expect(html).toContain('Monetization for Frontier Models');
     expect(html).toContain('Monetization for AI Applications');
-    expect(html).toContain('Monetization for Personal Agents');
+    expect(html).toContain('Monetization for Personal Assistants (B2B and B2C)');
     expect(html).toContain('ragis-garage.dev');
   });
 
