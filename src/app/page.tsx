@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { MatrixRain } from '@/components/matrix-rain';
+import { PRDS, type PrdSlug } from '@/lib/prds';
 import './landing-matrix.css';
 
 const TOOLS = [
@@ -9,29 +10,51 @@ const TOOLS = [
     id: 'hyperscalers',
     title: 'Monetization for Hyperscalers',
     status: 'under_construction' as const,
+    prdSlug: 'hyperscalers' as PrdSlug,
   },
   {
     id: 'inference',
     title: 'Monetization for Inference Platforms',
     status: 'live' as const,
     href: '/dashboard',
+    prdSlug: 'inference' as PrdSlug,
   },
   {
     id: 'frontier',
     title: 'Monetization for Frontier Models',
     status: 'under_construction' as const,
+    prdSlug: 'frontier-models' as PrdSlug,
   },
   {
     id: 'applications',
     title: 'Monetization for AI Applications',
     status: 'under_construction' as const,
+    prdSlug: 'ai-applications' as PrdSlug,
   },
   {
     id: 'agents',
     title: 'Monetization for Personal Assistants (B2B and B2C)',
     status: 'under_construction' as const,
+    prdSlug: 'personal-assistants' as PrdSlug,
   },
 ] as const;
+
+function PrdSubLink({ slug }: { slug: PrdSlug }) {
+  const prd = PRDS.find((p) => p.slug === slug)!;
+  return (
+    <Link
+      href={`/prds/${slug}`}
+      className="mt-0.5 inline-flex items-baseline gap-1.5 pl-7 text-[10px] text-[#00ff41]/40 outline-none transition hover:text-[#00ff41]/85 hover:underline hover:decoration-[#00ff41]/50 hover:underline-offset-2 focus-visible:text-[#00ff41] focus-visible:underline sm:pl-8 sm:text-[11px]"
+    >
+      <span className="opacity-70" aria-hidden>
+        ↳
+      </span>
+      <span>
+        [PRD] {prd.landingLabel}
+      </span>
+    </Link>
+  );
+}
 
 export default function Home() {
   return (
@@ -84,7 +107,7 @@ export default function Home() {
 
             {/* Tab-indented product list with faint left guide */}
             <ol
-              className="relative mt-5 space-y-1.5 border-l border-[#00ff41]/15 pl-6 font-mono text-[11px] leading-relaxed sm:pl-8 sm:text-xs"
+              className="relative mt-5 space-y-3 border-l border-[#00ff41]/15 pl-6 font-mono text-[11px] leading-relaxed sm:pl-8 sm:text-xs"
               aria-label="Monetization tools across the AI Value Chain"
             >
               {TOOLS.map((tool, index) => {
@@ -93,7 +116,7 @@ export default function Home() {
 
                 if (isLive && 'href' in tool && tool.href) {
                   return (
-                    <li key={tool.id}>
+                    <li key={tool.id} className="space-y-0.5">
                       <Link
                         href={tool.href}
                         className="group -ml-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-sm py-1 pl-1 text-[#00ff41] outline-none transition hover:bg-[rgba(0,255,65,0.08)] focus-visible:bg-[rgba(0,255,65,0.1)] focus-visible:ring-1 focus-visible:ring-[#00ff41]/55"
@@ -112,12 +135,15 @@ export default function Home() {
                           → /dashboard
                         </span>
                       </Link>
+                      <div>
+                        <PrdSubLink slug={tool.prdSlug} />
+                      </div>
                     </li>
                   );
                 }
 
                 return (
-                  <li key={tool.id}>
+                  <li key={tool.id} className="space-y-0.5">
                     <div
                       aria-disabled="true"
                       className="-ml-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1 pl-1 text-[#00ff41]/32"
@@ -127,6 +153,9 @@ export default function Home() {
                       <span className="shrink-0 tracking-wider text-[#00ff41]/28">
                         [UNDER CONSTRUCTION]
                       </span>
+                    </div>
+                    <div>
+                      <PrdSubLink slug={tool.prdSlug} />
                     </div>
                   </li>
                 );
