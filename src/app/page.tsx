@@ -29,7 +29,8 @@ const TOOLS = [
   {
     id: 'applications',
     title: 'Monetization for AI Applications',
-    status: 'under_construction' as const,
+    status: 'live' as const,
+    href: '/ai-apps/dashboard',
     prdSlug: 'ai-applications' as PrdSlug,
   },
   {
@@ -43,6 +44,7 @@ const TOOLS = [
 const NAV_LINKS = [
   { label: 'Inference Platforms', href: '/dashboard' },
   { label: 'Frontier Models', href: '/frontier/dashboard' },
+  { label: 'AI Applications', href: '/ai-apps/dashboard' },
   { label: 'PRDs', href: '/prds/inference' },
   { label: 'Docs', href: '/docs' },
 ] as const;

@@ -53,6 +53,8 @@ export const PRDS: readonly PrdMeta[] = [
     badge: 'AI Applications · Perplexity & Cognition',
     landingLabel: 'Perplexity & Cognition — AI Applications Monetization',
     title: 'Perplexity & Cognition — AI Applications Monetization PRD',
+    liveDemo: true,
+    demoHref: '/ai-apps/dashboard',
   },
   {
     slug: 'personal-assistants',

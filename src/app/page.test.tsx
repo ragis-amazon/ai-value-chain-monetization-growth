@@ -31,19 +31,20 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('© 2026 Ragi');
   });
 
-  it('links Inference and Frontier demos as Live', () => {
+  it('links Inference, Frontier, and AI Applications demos as Live', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('href="/dashboard"');
     expect(html).toContain('href="/frontier/dashboard"');
+    expect(html).toContain('href="/ai-apps/dashboard"');
     expect(html).toContain('LIVE');
     expect(html).toContain('UNDER CONSTRUCTION');
     // Status labels only (not bracketed Matrix badges)
     expect(html).not.toContain('[LIVE]');
     expect(html).not.toContain('[UNDER CONSTRUCTION]');
     const liveLabels = html.split('>LIVE<').length - 1;
-    expect(liveLabels).toBe(2);
+    expect(liveLabels).toBe(3);
     const wipLabels = html.split('>UNDER CONSTRUCTION<').length - 1;
-    expect(wipLabels).toBe(3);
+    expect(wipLabels).toBe(2);
   });
 
   it('links each vertical to its PRD under the row', () => {

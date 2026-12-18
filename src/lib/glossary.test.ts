@@ -26,9 +26,11 @@ describe('glossary', () => {
   });
 
   it('has an entry for every tipKey referenced in app pages', () => {
-    // Frontier pages use FRONTIER_GLOSSARY via FrontierHeaderWithTip — exclude them here.
+    // Frontier / AI Apps pages use their own glossaries — exclude them here.
     const files = walkTsx(join(process.cwd(), 'src/app')).filter(
-      (f) => !f.includes(`${join('src', 'app', 'frontier')}`)
+      (f) =>
+        !f.includes(`${join('src', 'app', 'frontier')}`) &&
+        !f.includes(`${join('src', 'app', 'ai-apps')}`)
     );
     const used = new Set<string>();
     const tipKeyRe = /tipKey=["']([a-z0-9_]+)["']/g;
