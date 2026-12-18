@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { BRAND } from '@/lib/ai-apps/data';
-import { CompanySwitcher } from '@/components/ai-apps/company-switcher';
+import { useProduct, useProductNav } from '@/components/ai-apps/product-provider';
 import {
   LayoutDashboard,
   BookOpen,
@@ -18,56 +17,59 @@ import {
   Menu,
   X,
   ArrowLeft,
-  Boxes,
 } from 'lucide-react';
 
-export const AI_APPS_NAV = [
-  { name: 'Dashboard', href: '/ai-apps/dashboard', icon: LayoutDashboard },
-  { name: 'Price Book & Margin', href: '/ai-apps/price-book', icon: BookOpen },
-  { name: 'Plans & Entitlements', href: '/ai-apps/plans', icon: Layers },
-  { name: 'Credits & Budgets', href: '/ai-apps/credits', icon: Coins },
-  { name: 'Sessions & COGS', href: '/ai-apps/sessions', icon: Activity },
-  { name: 'CPQ & Deal Desk', href: '/ai-apps/quotes', icon: FileText },
-  { name: 'Invoices & Revenue', href: '/ai-apps/billing', icon: Receipt },
-  { name: 'Products & Customer Insights', href: '/ai-apps/insights', icon: TrendingUp },
+const ICONS = [
+  LayoutDashboard,
+  BookOpen,
+  Layers,
+  Coins,
+  Activity,
+  FileText,
+  Receipt,
+  TrendingUp,
 ] as const;
 
 function Brand() {
+  const product = useProduct();
   return (
-    <div className="flex items-start gap-2">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700">
-        <Boxes className="h-4 w-4 text-white" aria-hidden />
-      </div>
-      <div className="min-w-0">
-        <p className="text-sm font-bold leading-tight text-white">Perplexity + Cognition</p>
-        <p className="text-[11px] leading-snug text-gray-400">{BRAND.tagline}</p>
-      </div>
+    <div className="min-w-0">
+      <p className="text-sm font-bold leading-tight text-white">{product.name}</p>
+      <p className="text-[11px] leading-snug text-gray-400">{product.tagline}</p>
     </div>
   );
 }
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const nav = useProductNav();
+  const product = useProduct();
+  const activeClass =
+    product.accent === 'violet'
+      ? 'bg-violet-700 text-white'
+      : 'bg-teal-700 text-white';
+  const iconActive =
+    product.accent === 'violet' ? 'text-violet-100' : 'text-teal-100';
+
   return (
     <>
-      {AI_APPS_NAV.map((item) => {
+      {nav.map((item, i) => {
+        const Icon = ICONS[i]!;
         const isActive = pathname === item.href || pathname.startsWith(`${item.href}?`);
         return (
           <Link
-            key={item.name}
+            key={item.slug}
             href={item.href}
             onClick={onNavigate}
             className={cn(
               'group flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-              isActive
-                ? 'bg-teal-700 text-white'
-                : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+              isActive ? activeClass : 'text-gray-300 hover:bg-gray-800 hover:text-white'
             )}
           >
-            <item.icon
+            <Icon
               className={cn(
                 'mr-3 h-5 w-5 shrink-0',
-                isActive ? 'text-teal-100' : 'text-gray-400 group-hover:text-white'
+                isActive ? iconActive : 'text-gray-400 group-hover:text-white'
               )}
             />
             <span className="min-w-0 break-words">{item.name}</span>
@@ -79,17 +81,17 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function SidebarFooter() {
+  const product = useProduct();
   return (
     <div className="space-y-3 border-t border-gray-800 p-4">
-      <div className="px-1">
-        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-          Workspace
-        </p>
-        <CompanySwitcher className="w-full [&_button]:flex-1" />
-      </div>
       <Link
-        href="/prds/ai-applications"
-        className="block text-xs font-medium text-teal-300/90 hover:text-teal-200"
+        href={product.prdHref}
+        className={cn(
+          'block text-xs font-medium',
+          product.accent === 'violet'
+            ? 'text-violet-300/90 hover:text-violet-200'
+            : 'text-teal-300/90 hover:text-teal-200'
+        )}
       >
         Read AI Applications PRD →
       </Link>
@@ -101,8 +103,8 @@ function SidebarFooter() {
         Back to Ragi&apos;s Garage
       </Link>
       <p className="text-[11px] leading-relaxed text-gray-500">
-        Independent portfolio demo. Rates verified Dec 17, 2026. Not affiliated with Perplexity or
-        Cognition.
+        Independent portfolio demo for {product.name}. Rates verified Dec 17, 2026. Not affiliated
+        with {product.name}.
       </p>
     </div>
   );
@@ -110,6 +112,7 @@ function SidebarFooter() {
 
 export function AiAppsSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const product = useProduct();
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -143,8 +146,8 @@ export function AiAppsSidebar() {
           <Menu className="h-5 w-5" aria-hidden />
         </button>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white">Perplexity + Cognition</p>
-          <p className="truncate text-[11px] text-gray-400">{BRAND.tagline}</p>
+          <p className="truncate text-sm font-semibold text-white">{product.name}</p>
+          <p className="truncate text-[11px] text-gray-400">{product.tagline}</p>
         </div>
       </div>
 
@@ -177,4 +180,18 @@ export function AiAppsSidebar() {
       )}
     </>
   );
+}
+
+/** Nav hrefs for a product — used by tests */
+export function navHrefsFor(basePath: string): string[] {
+  return [
+    'dashboard',
+    'price-book',
+    'plans',
+    'credits',
+    'sessions',
+    'quotes',
+    'billing',
+    'insights',
+  ].map((slug) => `${basePath}/${slug}`);
 }

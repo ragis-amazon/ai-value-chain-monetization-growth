@@ -7,12 +7,14 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   ASSISTANT_NAME,
-  ASSISTANT_TAGLINE,
-  SUGGESTED_QUESTIONS,
+  assistantTagline,
   buildAssistantReply,
+  suggestedQuestionsFor,
   type AssistantReply,
 } from '@/lib/ai-apps/assistant';
+import { useProduct } from '@/components/ai-apps/product-provider';
 import { ChevronDown, ChevronUp, MessageCircle, RotateCcw, Send } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface ChatTurn {
   id: string;
@@ -27,11 +29,35 @@ function nextTurnId(prefix: string): string {
   return `${prefix}-${turnSeq}`;
 }
 
-function TurnBubble({ turn }: { turn: ChatTurn }) {
+function TurnBubble({
+  turn,
+  accent,
+}: {
+  turn: ChatTurn;
+  accent: 'teal' | 'violet';
+}) {
+  const bubble =
+    accent === 'violet'
+      ? 'bg-violet-700'
+      : 'bg-teal-700';
+  const cta =
+    accent === 'violet'
+      ? 'bg-violet-700 hover:bg-violet-800'
+      : 'bg-teal-700 hover:bg-teal-800';
+  const chip =
+    accent === 'violet'
+      ? 'border-violet-200 bg-violet-50 text-violet-900 hover:bg-violet-100'
+      : 'border-teal-200 bg-teal-50 text-teal-900 hover:bg-teal-100';
+
   if (turn.role === 'user') {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[90%] break-words rounded-2xl rounded-br-md bg-teal-700 px-3 py-2 text-sm text-white sm:max-w-[85%]">
+        <div
+          className={cn(
+            'max-w-[90%] break-words rounded-2xl rounded-br-md px-3 py-2 text-sm text-white sm:max-w-[85%]',
+            bubble
+          )}
+        >
           {turn.text}
         </div>
       </div>
@@ -44,7 +70,10 @@ function TurnBubble({ turn }: { turn: ChatTurn }) {
         {turn.reply?.href && turn.reply.ctaLabel && (
           <Link
             href={turn.reply.href}
-            className="flex min-h-11 w-full items-center justify-center rounded-lg bg-teal-700 px-3 py-2 text-xs font-medium text-white hover:bg-teal-800 sm:inline-flex sm:w-auto"
+            className={cn(
+              'flex min-h-11 w-full items-center justify-center rounded-lg px-3 py-2 text-xs font-medium text-white sm:inline-flex sm:w-auto',
+              cta
+            )}
           >
             {turn.reply.ctaLabel} →
           </Link>
@@ -55,7 +84,10 @@ function TurnBubble({ turn }: { turn: ChatTurn }) {
               <li key={r.href + r.title}>
                 <Link
                   href={r.href}
-                  className="inline-flex min-h-11 items-center rounded-md border border-teal-200 bg-teal-50 px-2 py-2 text-xs font-medium text-teal-900 hover:bg-teal-100"
+                  className={cn(
+                    'inline-flex min-h-11 items-center rounded-md border px-2 py-2 text-xs font-medium',
+                    chip
+                  )}
                 >
                   {r.title}
                 </Link>
@@ -76,14 +108,17 @@ function TurnBubble({ turn }: { turn: ChatTurn }) {
 }
 
 export function AiAppsMoneti() {
+  const product = useProduct();
+  const tagline = assistantTagline(product.id);
+  const suggestions = suggestedQuestionsFor(product.id);
   const [open, setOpen] = useState(true);
   const [input, setInput] = useState('');
   const [turns, setTurns] = useState<ChatTurn[]>(() => [
     {
       id: nextTurnId('a'),
       role: 'assistant',
-      text: `I'm ${ASSISTANT_NAME} — ${ASSISTANT_TAGLINE}. Ask about inverted seats, hybrid packaging, or budgets.`,
-      reply: buildAssistantReply(''),
+      text: `I'm ${ASSISTANT_NAME} — ${tagline}. Ask about inverted seats, hybrid packaging, or budgets.`,
+      reply: buildAssistantReply('', product.id),
     },
   ]);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -95,7 +130,7 @@ export function AiAppsMoneti() {
   function ask(question: string) {
     const q = question.trim();
     if (!q) return;
-    const reply = buildAssistantReply(q);
+    const reply = buildAssistantReply(q, product.id);
     setTurns((prev) => [
       ...prev,
       { id: nextTurnId('u'), role: 'user', text: q },
@@ -109,16 +144,29 @@ export function AiAppsMoneti() {
     ask(input);
   }
 
+  const accentBorder =
+    product.accent === 'violet' ? 'border-violet-100' : 'border-teal-100';
+  const accentIcon =
+    product.accent === 'violet' ? 'text-violet-700' : 'text-teal-700';
+  const accentChip =
+    product.accent === 'violet'
+      ? 'border-violet-200 bg-violet-50 text-violet-900 hover:bg-violet-100'
+      : 'border-teal-200 bg-teal-50 text-teal-900 hover:bg-teal-100';
+  const accentBtn =
+    product.accent === 'violet'
+      ? 'bg-violet-700 hover:bg-violet-800'
+      : 'bg-teal-700 hover:bg-teal-800';
+
   return (
-    <Card className="mb-6 border-teal-100 shadow-sm sm:mb-8">
+    <Card className={cn('mb-6 shadow-sm sm:mb-8', accentBorder)}>
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
-              <MessageCircle className="h-4 w-4 text-teal-700" aria-hidden />
+              <MessageCircle className={cn('h-4 w-4', accentIcon)} aria-hidden />
               {ASSISTANT_NAME}
             </CardTitle>
-            <CardDescription className="mt-1">{ASSISTANT_TAGLINE}</CardDescription>
+            <CardDescription className="mt-1">{tagline}</CardDescription>
           </div>
           <div className="flex items-center gap-1">
             <Button
@@ -131,8 +179,8 @@ export function AiAppsMoneti() {
                   {
                     id: nextTurnId('a'),
                     role: 'assistant',
-                    text: `I'm ${ASSISTANT_NAME} — ask about inverted seats, budgets, or Dec 17 rates.`,
-                    reply: buildAssistantReply(''),
+                    text: `I'm ${ASSISTANT_NAME} — ask about inverted seats, budgets, or Dec 17 ${product.name} rates.`,
+                    reply: buildAssistantReply('', product.id),
                   },
                 ])
               }
@@ -154,12 +202,15 @@ export function AiAppsMoneti() {
       {open && (
         <CardContent className="space-y-3">
           <div className="flex flex-wrap gap-2">
-            {SUGGESTED_QUESTIONS.map((q) => (
+            {suggestions.map((q) => (
               <button
                 key={q}
                 type="button"
                 onClick={() => ask(q)}
-                className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1.5 text-left text-xs font-medium text-teal-900 hover:bg-teal-100"
+                className={cn(
+                  'rounded-full border px-3 py-1.5 text-left text-xs font-medium',
+                  accentChip
+                )}
               >
                 {q}
               </button>
@@ -167,7 +218,7 @@ export function AiAppsMoneti() {
           </div>
           <div className="max-h-64 space-y-2 overflow-y-auto rounded-lg border border-gray-100 bg-gray-50/80 p-3">
             {turns.map((t) => (
-              <TurnBubble key={t.id} turn={t} />
+              <TurnBubble key={t.id} turn={t} accent={product.accent} />
             ))}
             <div ref={bottomRef} />
           </div>
@@ -175,10 +226,10 @@ export function AiAppsMoneti() {
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask Moneti about Perplexity or Cognition monetization…"
+              placeholder={`Ask Moneti about ${product.name} monetization…`}
               aria-label="Ask Moneti"
             />
-            <Button type="submit" aria-label="Send" className="bg-teal-700 hover:bg-teal-800">
+            <Button type="submit" aria-label="Send" className={accentBtn}>
               <Send className="h-4 w-4" />
             </Button>
           </form>

@@ -31,20 +31,30 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('© 2026 Ragi');
   });
 
-  it('links Inference, Frontier, and AI Applications demos as Live', () => {
+  it('links Inference, Frontier, Perplexity, and Cognition demos as Live', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('href="/dashboard"');
     expect(html).toContain('href="/frontier/dashboard"');
-    expect(html).toContain('href="/ai-apps/dashboard"');
+    expect(html).toContain('href="/perplexity/dashboard"');
+    expect(html).toContain('href="/cognition/dashboard"');
+    expect(html).not.toContain('href="/ai-apps/dashboard"');
     expect(html).toContain('LIVE');
     expect(html).toContain('UNDER CONSTRUCTION');
-    // Status labels only (not bracketed Matrix badges)
     expect(html).not.toContain('[LIVE]');
     expect(html).not.toContain('[UNDER CONSTRUCTION]');
+    // Inference + Frontier + Perplexity + Cognition = 4 LIVE labels
     const liveLabels = html.split('>LIVE<').length - 1;
-    expect(liveLabels).toBe(3);
+    expect(liveLabels).toBe(4);
     const wipLabels = html.split('>UNDER CONSTRUCTION<').length - 1;
     expect(wipLabels).toBe(2);
+  });
+
+  it('shows Perplexity and Cognition as separate LIVE sub-rows under AI Applications', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('>Perplexity<');
+    expect(html).toContain('>Cognition<');
+    expect(html).toContain('sx-sublist');
+    expect(html).toContain('sx-subrow');
   });
 
   it('links each vertical to its PRD under the row', () => {

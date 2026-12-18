@@ -20,6 +20,7 @@ import type {
 } from './types';
 import { SHARE_OF_WALLET_THRESHOLD } from './pricing';
 
+/** @deprecated Prefer ProductConfig from `./product` — kept for seed docs */
 export const BRAND = {
   name: 'AI Applications Monetization',
   tagline: 'Seats, credits, ACUs — one margin view.',
@@ -927,7 +928,10 @@ export function getSalesOpportunityHighlightSummary(company?: CompanyId, topN = 
       type: 'volume',
       customerId: v.accountId,
       customerName: v.accountName,
-      detail: `${v.shareOfWallet}% SoW vs ChatGPT/Cursor/Copilot/Claude Code`,
+      detail:
+        v.company === 'perplexity'
+          ? `${v.shareOfWallet}% SoW vs ChatGPT and other AI search/answer tools`
+          : `${v.shareOfWallet}% SoW vs Cursor, GitHub Copilot, and Claude Code`,
       value: v.headroomTo50,
     })),
     ...growth.map((g) => ({

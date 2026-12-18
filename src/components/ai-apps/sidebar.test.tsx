@@ -1,25 +1,58 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { AiAppsSidebar, navHrefsFor } from '@/components/ai-apps/sidebar';
+import { ProductProvider } from '@/components/ai-apps/product-provider';
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/ai-apps/dashboard',
+  usePathname: () => '/perplexity/dashboard',
 }));
-
-vi.mock('@/lib/ai-apps/store', () => ({
-  useAiAppsStore: () => ({ company: 'perplexity', setCompany: () => {} }),
-}));
-
-import { AiAppsSidebar, AI_APPS_NAV } from './sidebar';
 
 describe('AiAppsSidebar', () => {
-  it('brands Perplexity + Cognition and links garage + PRD', () => {
-    const html = renderToStaticMarkup(<AiAppsSidebar />);
-    expect(html).toContain('Perplexity + Cognition');
+  it('brands Perplexity alone (no company switcher)', () => {
+    const html = renderToStaticMarkup(
+      <ProductProvider productId="perplexity">
+        <AiAppsSidebar />
+      </ProductProvider>
+    );
+    expect(html).toContain('Perplexity');
+    expect(html).not.toContain('Perplexity + Cognition');
+    expect(html).not.toContain('Company workspace');
     expect(html).toContain('href="/"');
-    expect(html).toContain('Back to Ragi');
     expect(html).toContain('href="/prds/ai-applications"');
-    for (const item of AI_APPS_NAV) {
-      expect(html).toContain(`href="${item.href}"`);
-    }
+    expect(html).toContain('href="/perplexity/dashboard"');
+  });
+
+  it('brands Cognition alone with cognition routes', () => {
+    const html = renderToStaticMarkup(
+      <ProductProvider productId="cognition">
+        <AiAppsSidebar />
+      </ProductProvider>
+    );
+    expect(html).toContain('Cognition');
+    expect(html).toContain('href="/cognition/dashboard"');
+    expect(html).not.toContain('href="/perplexity/dashboard"');
+  });
+
+  it('exposes eight nav hrefs per product', () => {
+    expect(navHrefsFor('/perplexity')).toEqual([
+      '/perplexity/dashboard',
+      '/perplexity/price-book',
+      '/perplexity/plans',
+      '/perplexity/credits',
+      '/perplexity/sessions',
+      '/perplexity/quotes',
+      '/perplexity/billing',
+      '/perplexity/insights',
+    ]);
+    expect(navHrefsFor('/cognition')).toEqual([
+      '/cognition/dashboard',
+      '/cognition/price-book',
+      '/cognition/plans',
+      '/cognition/credits',
+      '/cognition/sessions',
+      '/cognition/quotes',
+      '/cognition/billing',
+      '/cognition/insights',
+    ]);
   });
 });

@@ -5,6 +5,11 @@ export type PrdSlug =
   | 'ai-applications'
   | 'personal-assistants';
 
+export type PrdDemoLink = {
+  label: string;
+  href: string;
+};
+
 export type PrdMeta = {
   slug: PrdSlug;
   vertical: string;
@@ -13,8 +18,10 @@ export type PrdMeta = {
   landingLabel: string;
   title: string;
   liveDemo?: boolean;
-  /** Dashboard href when liveDemo is true */
+  /** Dashboard href when liveDemo is true (single demo) */
   demoHref?: string;
+  /** Multiple live demos (e.g. Perplexity + Cognition) */
+  demoLinks?: readonly PrdDemoLink[];
 };
 
 export const PRDS: readonly PrdMeta[] = [
@@ -54,7 +61,10 @@ export const PRDS: readonly PrdMeta[] = [
     landingLabel: 'Perplexity & Cognition — AI Applications Monetization',
     title: 'Perplexity & Cognition — AI Applications Monetization PRD',
     liveDemo: true,
-    demoHref: '/ai-apps/dashboard',
+    demoLinks: [
+      { label: 'Open Perplexity Demo', href: '/perplexity/dashboard' },
+      { label: 'Open Cognition Demo', href: '/cognition/dashboard' },
+    ],
   },
   {
     slug: 'personal-assistants',

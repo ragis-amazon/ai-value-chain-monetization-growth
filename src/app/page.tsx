@@ -5,46 +5,64 @@ import { PRDS, type PrdSlug } from '@/lib/prds';
 import '@fontsource/roboto-mono/400.css';
 import './landing.css';
 
-const TOOLS = [
+type ToolChild = {
+  title: string;
+  href: string;
+};
+
+type Tool = {
+  id: string;
+  title: string;
+  status: 'live' | 'under_construction';
+  prdSlug: PrdSlug;
+  href?: string;
+  children?: readonly ToolChild[];
+};
+
+const TOOLS: readonly Tool[] = [
   {
     id: 'hyperscalers',
     title: 'Monetization for Hyperscalers',
-    status: 'under_construction' as const,
-    prdSlug: 'hyperscalers' as PrdSlug,
+    status: 'under_construction',
+    prdSlug: 'hyperscalers',
   },
   {
     id: 'inference',
     title: 'Monetization for Inference Platforms',
-    status: 'live' as const,
+    status: 'live',
     href: '/dashboard',
-    prdSlug: 'inference' as PrdSlug,
+    prdSlug: 'inference',
   },
   {
     id: 'frontier',
     title: 'Monetization for Frontier Models',
-    status: 'live' as const,
+    status: 'live',
     href: '/frontier/dashboard',
-    prdSlug: 'frontier-models' as PrdSlug,
+    prdSlug: 'frontier-models',
   },
   {
     id: 'applications',
     title: 'Monetization for AI Applications',
-    status: 'live' as const,
-    href: '/ai-apps/dashboard',
-    prdSlug: 'ai-applications' as PrdSlug,
+    status: 'live',
+    prdSlug: 'ai-applications',
+    children: [
+      { title: 'Perplexity', href: '/perplexity/dashboard' },
+      { title: 'Cognition', href: '/cognition/dashboard' },
+    ],
   },
   {
     id: 'agents',
     title: 'Monetization for Personal Assistants (B2B and B2C)',
-    status: 'under_construction' as const,
-    prdSlug: 'personal-assistants' as PrdSlug,
+    status: 'under_construction',
+    prdSlug: 'personal-assistants',
   },
-] as const;
+];
 
 const NAV_LINKS = [
   { label: 'Inference Platforms', href: '/dashboard' },
   { label: 'Frontier Models', href: '/frontier/dashboard' },
-  { label: 'AI Applications', href: '/ai-apps/dashboard' },
+  { label: 'Perplexity', href: '/perplexity/dashboard' },
+  { label: 'Cognition', href: '/cognition/dashboard' },
   { label: 'PRDs', href: '/prds/inference' },
   { label: 'Docs', href: '/docs' },
 ] as const;
@@ -117,8 +135,33 @@ export default function Home() {
         <ol className="sx-list" aria-label="Monetization tools across the AI Value Chain">
           {TOOLS.map((tool) => {
             const isLive = tool.status === 'live';
+            const hasChildren = Boolean(tool.children && tool.children.length > 0);
 
-            if (isLive && 'href' in tool && tool.href) {
+            if (hasChildren && isLive) {
+              return (
+                <li key={tool.id} className="sx-row sx-row-group">
+                  <div className="sx-row-main sx-row-group-head">
+                    <span className="sx-row-title">{tool.title}</span>
+                  </div>
+                  <ul className="sx-sublist" aria-label={`${tool.title} demos`}>
+                    {tool.children!.map((child) => (
+                      <li key={child.href} className="sx-subrow">
+                        <Link href={child.href} className="sx-row-main">
+                          <span className="sx-row-title">{child.title}</span>
+                          <span className="sx-row-meta">
+                            <StatusLabel live />
+                            <ArrowIcon />
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <PrdSubLink slug={tool.prdSlug} />
+                </li>
+              );
+            }
+
+            if (isLive && tool.href) {
               return (
                 <li key={tool.id} className="sx-row">
                   <Link href={tool.href} className="sx-row-main">
@@ -155,6 +198,8 @@ export default function Home() {
         <nav className="sx-footer-links" aria-label="Footer">
           <Link href="/dashboard">Dashboard</Link>
           <Link href="/frontier/dashboard">Frontier</Link>
+          <Link href="/perplexity/dashboard">Perplexity</Link>
+          <Link href="/cognition/dashboard">Cognition</Link>
           <Link href="/docs">Docs</Link>
           <Link href="/prds/inference">PRDs</Link>
         </nav>

@@ -247,6 +247,28 @@
   transform: translateY(-1px);
 }
 
+.landing-sx .sx-row-group-head {
+  padding-bottom: 0.35rem;
+}
+
+.landing-sx .sx-row-group-head .sx-row-title {
+  color: var(--sx-muted);
+}
+
+.landing-sx .sx-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.landing-sx .sx-subrow {
+  border-top: 1px solid var(--sx-divider);
+}
+
+.landing-sx .sx-subrow .sx-row-main {
+  padding-left: 1.75rem;
+}
+
 .landing-sx .sx-prd {
   display: block;
   padding: 0 1rem 0.95rem;

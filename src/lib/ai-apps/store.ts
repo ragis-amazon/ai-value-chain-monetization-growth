@@ -1,30 +1,17 @@
 'use client';
 
-import { create } from 'zustand';
+import { create, type StoreApi, type UseBoundStore } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type {
-  CompanyId,
-  HybridQuote,
-  ModelCogsRow,
-  QuoteStatus,
-  ToolMeter,
-} from './types';
-import {
-  MODEL_COGS,
-  SAMPLE_QUOTES,
-  TOOL_METERS,
-} from './data';
+import type { CompanyId, HybridQuote, ModelCogsRow, QuoteStatus, ToolMeter } from './types';
+import { MODEL_COGS, SAMPLE_QUOTES, TOOL_METERS } from './data';
 import { computeQuoteEconomics, type QuoteEconomics } from './pricing';
 
-interface AiAppsState {
+export interface AiAppsState {
   company: CompanyId;
-  setCompany: (c: CompanyId) => void;
-
   toolMeters: ToolMeter[];
   modelCogs: ModelCogsRow[];
   updateToolMeter: (id: string, listPrice: number, cogs?: number) => void;
   updateModelCogs: (id: string, patch: Partial<ModelCogsRow>) => void;
-
   quotes: HybridQuote[];
   activeQuoteId: string;
   setQuoteStatus: (id: string, status: QuoteStatus, condition?: string | null) => void;
@@ -34,96 +21,102 @@ interface AiAppsState {
     overageEstimateMonthly?: number
   ) => void;
   getQuoteEconomics: (id: string) => QuoteEconomics;
-
   overageSimRequest: number;
   setOverageSimRequest: (n: number) => void;
 }
 
-export const useAiAppsStore = create<AiAppsState>()(
-  persist(
-    (set, get) => ({
-      company: 'perplexity',
-      setCompany: (c) => {
-        const quotes = get().quotes;
-        const match = quotes.find((q) => q.company === c);
-        set({
-          company: c,
-          activeQuoteId: match?.id ?? get().activeQuoteId,
-        });
-      },
+export type AiAppsStore = UseBoundStore<StoreApi<AiAppsState>>;
 
-      toolMeters: TOOL_METERS.map((t) => ({ ...t })),
-      modelCogs: MODEL_COGS.map((m) => ({ ...m })),
+function cloneQuotes(company: CompanyId): HybridQuote[] {
+  return SAMPLE_QUOTES.filter((q) => q.company === company).map((q) => ({
+    ...q,
+    seats: q.seats.map((s) => ({ ...s })),
+  }));
+}
 
-      updateToolMeter: (id, listPrice, cogs) =>
-        set((s) => ({
-          toolMeters: s.toolMeters.map((t) =>
-            t.id === id ? { ...t, listPrice, cogs: cogs ?? t.cogs } : t
-          ),
-        })),
+export function createAiAppsStore(company: CompanyId, persistName: string): AiAppsStore {
+  const quotes = cloneQuotes(company);
+  const usageCogsRatio = company === 'perplexity' ? 0.34 : 0.39;
 
-      updateModelCogs: (id, patch) =>
-        set((s) => ({
-          modelCogs: s.modelCogs.map((m) => (m.id === id ? { ...m, ...patch } : m)),
-        })),
+  return create<AiAppsState>()(
+    persist(
+      (set, get) => ({
+        company,
+        toolMeters: TOOL_METERS.filter((t) => t.company === company).map((t) => ({ ...t })),
+        modelCogs: MODEL_COGS.filter((m) => m.company === company).map((m) => ({ ...m })),
 
-      quotes: SAMPLE_QUOTES.map((q) => ({
-        ...q,
-        seats: q.seats.map((s) => ({ ...s })),
-      })),
-      activeQuoteId: SAMPLE_QUOTES[0]!.id,
+        updateToolMeter: (id, listPrice, cogs) =>
+          set((s) => ({
+            toolMeters: s.toolMeters.map((t) =>
+              t.id === id ? { ...t, listPrice, cogs: cogs ?? t.cogs } : t
+            ),
+          })),
 
-      setQuoteStatus: (id, status, condition) =>
-        set((s) => ({
-          quotes: s.quotes.map((q) =>
-            q.id === id
-              ? {
-                  ...q,
-                  status,
-                  condition: condition !== undefined ? condition : q.condition,
-                }
-              : q
-          ),
-        })),
+        updateModelCogs: (id, patch) =>
+          set((s) => ({
+            modelCogs: s.modelCogs.map((m) => (m.id === id ? { ...m, ...patch } : m)),
+          })),
 
-      updateQuoteSeats: (id, seats, overageEstimateMonthly) =>
-        set((s) => ({
-          quotes: s.quotes.map((q) =>
-            q.id === id
-              ? {
-                  ...q,
-                  seats,
-                  overageEstimateMonthly:
-                    overageEstimateMonthly ?? q.overageEstimateMonthly,
-                }
-              : q
-          ),
-        })),
+        quotes,
+        activeQuoteId: quotes[0]?.id ?? '',
 
-      getQuoteEconomics: (id) => {
-        const q = get().quotes.find((x) => x.id === id) ?? get().quotes[0]!;
-        return computeQuoteEconomics({
-          seatLines: q.seats,
-          poolCommitMonthly: q.poolCommitMonthly,
-          overageEstimateMonthly: q.overageEstimateMonthly,
-          usageCogsRatio: q.company === 'perplexity' ? 0.34 : 0.39,
-          seatCogsRatio: 0.3,
-        });
-      },
+        setQuoteStatus: (id, status, condition) =>
+          set((s) => ({
+            quotes: s.quotes.map((q) =>
+              q.id === id
+                ? {
+                    ...q,
+                    status,
+                    condition: condition !== undefined ? condition : q.condition,
+                  }
+                : q
+            ),
+          })),
 
-      overageSimRequest: 100,
-      setOverageSimRequest: (n) => set({ overageSimRequest: n }),
-    }),
-    {
-      name: 'ai-apps-monetization-demo',
-      partialize: (s) => ({
-        company: s.company,
-        toolMeters: s.toolMeters,
-        modelCogs: s.modelCogs,
-        quotes: s.quotes,
-        activeQuoteId: s.activeQuoteId,
-        overageSimRequest: s.overageSimRequest,
+        updateQuoteSeats: (id, seats, overageEstimateMonthly) =>
+          set((s) => ({
+            quotes: s.quotes.map((q) =>
+              q.id === id
+                ? {
+                    ...q,
+                    seats,
+                    overageEstimateMonthly:
+                      overageEstimateMonthly ?? q.overageEstimateMonthly,
+                  }
+                : q
+            ),
+          })),
+
+        getQuoteEconomics: (id) => {
+          const q = get().quotes.find((x) => x.id === id) ?? get().quotes[0]!;
+          return computeQuoteEconomics({
+            seatLines: q.seats,
+            poolCommitMonthly: q.poolCommitMonthly,
+            overageEstimateMonthly: q.overageEstimateMonthly,
+            usageCogsRatio,
+            seatCogsRatio: 0.3,
+          });
+        },
+
+        overageSimRequest: 100,
+        setOverageSimRequest: (n) => set({ overageSimRequest: n }),
       }),
-    }
-  )
+      {
+        name: persistName,
+        partialize: (s) => ({
+          toolMeters: s.toolMeters,
+          modelCogs: s.modelCogs,
+          quotes: s.quotes,
+          activeQuoteId: s.activeQuoteId,
+          overageSimRequest: s.overageSimRequest,
+        }),
+      }
+    )
+  );
+}
+
+export const usePerplexityStore = createAiAppsStore(
+  'perplexity',
+  'perplexity-monetization-demo'
 );
+export const useCognitionStore = createAiAppsStore('cognition', 'cognition-monetization-demo');
