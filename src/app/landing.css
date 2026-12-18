@@ -1,0 +1,336 @@
+/* SpaceX careers–inspired landing (Ragi's Garage). Self-hosted D-DIN (SIL OFL). */
+
+@font-face {
+  font-family: 'D-DIN';
+  src: url('/fonts/D-DIN.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'D-DIN';
+  src: url('/fonts/D-DIN-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'D-DIN Condensed';
+  src: url('/fonts/D-DINCondensed.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'D-DIN Condensed';
+  src: url('/fonts/D-DINCondensed-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.landing-sx {
+  --sx-bg: #000000;
+  --sx-fg: #ffffff;
+  --sx-muted: #8b8b8b;
+  --sx-muted-2: #6a6a6a;
+  --sx-band: #1a1a1a;
+  --sx-divider: #222222;
+  --sx-hover: #111111;
+  --sx-border: #ffffff;
+  --sx-font: 'D-DIN Condensed', 'D-DIN', 'Arial Narrow', Arial, sans-serif;
+  --sx-font-display: 'D-DIN', 'D-DIN Condensed', Arial, sans-serif;
+  --sx-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  min-height: 100%;
+  background: var(--sx-bg);
+  color: var(--sx-fg);
+  font-family: var(--sx-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.landing-sx a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing-sx .sx-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--sx-divider);
+}
+
+.landing-sx .sx-wordmark {
+  font-family: var(--sx-font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.landing-sx .sx-nav-links {
+  display: none;
+  align-items: center;
+  gap: 1.35rem;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.landing-sx .sx-nav-links a:hover {
+  color: var(--sx-muted);
+}
+
+.landing-sx .sx-nav-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--sx-border);
+  padding: 0.45rem 0.7rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: transparent;
+  border-radius: 0;
+}
+
+.landing-sx .sx-nav-box:hover {
+  background: var(--sx-hover);
+}
+
+.landing-sx .sx-main {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 4rem;
+}
+
+.landing-sx .sx-eyebrow {
+  font-family: var(--sx-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+  margin-bottom: 1rem;
+}
+
+.landing-sx .sx-title {
+  font-family: var(--sx-font-display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.landing-sx .sx-sub {
+  margin-top: 1rem;
+  max-width: 40rem;
+  font-family: var(--sx-font-display);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: #cfcfcf;
+}
+
+.landing-sx .sx-lead {
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  max-width: 42rem;
+  font-family: var(--sx-font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+}
+
+.landing-sx .sx-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--sx-band);
+  padding: 0.7rem 1rem;
+  font-family: var(--sx-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sx-fg);
+}
+
+.landing-sx .sx-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--sx-divider);
+}
+
+.landing-sx .sx-row {
+  border-bottom: 1px solid var(--sx-divider);
+}
+
+.landing-sx .sx-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.05rem 1rem;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  cursor: default;
+}
+
+.landing-sx a.sx-row-main {
+  cursor: pointer;
+}
+
+.landing-sx a.sx-row-main:hover,
+.landing-sx a.sx-row-main:focus-visible {
+  background: var(--sx-hover);
+  outline: none;
+}
+
+.landing-sx .sx-row-title {
+  font-family: var(--sx-font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--sx-fg);
+}
+
+.landing-sx .sx-row-disabled .sx-row-title {
+  color: #7a7a7a;
+}
+
+.landing-sx .sx-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-shrink: 0;
+}
+
+.landing-sx .sx-status {
+  font-family: var(--sx-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.landing-sx .sx-status-live {
+  color: var(--sx-fg);
+}
+
+.landing-sx .sx-status-wip {
+  color: var(--sx-muted-2);
+}
+
+.landing-sx .sx-arrow {
+  display: inline-block;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--sx-muted);
+  transform: translateY(-1px);
+}
+
+.landing-sx .sx-prd {
+  display: block;
+  padding: 0 1rem 0.95rem;
+  font-family: var(--sx-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+}
+
+.landing-sx .sx-prd:hover,
+.landing-sx .sx-prd:focus-visible {
+  color: var(--sx-fg);
+  outline: none;
+}
+
+.landing-sx .sx-hint {
+  margin-top: 1.75rem;
+  font-family: var(--sx-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sx-muted-2);
+}
+
+.landing-sx .sx-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--sx-divider);
+  padding: 1.25rem 1.25rem 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.landing-sx .sx-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.25rem;
+  font-family: var(--sx-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+}
+
+.landing-sx .sx-footer-links a:hover {
+  color: var(--sx-fg);
+}
+
+.landing-sx .sx-copy {
+  font-family: var(--sx-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sx-muted-2);
+}
+
+@media (min-width: 768px) {
+  .landing-sx .sx-nav {
+    padding: 0.85rem 2rem;
+  }
+
+  .landing-sx .sx-nav-links {
+    display: flex;
+  }
+
+  .landing-sx .sx-main {
+    padding: 4rem 2rem 5rem;
+  }
+
+  .landing-sx .sx-footer {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .landing-sx .sx-row-title {
+    font-size: 1.05rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .landing-sx .sx-nav-links {
+    gap: 1.75rem;
+  }
+}

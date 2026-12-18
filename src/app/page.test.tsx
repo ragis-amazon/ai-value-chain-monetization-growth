@@ -17,34 +17,54 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('Monetization for AI Applications');
     expect(html).toContain('Monetization for Personal Assistants (B2B and B2C)');
     expect(html).toContain('ragis-garage.dev');
+    expect(html).toContain('Ragi');
+    expect(html).toContain('Garage');
+  });
+
+  it('uses SpaceX-careers list styling cues without Matrix theme', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('landing-sx');
+    expect(html).toContain('AI Value Chain');
+    expect(html).not.toContain('matrix-landing');
+    expect(html).not.toContain('MatrixRain');
+    expect(html).not.toContain('#00ff41');
+    expect(html).toContain('© 2026 Ragi');
   });
 
   it('links Inference and Frontier demos as Live', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('href="/dashboard"');
     expect(html).toContain('href="/frontier/dashboard"');
-    expect(html).toContain('[LIVE]');
-    expect(html).toContain('[UNDER CONSTRUCTION]');
-    // Two live rows + the footer prompt ("select a [LIVE] module…")
-    const liveBadges = html.split('[LIVE]').length - 1;
-    expect(liveBadges).toBe(3);
-    const dashboardLinks = html.split('href="/dashboard"').length - 1;
-    expect(dashboardLinks).toBe(1);
-    const frontierLinks = html.split('href="/frontier/dashboard"').length - 1;
-    expect(frontierLinks).toBe(1);
+    expect(html).toContain('LIVE');
+    expect(html).toContain('UNDER CONSTRUCTION');
+    // Status labels only (not bracketed Matrix badges)
+    expect(html).not.toContain('[LIVE]');
+    expect(html).not.toContain('[UNDER CONSTRUCTION]');
+    const liveLabels = html.split('>LIVE<').length - 1;
+    expect(liveLabels).toBe(2);
+    const wipLabels = html.split('>UNDER CONSTRUCTION<').length - 1;
+    expect(wipLabels).toBe(3);
   });
 
   it('links each vertical to its PRD under the row', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('href="/prds/hyperscalers"');
-    expect(html).toContain('[PRD] Nebius — Hyperscaler Monetization');
+    expect(html).toContain('Nebius — Hyperscaler Monetization');
     expect(html).toContain('href="/prds/inference"');
-    expect(html).toContain('[PRD] Baseten — Inference Platform Monetization');
+    expect(html).toContain('Baseten — Inference Platform Monetization');
     expect(html).toContain('href="/prds/frontier-models"');
-    expect(html).toContain('[PRD] SpaceXAI + GrokBot — Frontier Models Monetization');
+    expect(html).toContain('SpaceXAI + GrokBot — Frontier Models Monetization');
     expect(html).toContain('href="/prds/ai-applications"');
-    expect(html).toContain('[PRD] Perplexity &amp; Cognition — AI Applications Monetization');
+    expect(html).toContain('Perplexity &amp; Cognition — AI Applications Monetization');
     expect(html).toContain('href="/prds/personal-assistants"');
-    expect(html).toContain('[PRD] Instinct &amp; Muse — Personal Assistants Monetization');
+    expect(html).toContain('Instinct &amp; Muse — Personal Assistants Monetization');
+  });
+
+  it('exposes top nav and footer routes', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('Inference Platforms');
+    expect(html).toContain('Frontier Models');
+    expect(html).toContain('href="/docs"');
+    expect(html).toContain('Open Live Demo');
   });
 });
