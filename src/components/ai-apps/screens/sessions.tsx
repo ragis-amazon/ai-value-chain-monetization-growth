@@ -41,9 +41,10 @@ export function AiAppsSessionsScreen() {
             Sessions &amp; COGS Attribution
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Tokens, tools, sandbox blocks, ACUs —{' '}
-            <AiAppsHeaderWithTip label="ZDR-safe metadata only" tipKey="zdr" /> ·{' '}
-            {product.name}
+            {company === 'perplexity'
+              ? 'Tokens, search/tool calls, Comet agent actions — '
+              : 'Tokens, ACUs, Devin Review runs — '}
+            <AiAppsHeaderWithTip label="ZDR-safe metadata only" tipKey="zdr" /> · {product.name}
           </p>
         </div>
       </div>

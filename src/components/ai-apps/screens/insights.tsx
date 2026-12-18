@@ -20,7 +20,7 @@ import {
   buildHighGrowth,
   buildVolumeOpportunities,
   cohortCounts,
-  EXPERIMENTS,
+  experimentsFor,
   revenueByProduct,
 } from '@/lib/ai-apps/data';
 import { useProduct, useProductStore } from '@/components/ai-apps/product-provider';
@@ -28,7 +28,7 @@ import { formatPct, formatUsd, SHARE_OF_WALLET_THRESHOLD } from '@/lib/ai-apps/p
 
 type Section = 'product' | 'customer';
 
-function InsightsInner() {
+export function AiAppsInsightsInner() {
   const searchParams = useSearchParams();
   const urlSection: Section =
     searchParams.get('section') === 'customer' ? 'customer' : 'product';
@@ -47,6 +47,7 @@ function InsightsInner() {
   const accounts = accountsFor(company);
   const products = revenueByProduct(company);
   const cohorts = cohortCounts(company);
+  const experiments = experimentsFor(company);
   const cross = useMemo(() => buildCrossSellOpportunities(company), [company]);
   const volume = useMemo(() => buildVolumeOpportunities(company), [company]);
   const growth = useMemo(() => buildHighGrowth(company), [company]);
@@ -148,7 +149,7 @@ function InsightsInner() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {EXPERIMENTS.map((e) => (
+                  {experiments.map((e) => (
                     <TableRow key={e.id}>
                       <TableCell className="font-medium">{e.name}</TableCell>
                       <TableCell>{formatPct(e.conversion)}</TableCell>
@@ -317,7 +318,7 @@ function InsightsInner() {
 export function AiAppsInsightsScreen() {
   return (
     <Suspense fallback={<div className="p-8 text-sm text-gray-500">Loading insights…</div>}>
-      <InsightsInner />
+      <AiAppsInsightsInner />
     </Suspense>
   );
 }

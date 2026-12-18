@@ -156,6 +156,7 @@ export interface CrossSellOpp {
 
 export interface ExperimentVariant {
   id: string;
+  company: CompanyId;
   name: string;
   conversion: number;
   arpuLift: number;

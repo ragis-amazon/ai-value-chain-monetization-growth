@@ -2,7 +2,8 @@
 
 import { Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { AI_APPS_GLOSSARY, type AiAppsGlossaryKey } from '@/lib/ai-apps/glossary';
+import { getAiAppsTip, type AiAppsGlossaryKey } from '@/lib/ai-apps/glossary';
+import { useProduct } from '@/components/ai-apps/product-provider';
 import { cn } from '@/lib/utils';
 
 export function AiAppsInfoTip({
@@ -16,7 +17,8 @@ export function AiAppsInfoTip({
   className?: string;
   side?: 'top' | 'right' | 'bottom' | 'left';
 }) {
-  const content = text ?? (tipKey ? AI_APPS_GLOSSARY[tipKey] : undefined);
+  const product = useProduct();
+  const content = text ?? (tipKey ? getAiAppsTip(tipKey, product.id) : undefined);
   if (!content) return null;
   const label = tipKey ? `About ${tipKey.replace(/_/g, ' ')}` : 'More information';
 

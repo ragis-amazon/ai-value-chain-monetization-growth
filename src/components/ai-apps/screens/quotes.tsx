@@ -124,7 +124,7 @@ export function AiAppsQuotesScreen() {
                 <p className="font-bold">{formatPct(worked.gmWithoutRouting)} GM</p>
                 {worked.seatInvertedWithoutRouting && (
                   <p className="mt-1 text-xs text-red-800">
-                    Power-user COGS {formatUsd(worked.powerUserCogsWithout)} inverts a $40 seat
+                    Power-user COGS {formatUsd(worked.powerUserCogsWithout)} can invert a seat at list
                   </p>
                 )}
               </div>

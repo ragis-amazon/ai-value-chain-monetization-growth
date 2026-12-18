@@ -4,7 +4,7 @@
 
 import {
   BUDGET_TREES,
-  EXPERIMENTS,
+  experimentsFor,
   MODEL_COGS,
   QUOTA_ENVELOPES,
   SAMPLE_ACCOUNTS,
@@ -33,7 +33,7 @@ export const SESSIONS = SAMPLE_SESSIONS.filter((e) => e.company === COMPANY_ID);
 export const INVOICES = SAMPLE_INVOICES.filter((i) => i.company === COMPANY_ID);
 export const QUOTES = SAMPLE_QUOTES.filter((q) => q.company === COMPANY_ID);
 export const BUDGET_TREE = BUDGET_TREES.perplexity;
-export { EXPERIMENTS };
+export const EXPERIMENTS = experimentsFor(COMPANY_ID);
 
 export function accounts() {
   return accountsFor(COMPANY_ID);

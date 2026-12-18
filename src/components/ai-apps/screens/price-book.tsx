@@ -92,7 +92,10 @@ export function AiAppsPriceBookScreen() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">
-              <AiAppsHeaderWithTip label="Tools & meters" tipKey="sandbox_block" />
+              <AiAppsHeaderWithTip
+                label="Tools & meters"
+                tipKey={company === 'perplexity' ? 'sandbox_block' : 'tool_meters'}
+              />
             </CardTitle>
             <CardDescription>Edit list &amp; COGS — live GM</CardDescription>
           </CardHeader>

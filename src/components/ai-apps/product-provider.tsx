@@ -63,8 +63,17 @@ export function useProductStore<T>(selector?: (s: AiAppsState) => T): AiAppsStat
 
 export function useProductNav() {
   const product = useProduct();
-  return AI_APPS_PAGE_DEFS.map((p) => ({
-    ...p,
-    href: `${product.basePath}/${p.slug}`,
-  }));
+  return AI_APPS_PAGE_DEFS.map((p) => {
+    const name =
+      p.slug === 'credits'
+        ? product.id === 'perplexity'
+          ? 'Credits & Budgets'
+          : 'ACUs & Budgets'
+        : p.name;
+    return {
+      ...p,
+      name,
+      href: `${product.basePath}/${p.slug}`,
+    };
+  });
 }

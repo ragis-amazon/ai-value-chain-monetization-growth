@@ -790,7 +790,8 @@ export const SAMPLE_INVOICES: AiAppsInvoice[] = [
 
 export const EXPERIMENTS: ExperimentVariant[] = [
   {
-    id: 'exp-a',
+    id: 'exp-pplx-a',
+    company: 'perplexity',
     name: 'A · Soft throttle at 65% COGS envelope',
     conversion: 0.048,
     arpuLift: 0.12,
@@ -798,22 +799,55 @@ export const EXPERIMENTS: ExperimentVariant[] = [
     guardrail: 'pass',
   },
   {
-    id: 'exp-b',
-    name: 'B · Hard overage at API rates (no routing)',
+    id: 'exp-pplx-b',
+    company: 'perplexity',
+    name: 'B · Hard overage at Agent API rates (no routing)',
     conversion: 0.031,
     arpuLift: 0.22,
     gm: 0.61,
     guardrail: 'watch',
   },
   {
-    id: 'exp-c',
-    name: 'C · Route to Free SWE / Fast Search earlier',
+    id: 'exp-pplx-c',
+    company: 'perplexity',
+    name: 'C · Route to Fast Search / Sonar earlier',
+    conversion: 0.055,
+    arpuLift: 0.09,
+    gm: 0.84,
+    guardrail: 'pass',
+  },
+  {
+    id: 'exp-cog-a',
+    company: 'cognition',
+    name: 'A · Soft throttle at 65% COGS envelope',
+    conversion: 0.048,
+    arpuLift: 0.12,
+    gm: 0.81,
+    guardrail: 'pass',
+  },
+  {
+    id: 'exp-cog-b',
+    company: 'cognition',
+    name: 'B · Hard ACU overage at list (no routing)',
+    conversion: 0.031,
+    arpuLift: 0.22,
+    gm: 0.61,
+    guardrail: 'watch',
+  },
+  {
+    id: 'exp-cog-c',
+    company: 'cognition',
+    name: 'C · Route to Free SWE earlier',
     conversion: 0.055,
     arpuLift: 0.09,
     gm: 0.84,
     guardrail: 'pass',
   },
 ];
+
+export function experimentsFor(company: CompanyId): ExperimentVariant[] {
+  return EXPERIMENTS.filter((e) => e.company === company);
+}
 
 export function accountsFor(company: CompanyId): AiAppsAccount[] {
   return SAMPLE_ACCOUNTS.filter((a) => a.company === company);

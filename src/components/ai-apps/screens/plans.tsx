@@ -145,8 +145,9 @@ export function AiAppsPlansScreen() {
         <CardContent>
           {quotas.length === 0 ? (
             <p className="text-sm text-gray-500">
-              Perplexity uses credit pools more than opaque message quotas — see Max 10k credits and
-              Ent Hybrid packaging above.
+              {company === 'perplexity'
+                ? 'Credit pools drive entitlements more than opaque message quotas — see Max 10k credits and Ent Hybrid packaging above.'
+                : 'Quota envelopes and ACU pools define entitlements — see Windsurf Teams hybrid packaging above.'}
             </p>
           ) : (
             <Table>

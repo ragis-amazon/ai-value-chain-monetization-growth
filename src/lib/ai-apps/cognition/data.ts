@@ -4,7 +4,7 @@
 
 import {
   BUDGET_TREES,
-  EXPERIMENTS,
+  experimentsFor,
   MODEL_COGS,
   QUOTA_ENVELOPES,
   REPO_RULES,
@@ -35,7 +35,7 @@ export const INVOICES = SAMPLE_INVOICES.filter((i) => i.company === COMPANY_ID);
 export const QUOTES = SAMPLE_QUOTES.filter((q) => q.company === COMPANY_ID);
 export const BUDGET_TREE = BUDGET_TREES.cognition;
 export const REPO_BILLING_RULES = REPO_RULES;
-export { EXPERIMENTS };
+export const EXPERIMENTS = experimentsFor(COMPANY_ID);
 
 export function accounts() {
   return accountsFor(COMPANY_ID);
