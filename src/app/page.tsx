@@ -1,13 +1,14 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { PRDS, type PrdSlug } from '@/lib/prds';
+import type { PrdSlug } from '@/lib/prds';
 import { ValueChainDiagram } from '@/components/landing/value-chain-diagram';
 import '@fontsource/roboto-mono/400.css';
 import './landing.css';
 
-type ToolChild = {
-  title: string;
+type DemoLink = {
+  label: string;
   href: string;
 };
 
@@ -16,8 +17,7 @@ type Tool = {
   title: string;
   status: 'live' | 'under_construction';
   prdSlug: PrdSlug;
-  href?: string;
-  children?: readonly ToolChild[];
+  demos: readonly DemoLink[];
 };
 
 const TOOLS: readonly Tool[] = [
@@ -26,30 +26,30 @@ const TOOLS: readonly Tool[] = [
     title: 'Monetization for Hyperscalers',
     status: 'live',
     prdSlug: 'hyperscalers',
-    children: [{ title: 'Nebius', href: '/nebius/dashboard' }],
+    demos: [{ label: 'Nebius Demo', href: '/nebius/dashboard' }],
   },
   {
     id: 'inference',
     title: 'Monetization for Inference Platforms',
     status: 'live',
-    href: '/dashboard',
     prdSlug: 'inference',
+    demos: [{ label: 'Demo', href: '/dashboard' }],
   },
   {
     id: 'frontier',
     title: 'Monetization for Frontier Models',
     status: 'live',
-    href: '/frontier/dashboard',
     prdSlug: 'frontier-models',
+    demos: [{ label: 'Demo', href: '/frontier/dashboard' }],
   },
   {
     id: 'applications',
     title: 'Monetization for AI Applications',
     status: 'live',
     prdSlug: 'ai-applications',
-    children: [
-      { title: 'Perplexity', href: '/perplexity/dashboard' },
-      { title: 'Cognition', href: '/cognition/dashboard' },
+    demos: [
+      { label: 'Perplexity Demo', href: '/perplexity/dashboard' },
+      { label: 'Cognition Demo', href: '/cognition/dashboard' },
     ],
   },
   {
@@ -57,6 +57,7 @@ const TOOLS: readonly Tool[] = [
     title: 'Monetization for Personal Assistants (B2B and B2C)',
     status: 'under_construction',
     prdSlug: 'personal-assistants',
+    demos: [],
   },
 ];
 
@@ -70,27 +71,25 @@ const NAV_LINKS = [
   { label: 'Docs', href: '/docs' },
 ] as const;
 
-function PrdSubLink({ slug }: { slug: PrdSlug }) {
-  const prd = PRDS.find((p) => p.slug === slug)!;
+function ActionPill({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
   return (
-    <Link href={`/prds/${slug}`} className="sx-prd">
-      PRD · {prd.landingLabel}
+    <Link href={href} className="sx-pill">
+      {children}
+      <span aria-hidden>↗</span>
     </Link>
   );
 }
 
-function StatusLabel({ live }: { live: boolean }) {
+function DimPill({ children }: { children: ReactNode }) {
   return (
-    <span className={`sx-status ${live ? 'sx-status-live' : 'sx-status-wip'}`}>
-      {live ? 'LIVE' : 'UNDER CONSTRUCTION'}
-    </span>
-  );
-}
-
-function ArrowIcon() {
-  return (
-    <span className="sx-arrow" aria-hidden>
-      ↗
+    <span className="sx-pill sx-pill-dim" aria-disabled="true">
+      {children}
     </span>
   );
 }
@@ -130,73 +129,51 @@ export default function Home() {
           to metering and invoicing.
         </p>
 
-        <div className="sx-section-bar" role="presentation">
-          <span>AI Value Chain</span>
-          <span>{TOOLS.length} modules</span>
-        </div>
+        <section className="sx-section" aria-labelledby="sx-chain-heading">
+          <div className="sx-section-bar" role="presentation">
+            <span id="sx-chain-heading">AI Value Chain</span>
+          </div>
+          <ValueChainDiagram />
+        </section>
 
-        <ValueChainDiagram />
+        <div className="sx-section-break" aria-hidden />
 
-        <ol className="sx-list" aria-label="Monetization tools across the AI Value Chain">
-          {TOOLS.map((tool) => {
-            const isLive = tool.status === 'live';
-            const hasChildren = Boolean(tool.children && tool.children.length > 0);
+        <section className="sx-section sx-section-tools" aria-labelledby="sx-tools-heading">
+          <div className="sx-section-bar" role="presentation">
+            <span id="sx-tools-heading">Pricing, Monetization and GTM Tool</span>
+            <span>{TOOLS.length} modules</span>
+          </div>
 
-            if (hasChildren && isLive) {
+          <ol className="sx-list" aria-label="Pricing, monetization and GTM tools">
+            {TOOLS.map((tool) => {
+              const isLive = tool.status === 'live';
               return (
-                <li key={tool.id} className="sx-row sx-row-group">
-                  <div className="sx-row-main sx-row-group-head">
+                <li
+                  key={tool.id}
+                  className={`sx-row${isLive ? '' : ' sx-row-disabled'}`}
+                >
+                  <div className="sx-row-main">
                     <span className="sx-row-title">{tool.title}</span>
-                  </div>
-                  <ul className="sx-sublist" aria-label={`${tool.title} demos`}>
-                    {tool.children!.map((child) => (
-                      <li key={child.href} className="sx-subrow">
-                        <Link href={child.href} className="sx-row-main">
-                          <span className="sx-row-title">{child.title}</span>
-                          <span className="sx-row-meta">
-                            <StatusLabel live />
-                            <ArrowIcon />
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  <PrdSubLink slug={tool.prdSlug} />
-                </li>
-              );
-            }
-
-            if (isLive && tool.href) {
-              return (
-                <li key={tool.id} className="sx-row">
-                  <Link href={tool.href} className="sx-row-main">
-                    <span className="sx-row-title">{tool.title}</span>
-                    <span className="sx-row-meta">
-                      <StatusLabel live />
-                      <ArrowIcon />
+                    <span className="sx-row-actions">
+                      <ActionPill href={`/prds/${tool.prdSlug}`}>PRD</ActionPill>
+                      {isLive
+                        ? tool.demos.map((demo) => (
+                            <ActionPill key={demo.href} href={demo.href}>
+                              {demo.label}
+                            </ActionPill>
+                          ))
+                        : (
+                            <DimPill>Under Construction</DimPill>
+                          )}
                     </span>
-                  </Link>
-                  <PrdSubLink slug={tool.prdSlug} />
+                  </div>
                 </li>
               );
-            }
+            })}
+          </ol>
+        </section>
 
-            return (
-              <li key={tool.id} className="sx-row sx-row-disabled">
-                <div className="sx-row-main" aria-disabled="true">
-                  <span className="sx-row-title">{tool.title}</span>
-                  <span className="sx-row-meta">
-                    <StatusLabel live={false} />
-                    <ArrowIcon />
-                  </span>
-                </div>
-                <PrdSubLink slug={tool.prdSlug} />
-              </li>
-            );
-          })}
-        </ol>
-
-        <p className="sx-hint">Select a LIVE module to continue</p>
+        <p className="sx-hint">Select a demo or PRD to continue</p>
       </main>
 
       <footer className="sx-footer">

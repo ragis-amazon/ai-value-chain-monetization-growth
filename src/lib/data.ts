@@ -690,7 +690,7 @@ export const DEMO_STEPS: DemoStep[] = [
   },
   {
     id: 'step-4',
-    title: 'New Product Launch',
+    title: 'New Product Launch (GTM)',
     description: 'Design pricing for a new product, package it into plans, and publish SKUs to the Price Book and Quotes.',
     route: '/product-launch',
     duration: '1:15',
@@ -1164,7 +1164,7 @@ export function buildProductCatalog(prices: Price[], batchEnabled: boolean): Cat
     });
   });
 
-  // SKUs published from New Product Launch (non-batch)
+  // SKUs published from New Product Launch (GTM) (non-batch)
   const launchPrices = prices.filter((p) => p.dimensions?.source === 'product_launch');
   launchPrices.forEach((p) => {
     catalog.push({

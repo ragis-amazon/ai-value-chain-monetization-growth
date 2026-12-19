@@ -451,11 +451,11 @@ export const ASSISTANT_TOPICS: AssistantTopic[] = [
     id: 'product-launch',
     title: 'Launch a new product',
     href: '/product-launch',
-    ctaLabel: 'Open New Product Launch',
+    ctaLabel: 'Open New Product Launch (GTM)',
     answer:
-      'New Product Launch walks a SKU from definition through pricing, packaging, rollout, GTM, and Publish to Price Book.',
+      'New Product Launch (GTM) walks a SKU from definition through pricing, packaging, rollout, GTM, and Publish to Price Book.',
     steps: [
-      'Open New Product Launch; pick a preset (e.g. Batch) or click New launch.',
+      'Open New Product Launch (GTM); pick a preset (e.g. Batch) or click New launch.',
       'Work the stage tabs: 1. Product definition → 2. Pricing model → 3. Packaging.',
       'Fill 4. Rollout (alpha/beta/GA dates) and 5. GTM, then 6. Success metrics.',
       'Complete checklist items, then click Publish to Price Book.',

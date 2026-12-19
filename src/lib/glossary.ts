@@ -148,7 +148,7 @@ export const GLOSSARY = {
   account: 'Spend-control scope covering the whole customer account.',
   api_key: 'API key attribution dimension for fine-grained usage ownership.',
 
-  // ── New Product Launch (generic) ────────────────────────────────
+  // ── New Product Launch (GTM) (generic) ────────────────────────────────
   active_launch: 'Which product launch workspace is currently open. Switch among presets or custom launches.',
   launch_name: 'Display name of the new product being monetized.',
   launch_status: 'Lifecycle stage of the launch: draft, alpha, beta, or GA.',

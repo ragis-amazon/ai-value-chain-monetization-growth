@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const PORT = 3017;
+const PORT = 3027;
 const BASE = `http://127.0.0.1:${PORT}`;
 const SIZES = [
   { name: '1440x900', width: 1440, height: 900 },
@@ -17,7 +17,16 @@ async function waitForServer(url, attempts = 60) {
   for (let i = 0; i < attempts; i++) {
     try {
       const res = await fetch(url);
-      if (res.ok || res.status === 200) return;
+      if (res.ok || res.status === 200) {
+        // Ensure landing CSS is reachable (avoid stale next process on the port)
+        const html = await res.text();
+        const cssMatch = html.match(/\/_next\/static\/chunks\/[^"]+\.css/g) || [];
+        for (const href of cssMatch) {
+          const cssRes = await fetch(new URL(href, url).href);
+          if (!cssRes.ok) throw new Error(`CSS ${href} -> ${cssRes.status}`);
+        }
+        return;
+      }
     } catch {
       /* retry */
     }
@@ -56,30 +65,28 @@ try {
     const metrics = await page.evaluate(() => {
       const root = document.documentElement;
       const landing = document.querySelector('.landing-sx');
-      const prevOverflow = landing ? landing.style.overflow : '';
-      if (landing) landing.style.overflow = 'visible';
-      // Force reflow after unlocking overflow so clipped content can expand
-      void root.offsetHeight;
-      const contentBottom = landing
-        ? Math.ceil(landing.getBoundingClientRect().bottom + window.scrollY)
-        : root.scrollHeight;
-      const footer = document.querySelector('.sx-footer');
-      const footerBottom = footer
-        ? Math.ceil(footer.getBoundingClientRect().bottom + window.scrollY)
-        : contentBottom;
-      if (landing) landing.style.overflow = prevOverflow;
+      const main = document.querySelector('.sx-main');
+      const list = document.querySelector('.sx-list');
+      const cols = document.querySelector('.sx-chain-cols');
+      const bg = landing ? getComputedStyle(landing).backgroundColor : '';
+      const colsDir = cols ? getComputedStyle(cols).flexDirection : '';
       return {
         scrollHeight: root.scrollHeight,
         clientHeight: root.clientHeight,
         innerHeight: window.innerHeight,
         bodyScrollHeight: document.body.scrollHeight,
-        contentBottom,
-        footerBottom,
+        mainOverflow: main ? main.scrollHeight - main.clientHeight : null,
+        listOverflow: list ? list.scrollHeight - list.clientHeight : null,
+        bg,
+        colsDir,
       };
     });
     const fits =
       metrics.scrollHeight <= metrics.innerHeight + 1 &&
-      metrics.footerBottom <= metrics.innerHeight + 1;
+      (metrics.mainOverflow ?? 0) <= 0 &&
+      (metrics.listOverflow ?? 0) <= 0 &&
+      metrics.bg === 'rgb(0, 0, 0)' &&
+      metrics.colsDir === 'row';
     const shot = `/opt/cursor/artifacts/landing-fit-${size.name}.png`;
     await page.screenshot({ path: shot, fullPage: false });
     results.push({ ...size, ...metrics, fits, shot });

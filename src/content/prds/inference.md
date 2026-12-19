@@ -11,7 +11,7 @@
 - places the platform in the Ragi's Garage "AI Value Chain" framing;
 - renames the requirements to match the shipped screens: **Pricing & Margin Manager**, **Custom Quotes (CPQ)** with per-SKU margin-floor caps, and **Products & Customer Insights** split into Product Insights and Customer Insights;
 - adds **Sales Opportunities** (cross-sell and share-of-wallet volume growth), **High revenue growth customers**, **Customer cohorts**, the dashboard **Sales Opportunities highlight**, and the **Moneti** monetization copilot;
-- adds site-wide contextual help (InfoTip glossary), the client **Onboarding** workspace, and the New Product Launch workspace;
+- adds site-wide contextual help (InfoTip glossary), the client **Onboarding** workspace, and the New Product Launch (GTM) workspace;
 - adds a shipped-status column to the requirements and replaces the demo plan with a tour of the shipped v2 demo.
 
 The interactive Batch Inference calculator and the verified Dec 12 Baseten list prices are kept from the original spec.
@@ -84,7 +84,7 @@ Baseten sells through two motions on its pricing page. There are no named plan t
 | Role responsibility | Where the platform covers it |
 |---|---|
 | Own pricing and packaging across inference, training, sandboxes, Grid | Unified catalog, price book and plans (Modules A, B); Pricing & Margin Manager |
-| Price token inference, dedicated, reserved capacity, new workloads | Multi-dimension meters and rate cards; reserved capacity contracts; New Product Launch (A, C, E) |
+| Price token inference, dedicated, reserved capacity, new workloads | Multi-dimension meters and rate cards; reserved capacity contracts; New Product Launch (GTM) (A, C, E) |
 | Understand costs, GPU utilization and margins with eng and finance | COGS per meter; Costs, Product Margin and Customer Margin tabs; margin guardrails in quotes (D, G) |
 | Test pricing with research and usage data | Price simulator, pricing and packaging experiments, WTP research in Product Insights (G) |
 | Credits, commitments, discounts, overages, billing transparency | Credit ledger, commits, discount settings and floors, real-time spend (C, F) |
@@ -129,7 +129,7 @@ Baseten sells through two motions on its pricing page. There are no named plan t
 | Deal desk | Approve non-standard terms, protect margin | Approval queue, discount settings, margin floors |
 | Pricing team / admin | Own list prices, costs, floors and discount policy | Pricing & Margin Manager |
 | Finance / RevOps | Accurate billing, rev rec, collections | Invoice runs, ledger, NetSuite sync, audit log |
-| PM / pricing team | Design, simulate, launch and measure pricing | New Product Launch, Price Book, Product Insights |
+| PM / pricing team | Design, simulate, launch and measure pricing | New Product Launch (GTM), Price Book, Product Insights |
 | Customer success | Grow accounts and catch contraction | Customer cohorts, lifecycle view, high-growth list |
 | Moneti user (any of the above) | Ask questions in plain language | "Who are our best cross-sell opportunities?", "What should I pitch to Helix Health?" |
 
@@ -176,7 +176,7 @@ Priorities: P0 is the MVP and demo, P1 is needed for production, P2 is a later d
 |---|---|---|---|
 | P0 | Plan builder | Proposed: Pay-as-you-go, Pro (prepaid), Enterprise (contract). Each plan has included features, limits and price modifiers | Live: Plans & Packaging in Price Book (illustrative plans) |
 | P0 | Entitlement service | Runtime checks for model access, GPU types, rate limits, regions, concurrency, support SLA, SSO | Live (simulated): plan entitlements shown; runtime enforcement not prototyped |
-| P0 | Add-ons | Priority compute, Batch, extra regions, premium support, attached to plans or contracts | Live: packaging step in New Product Launch |
+| P0 | Add-ons | Priority compute, Batch, extra regions, premium support, attached to plans or contracts | Live: packaging step in New Product Launch (GTM) |
 | P1 | Bundles | e.g., Grid + Model APIs pool, or Training + Dedicated fine-tune-to-serve bundle | Live: Product Bundles in Price Book |
 | P1 | Plan change engine | Upgrades, downgrades and proration; usage history kept | Live: Plan Change in Usage & Billing |
 | P2 | Packaging experiments | Show plan variants to cohorts; measure conversion and ARPU | Live: Packaging Experiments in Product Insights (bundle vs à la carte, freemium tier test) |
@@ -325,7 +325,7 @@ Suggested question chips cover the first three insight questions plus "How do I 
 | Area | What shipped |
 |---|---|
 | Client onboarding (`/onboarding`) | Readiness score, time to first invoice, remaining steps; inference pricing templates; price list CSV import with column mapping, validation and preview; customers and contracts CSV import with dedupe; shadow billing; sales readiness (quote playbook, sandbox quote exercise); self-serve to first invoice; usage sources, test event validator and live event stream |
-| New Product Launch (`/product-launch`) | Generic launch workspace with presets for Batch Inference, Fine-tuning Jobs and Dedicated Reserved Capacity: product definition and value metric, pricing model design with live margin, packaging integration and entitlements, rollout plan, grandfathering, GTM plan, success metrics and guardrails, readiness checklist. `/launch-batch` redirects here. |
+| New Product Launch (GTM) (`/product-launch`) | Generic launch workspace with presets for Batch Inference, Fine-tuning Jobs and Dedicated Reserved Capacity: product definition and value metric, pricing model design with live margin, packaging integration and entitlements, rollout plan, grandfathering, GTM plan, success metrics and guardrails, readiness checklist. `/launch-batch` redirects here. |
 | Walkthrough (`/walkthrough`) | Executive walkthrough (~3 min) covering the dashboard with opportunities and Moneti, the MegaCorp $500K deal, deal desk approval, contract → usage → commit drawdown, invoice, Pricing & Margin Manager, Products & Customer Insights, and next priorities including expansion from Customer Insights. A floating demo guide steps through the app. |
 | Docs (`/docs`) | Concepts, formulas and how-tos for every screen, including Pricing & Margin Manager tabs, CPQ approval rules, billing, capacity, launch stages, the insights page and the AI value chain roadmap |
 | Contextual help | InfoTip hover glossary on columns, metrics, tiles and form fields site-wide |
@@ -385,7 +385,7 @@ Suggested question chips cover the first three insight questions plus "How do I 
 
 ## 5. Use case: launching Batch Inference for Model APIs
 
-The feature: Model APIs Batch. Customers upload a JSONL file of requests to any supported Model API, results come back within a set completion window, and they pay a lower per-token rate. Baseten fills the load with its spare GPU capacity. In the demo this launch is one preset in the **New Product Launch** workspace, alongside Fine-tuning Jobs and Dedicated Reserved Capacity.
+The feature: Model APIs Batch. Customers upload a JSONL file of requests to any supported Model API, results come back within a set completion window, and they pay a lower per-token rate. Baseten fills the load with its spare GPU capacity. In the demo this launch is one preset in the **New Product Launch (GTM)** workspace, alongside Fine-tuning Jobs and Dedicated Reserved Capacity.
 
 ### 5.1 Why this feature over the alternatives
 
@@ -539,7 +539,7 @@ The live demo is at [ragisgarage.dev](https://www.ragisgarage.dev). "Monetizatio
 | 8 | Capacity & Controls | `/capacity` | Reserved GPU capacity, utilization, burst billing, spend controls, attribution and chargeback, real-time aggregates |
 | 9 | Products & Customer Insights | `/insights`, `/analytics` | Product Insights and Customer Insights (Sales Opportunities, High revenue growth customers, Customer cohorts, customer margin, reserved utilization, breakeven) |
 | 10 | Integrations | `/integrations` | Salesforce opportunities, ASC 606 revenue recognition and NetSuite journal, marketplace offers and billing, partner and startup programs |
-| 11 | New Product Launch | `/product-launch` | Launch workspace with Batch, Fine-tuning and Reserved Capacity presets |
+| 11 | New Product Launch (GTM) | `/product-launch` | Launch workspace with Batch, Fine-tuning and Reserved Capacity presets |
 | 12 | Walkthrough and Docs | `/walkthrough`, `/docs` | Executive walkthrough, floating demo guide, documentation and glossary |
 
 ### 6.2 Demo script (about 6 minutes)
@@ -552,7 +552,7 @@ The live demo is at [ragisgarage.dev](https://www.ragisgarage.dev). "Monetizatio
 | 1:45 | Pricing & Margin Manager | List prices and change log, approval thresholds and discount floors, costs, margin waterfall, discount distribution by SKU. |
 | 2:30 | Enterprise quote | AE builds the MegaCorp $500K deal. A line discount is capped at the SKU's margin floor (L4: about 13% max at a 35% floor); a discount above threshold triggers deal desk; approve with a comment. |
 | 3:30 | Contract to bill | Signed quote creates the contract; usage events stream in; commit draws down; invoice shows each line's source. |
-| 4:15 | Launch a product | PM opens the Batch Inference preset in New Product Launch, sets price modifier and margin floor, packages into plans, publishes; dashboard shows launch metrics. |
+| 4:15 | Launch a product | PM opens the Batch Inference preset in New Product Launch (GTM), sets price modifier and margin floor, packages into plans, publishes; dashboard shows launch metrics. |
 | 5:00 | Customer Insights | See more → Sales Opportunities; cross-sell matrix, share-of-wallet headroom, high revenue growth with sparklines, NRR heatmap and lifecycle groups. |
 | 5:45 | Close | One system: a change made once applies everywhere, from GTM to billing. |
 

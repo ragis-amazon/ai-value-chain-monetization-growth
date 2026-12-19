@@ -80,7 +80,7 @@ interface StoreState {
   addOns: AddOn[];
   batchEnabled: boolean;
 
-  // New Product Launch workspace
+  // New Product Launch (GTM) workspace
   productLaunches: ProductLaunch[];
   activeLaunchId: string | null;
   

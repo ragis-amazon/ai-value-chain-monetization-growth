@@ -8,6 +8,7 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('Welcome to Ragi');
     expect(html).toContain('world');
     expect(html).toContain('AI Value Chain');
+    expect(html).toContain('Pricing, Monetization and GTM Tool');
     expect(html).toContain('GTM');
     expect(html).toContain('billing');
     expect(html).toContain('One product');
@@ -25,56 +26,46 @@ describe("Ragi's Garage landing page", () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('landing-sx');
     expect(html).toContain('AI Value Chain');
+    expect(html).toContain('sx-section-break');
     expect(html).not.toContain('matrix-landing');
     expect(html).not.toContain('MatrixRain');
     expect(html).not.toContain('#00ff41');
     expect(html).toContain('© 2026 Ragi');
   });
 
-  it('links Nebius, Inference, Frontier, Perplexity, and Cognition demos as Live', () => {
+  it('exposes prominent PRD and demo action pills', () => {
     const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('sx-pill');
+    expect(html).toContain('href="/prds/hyperscalers"');
+    expect(html).toContain('href="/prds/inference"');
+    expect(html).toContain('href="/prds/frontier-models"');
+    expect(html).toContain('href="/prds/ai-applications"');
+    expect(html).toContain('href="/prds/personal-assistants"');
     expect(html).toContain('href="/nebius/dashboard"');
     expect(html).toContain('href="/dashboard"');
     expect(html).toContain('href="/frontier/dashboard"');
     expect(html).toContain('href="/perplexity/dashboard"');
     expect(html).toContain('href="/cognition/dashboard"');
     expect(html).not.toContain('href="/ai-apps/dashboard"');
-    expect(html).toContain('LIVE');
-    expect(html).toContain('UNDER CONSTRUCTION');
+    expect(html).toContain('Nebius Demo');
+    expect(html).toContain('Perplexity Demo');
+    expect(html).toContain('Cognition Demo');
+    expect(html).toContain('>PRD<');
+    expect(html).toContain('>Demo<');
+    expect(html).toContain('Under Construction');
+    expect(html).not.toContain('PRD ·');
+    expect(html).not.toContain('>LIVE<');
     expect(html).not.toContain('[LIVE]');
     expect(html).not.toContain('[UNDER CONSTRUCTION]');
-    // Nebius + Inference + Frontier + Perplexity + Cognition = 5 LIVE labels
-    const liveLabels = html.split('>LIVE<').length - 1;
-    expect(liveLabels).toBe(5);
-    const wipLabels = html.split('>UNDER CONSTRUCTION<').length - 1;
-    expect(wipLabels).toBe(1);
   });
 
-  it('shows Nebius as a LIVE sub-row under Hyperscalers', () => {
+  it('keeps personal-assistants demo inactive while PRD stays linked', () => {
     const html = renderToStaticMarkup(<Home />);
-    expect(html).toContain('>Nebius<');
-    expect(html).toContain('sx-sublist');
-    expect(html).toContain('sx-subrow');
-  });
-
-  it('shows Perplexity and Cognition as separate LIVE sub-rows under AI Applications', () => {
-    const html = renderToStaticMarkup(<Home />);
-    expect(html).toContain('>Perplexity<');
-    expect(html).toContain('>Cognition<');
-  });
-
-  it('links each vertical to its PRD under the row', () => {
-    const html = renderToStaticMarkup(<Home />);
-    expect(html).toContain('href="/prds/hyperscalers"');
-    expect(html).toContain('Nebius — Hyperscaler Monetization');
-    expect(html).toContain('href="/prds/inference"');
-    expect(html).toContain('Baseten — Inference Platform Monetization');
-    expect(html).toContain('href="/prds/frontier-models"');
-    expect(html).toContain('SpaceXAI + GrokBot — Frontier Models Monetization');
-    expect(html).toContain('href="/prds/ai-applications"');
-    expect(html).toContain('Perplexity &amp; Cognition — AI Applications Monetization');
-    expect(html).toContain('href="/prds/personal-assistants"');
-    expect(html).toContain('Instinct &amp; Muse — Personal Assistants Monetization');
+    expect(html).toContain('sx-pill-dim');
+    expect(html).toContain('Under Construction');
+    const agentsBlock = html.split('Personal Assistants')[1] ?? '';
+    expect(agentsBlock).toContain('href="/prds/personal-assistants"');
+    expect(agentsBlock).toContain('sx-pill-dim');
   });
 
   it('exposes top nav and footer routes', () => {
@@ -122,4 +113,3 @@ describe("Ragi's Garage landing page", () => {
     );
   });
 });
-
