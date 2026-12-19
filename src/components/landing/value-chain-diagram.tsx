@@ -1,9 +1,20 @@
+import Link from 'next/link';
 import {
   VALUE_CHAIN_BREAKDOWN_HREF,
   VALUE_CHAIN_LAYERS,
 } from '@/lib/value-chain';
 
-export function ValueChainDiagram() {
+type Props = {
+  /** When true, omit product list (summary diagram on /value-chain). */
+  summaryOnly?: boolean;
+  /** Hide the footnote link (e.g. already on the breakdown page). */
+  hideBreakdownLink?: boolean;
+};
+
+export function ValueChainDiagram({
+  summaryOnly = false,
+  hideBreakdownLink = false,
+}: Props) {
   return (
     <section className="sx-chain" aria-label="AI value chain price diagram">
       <div className="sx-chain-cols">
@@ -18,28 +29,30 @@ export function ValueChainDiagram() {
               <h2 className="sx-chain-label">{layer.shortLabel}</h2>
               <p className="sx-chain-metric">{layer.metric}</p>
               <p className="sx-chain-headline">{layer.headline}</p>
-              <ul className="sx-chain-products">
-                {layer.products.map((p) => (
-                  <li key={p.id}>
-                    <span>{p.shortLabel}</span>
-                    <span className="sx-chain-price">{p.priceLabel}</span>
-                  </li>
-                ))}
-              </ul>
+              {!summaryOnly ? (
+                <ul className="sx-chain-products">
+                  {layer.products.map((p) => (
+                    <li key={p.id}>
+                      <span>{p.shortLabel}</span>
+                      <span className="sx-chain-price">{p.priceLabel}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </article>
           </div>
         ))}
       </div>
-      <p className="sx-chain-note">
-        Avg. public list prices, checked Dec 18, 2026 ·{' '}
-        <a
-          href={VALUE_CHAIN_BREAKDOWN_HREF}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Full breakdown ↗
-        </a>
-      </p>
+      {!hideBreakdownLink ? (
+        <p className="sx-chain-note">
+          Avg. public list prices, checked Dec 18, 2026 ·{' '}
+          <Link href={VALUE_CHAIN_BREAKDOWN_HREF}>Full breakdown ↗</Link>
+        </p>
+      ) : (
+        <p className="sx-chain-note">
+          Avg. public list prices, checked Dec 18, 2026
+        </p>
+      )}
     </section>
   );
 }

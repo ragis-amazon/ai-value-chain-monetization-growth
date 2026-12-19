@@ -16,7 +16,8 @@ type Tool = {
   id: string;
   title: string;
   status: 'live' | 'under_construction';
-  prdSlug: PrdSlug;
+  /** When set, PRD is a live cyan link; when omitted, PRD is a dim Under Construction pill. */
+  prdSlug?: PrdSlug;
   demos: readonly DemoLink[];
 };
 
@@ -33,14 +34,14 @@ const TOOLS: readonly Tool[] = [
     title: 'Monetization for Inference Platforms',
     status: 'live',
     prdSlug: 'inference',
-    demos: [{ label: 'Demo', href: '/dashboard' }],
+    demos: [{ label: 'Baseten Demo', href: '/dashboard' }],
   },
   {
     id: 'frontier',
     title: 'Monetization for Frontier Models',
     status: 'live',
     prdSlug: 'frontier-models',
-    demos: [{ label: 'Demo', href: '/frontier/dashboard' }],
+    demos: [{ label: 'SpaceXAI + GrokBot Demo', href: '/frontier/dashboard' }],
   },
   {
     id: 'applications',
@@ -59,9 +60,16 @@ const TOOLS: readonly Tool[] = [
     prdSlug: 'personal-assistants',
     demos: [],
   },
+  {
+    id: 'physical-ai',
+    title: 'Monetization for Physical AI',
+    status: 'under_construction',
+    demos: [],
+  },
 ];
 
 const NAV_LINKS = [
+  { label: 'Value Chain', href: '/value-chain' },
   { label: 'Nebius', href: '/nebius/dashboard' },
   { label: 'Inference Platforms', href: '/dashboard' },
   { label: 'Frontier Models', href: '/frontier/dashboard' },
@@ -155,7 +163,11 @@ export default function Home() {
                   <div className="sx-row-main">
                     <span className="sx-row-title">{tool.title}</span>
                     <span className="sx-row-actions">
-                      <ActionPill href={`/prds/${tool.prdSlug}`}>PRD</ActionPill>
+                      {tool.prdSlug ? (
+                        <ActionPill href={`/prds/${tool.prdSlug}`}>PRD</ActionPill>
+                      ) : (
+                        <DimPill>Under Construction</DimPill>
+                      )}
                       {isLive
                         ? tool.demos.map((demo) => (
                             <ActionPill key={demo.href} href={demo.href}>
@@ -178,6 +190,7 @@ export default function Home() {
 
       <footer className="sx-footer">
         <nav className="sx-footer-links" aria-label="Footer">
+          <Link href="/value-chain">Value Chain</Link>
           <Link href="/nebius/dashboard">Nebius</Link>
           <Link href="/dashboard">Dashboard</Link>
           <Link href="/frontier/dashboard">Frontier</Link>

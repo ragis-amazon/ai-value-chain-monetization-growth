@@ -25,4 +25,13 @@ describe('Sidebar mobile nav', () => {
     expect(html).toContain('Dashboard');
     expect(html).toContain('Pricing &amp; Margin Manager');
   });
+
+  it('keeps New Product Launch (GTM) on one line in a wider rail', () => {
+    const html = renderToStaticMarkup(<Sidebar />);
+    expect(html).toContain('New Product Launch (GTM)');
+    expect(html).toContain('w-72');
+    expect(html).toContain('whitespace-nowrap');
+    expect(html).not.toContain('break-words');
+  });
 });
+

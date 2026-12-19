@@ -3,12 +3,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import Home from './page';
 
 describe("Ragi's Garage landing page", () => {
-  it('renders welcome copy and five value-chain tools', () => {
+  it('renders welcome copy and six monetization tool rows', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('Welcome to Ragi');
     expect(html).toContain('world');
     expect(html).toContain('AI Value Chain');
     expect(html).toContain('Pricing, Monetization and GTM Tool');
+    expect(html).toContain('6 modules');
     expect(html).toContain('GTM');
     expect(html).toContain('billing');
     expect(html).toContain('One product');
@@ -17,6 +18,7 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('Monetization for Frontier Models');
     expect(html).toContain('Monetization for AI Applications');
     expect(html).toContain('Monetization for Personal Assistants (B2B and B2C)');
+    expect(html).toContain('Monetization for Physical AI');
     expect(html).toContain('ragis-garage.dev');
     expect(html).toContain('Ragi');
     expect(html).toContain('Garage');
@@ -48,10 +50,11 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('href="/cognition/dashboard"');
     expect(html).not.toContain('href="/ai-apps/dashboard"');
     expect(html).toContain('Nebius Demo');
+    expect(html).toContain('Baseten Demo');
+    expect(html).toContain('SpaceXAI + GrokBot Demo');
     expect(html).toContain('Perplexity Demo');
     expect(html).toContain('Cognition Demo');
     expect(html).toContain('>PRD<');
-    expect(html).toContain('>Demo<');
     expect(html).toContain('Under Construction');
     expect(html).not.toContain('PRD ·');
     expect(html).not.toContain('>LIVE<');
@@ -63,9 +66,21 @@ describe("Ragi's Garage landing page", () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('sx-pill-dim');
     expect(html).toContain('Under Construction');
-    const agentsBlock = html.split('Personal Assistants')[1] ?? '';
+    const agentsBlock = html.split('Personal Assistants')[1]?.split('Physical AI')[0] ?? '';
     expect(agentsBlock).toContain('href="/prds/personal-assistants"');
     expect(agentsBlock).toContain('sx-pill-dim');
+  });
+
+  it('shows Physical AI with dim PRD and demo pills and no links', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('Monetization for Physical AI');
+    const physicalIdx = html.indexOf('Monetization for Physical AI');
+    const rowStart = html.lastIndexOf('sx-row-disabled', physicalIdx);
+    expect(rowStart).toBeGreaterThan(-1);
+    const physicalRow = html.slice(rowStart, physicalIdx + 500);
+    const dimCount = physicalRow.split('sx-pill-dim').length - 1;
+    expect(dimCount).toBe(2);
+    expect(physicalRow).not.toContain('href="/prds/');
   });
 
   it('exposes top nav and footer routes', () => {
@@ -108,8 +123,14 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('$5');
     expect(html).toContain('Avg. public list prices, checked Dec 18, 2026');
     expect(html).toContain('Full breakdown');
-    expect(html).toContain(
-      'href="https://cursor.com/canvas/store-be168d1e-995d-40a6-a818-dd09467e3cd1/c9041304-49bd-48f8-84ba-15fced2a72ce"'
-    );
+    expect(html).toContain('href="/value-chain"');
+    expect(html).not.toContain('cursor.com/canvas');
+  });
+
+  it('exposes Value Chain in the primary nav', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('>Value Chain<');
+    expect(html).toContain('href="/value-chain"');
   });
 });
+

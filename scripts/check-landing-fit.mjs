@@ -95,6 +95,11 @@ try {
   await browser.close();
 } finally {
   server.kill('SIGTERM');
+  try {
+    server.kill('SIGKILL');
+  } catch {
+    /* already gone */
+  }
 }
 
 writeFileSync(
@@ -110,3 +115,4 @@ if (failed.length) {
   process.exit(1);
 }
 console.log('NO-SCROLL CHECK PASSED');
+process.exit(0);

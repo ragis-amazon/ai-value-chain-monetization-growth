@@ -1,12 +1,14 @@
 /**
- * AI value-chain public list averages for the landing diagram.
+ * AI value-chain public list averages for the landing diagram + helpers for /value-chain.
  * Source of truth: checked Dec 18, 2026 (unweighted means across named providers).
  */
 
+import type { PriceValue, ResearchProduct } from './value-chain-data';
+
 export const VALUE_CHAIN_CHECKED = '2026-12-18';
 
-export const VALUE_CHAIN_BREAKDOWN_HREF =
-  'https://cursor.com/canvas/store-be168d1e-995d-40a6-a818-dd09467e3cd1/c9041304-49bd-48f8-84ba-15fced2a72ce';
+/** Internal full breakdown page (same-tab). */
+export const VALUE_CHAIN_BREAKDOWN_HREF = '/value-chain';
 
 export type ValueChainProduct = {
   id: string;
@@ -78,3 +80,38 @@ export const VALUE_CHAIN_TEST_ANCHORS = {
   pplxPro: 17,
   chatgptPlus: 20,
 } as const;
+
+/** First http(s) URL in a source string (sources may include parenthetical notes). */
+export function extractSourceHref(source: string): string {
+  const match = source.match(/https?:\/\/[^\s)]+/);
+  return match ? match[0] : source;
+}
+
+export function formatPriceValue(value: PriceValue): string {
+  if (typeof value !== 'number') {
+    return `${formatScalar(value[0])} / ${formatScalar(value[1])}`;
+  }
+  return formatScalar(value);
+}
+
+function formatScalar(n: number): string {
+  if (Object.is(n, -0) || n === 0) return '$0';
+  const abs = Math.abs(n);
+  if (abs >= 100) return `$${n.toFixed(0)}`;
+  if (abs >= 10) return `$${trimZeros(n.toFixed(2))}`;
+  if (abs >= 1) return `$${trimZeros(n.toFixed(3))}`;
+  if (abs >= 0.01) return `$${trimZeros(n.toFixed(3))}`;
+  return `$${trimZeros(n.toFixed(4))}`;
+}
+
+function trimZeros(s: string): string {
+  return s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+}
+
+/** Average or display string from research product — never invent. */
+export function formatProductAverage(product: ResearchProduct): string {
+  if (product.avgPricePerUnit == null) {
+    return product.display ?? 'not public';
+  }
+  return formatScalar(product.avgPricePerUnit);
+}
