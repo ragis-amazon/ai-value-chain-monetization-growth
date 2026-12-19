@@ -104,7 +104,7 @@ function DimPill({ children }: { children: ReactNode }) {
 
 export default function Home() {
   return (
-    <div className="landing-sx flex min-h-full flex-col md:h-[100dvh] md:max-h-[100dvh] md:overflow-hidden">
+    <div className="landing-sx flex min-h-[100dvh] flex-col">
       <header className="sx-nav">
         <Link href="/" className="sx-wordmark">
           Ragi&apos;s Garage
@@ -158,6 +158,7 @@ export default function Home() {
               return (
                 <li
                   key={tool.id}
+                  data-row={tool.id}
                   className={`sx-row${isLive ? '' : ' sx-row-disabled'}`}
                 >
                   <div className="sx-row-main">
