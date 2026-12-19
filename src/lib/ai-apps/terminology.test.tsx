@@ -21,8 +21,8 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(`section=${mockSection}`),
 }));
 
-const PERPLEXITY_FORBIDDEN = [/\bDevin\b/, /\bACUs?\b/i, /\bWindsurf\b/];
-const COGNITION_FORBIDDEN = [/\bSonar\b/, /\bComet\b/, /\bPerplexity\b/];
+const PERPLEXITY_FORBIDDEN = [/\bDevin\b/, /\bACUs?\b/i, /\bWindsurf\b/, /\bNebius\b/];
+const COGNITION_FORBIDDEN = [/\bSonar\b/, /\bComet\b/, /\bPerplexity\b/, /\bNebius\b/];
 
 function renderShell(productId: ProductId): string {
   return renderToStaticMarkup(

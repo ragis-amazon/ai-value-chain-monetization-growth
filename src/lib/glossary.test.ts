@@ -32,7 +32,8 @@ describe('glossary', () => {
         !f.includes(`${join('src', 'app', 'frontier')}`) &&
         !f.includes(`${join('src', 'app', 'ai-apps')}`) &&
         !f.includes(`${join('src', 'app', 'perplexity')}`) &&
-        !f.includes(`${join('src', 'app', 'cognition')}`)
+        !f.includes(`${join('src', 'app', 'cognition')}`) &&
+        !f.includes(`${join('src', 'app', 'nebius')}`)
     );
     const used = new Set<string>();
     const tipKeyRe = /tipKey=["']([a-z0-9_]+)["']/g;

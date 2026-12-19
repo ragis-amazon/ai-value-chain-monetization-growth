@@ -31,8 +31,9 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('© 2026 Ragi');
   });
 
-  it('links Inference, Frontier, Perplexity, and Cognition demos as Live', () => {
+  it('links Nebius, Inference, Frontier, Perplexity, and Cognition demos as Live', () => {
     const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('href="/nebius/dashboard"');
     expect(html).toContain('href="/dashboard"');
     expect(html).toContain('href="/frontier/dashboard"');
     expect(html).toContain('href="/perplexity/dashboard"');
@@ -42,19 +43,24 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('UNDER CONSTRUCTION');
     expect(html).not.toContain('[LIVE]');
     expect(html).not.toContain('[UNDER CONSTRUCTION]');
-    // Inference + Frontier + Perplexity + Cognition = 4 LIVE labels
+    // Nebius + Inference + Frontier + Perplexity + Cognition = 5 LIVE labels
     const liveLabels = html.split('>LIVE<').length - 1;
-    expect(liveLabels).toBe(4);
+    expect(liveLabels).toBe(5);
     const wipLabels = html.split('>UNDER CONSTRUCTION<').length - 1;
-    expect(wipLabels).toBe(2);
+    expect(wipLabels).toBe(1);
+  });
+
+  it('shows Nebius as a LIVE sub-row under Hyperscalers', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('>Nebius<');
+    expect(html).toContain('sx-sublist');
+    expect(html).toContain('sx-subrow');
   });
 
   it('shows Perplexity and Cognition as separate LIVE sub-rows under AI Applications', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('>Perplexity<');
     expect(html).toContain('>Cognition<');
-    expect(html).toContain('sx-sublist');
-    expect(html).toContain('sx-subrow');
   });
 
   it('links each vertical to its PRD under the row', () => {

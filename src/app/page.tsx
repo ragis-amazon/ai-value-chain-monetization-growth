@@ -23,8 +23,9 @@ const TOOLS: readonly Tool[] = [
   {
     id: 'hyperscalers',
     title: 'Monetization for Hyperscalers',
-    status: 'under_construction',
+    status: 'live',
     prdSlug: 'hyperscalers',
+    children: [{ title: 'Nebius', href: '/nebius/dashboard' }],
   },
   {
     id: 'inference',
@@ -59,6 +60,7 @@ const TOOLS: readonly Tool[] = [
 ];
 
 const NAV_LINKS = [
+  { label: 'Nebius', href: '/nebius/dashboard' },
   { label: 'Inference Platforms', href: '/dashboard' },
   { label: 'Frontier Models', href: '/frontier/dashboard' },
   { label: 'Perplexity', href: '/perplexity/dashboard' },
@@ -196,6 +198,7 @@ export default function Home() {
 
       <footer className="sx-footer">
         <nav className="sx-footer-links" aria-label="Footer">
+          <Link href="/nebius/dashboard">Nebius</Link>
           <Link href="/dashboard">Dashboard</Link>
           <Link href="/frontier/dashboard">Frontier</Link>
           <Link href="/perplexity/dashboard">Perplexity</Link>

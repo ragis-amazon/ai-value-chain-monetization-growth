@@ -32,6 +32,8 @@ export const PRDS: readonly PrdMeta[] = [
     badge: 'Hyperscalers · Nebius',
     landingLabel: 'Nebius — Hyperscaler Monetization',
     title: 'Nebius — Hyperscaler Monetization PRD',
+    liveDemo: true,
+    demoLinks: [{ label: 'Open Nebius Demo', href: '/nebius/dashboard' }],
   },
   {
     slug: 'inference',
