@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { PRDS, type PrdSlug } from '@/lib/prds';
+import { ValueChainDiagram } from '@/components/landing/value-chain-diagram';
 import '@fontsource/roboto-mono/400.css';
 import './landing.css';
 
@@ -96,7 +97,7 @@ function ArrowIcon() {
 
 export default function Home() {
   return (
-    <div className="landing-sx flex min-h-full flex-col">
+    <div className="landing-sx flex min-h-full flex-col md:h-[100dvh] md:max-h-[100dvh] md:overflow-hidden">
       <header className="sx-nav">
         <Link href="/" className="sx-wordmark">
           Ragi&apos;s Garage
@@ -133,6 +134,8 @@ export default function Home() {
           <span>AI Value Chain</span>
           <span>{TOOLS.length} modules</span>
         </div>
+
+        <ValueChainDiagram />
 
         <ol className="sx-list" aria-label="Monetization tools across the AI Value Chain">
           {TOOLS.map((tool) => {

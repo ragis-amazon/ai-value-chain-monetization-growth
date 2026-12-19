@@ -84,4 +84,42 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('href="/docs"');
     expect(html).toContain('Open Live Demo');
   });
+
+  it('renders the AI value chain diagram with three layers and list prices', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('HYPERSCALERS / NEOCLOUDS');
+    expect(html).toContain('INFERENCE PLATFORMS');
+    expect(html).toContain('AI APPLICATIONS');
+    expect(html).toContain('GPU-hour');
+    expect(html).toContain('1M tokens');
+    expect(html).toContain('seat-month');
+    expect(html).toContain('H100 ~$7.90/GPU-hr');
+    expect(html).toContain('H100 on-demand');
+    expect(html).toContain('$7.90');
+    expect(html).toContain('H200 on-demand');
+    expect(html).toContain('$8.53');
+    expect(html).toContain('B200 on-demand');
+    expect(html).toContain('$11.20');
+    expect(html).toContain('H100 spot');
+    expect(html).toContain('$3.11');
+    expect(html).toContain('DeepSeek input');
+    expect(html).toContain('$0.30');
+    expect(html).toContain('DeepSeek output');
+    expect(html).toContain('$1.20');
+    expect(html).toContain('Dedicated H100');
+    expect(html).toContain('$6.66');
+    expect(html).toContain('Entry plan ~$21/mo');
+    expect(html).toContain('Perplexity Pro');
+    expect(html).toContain('$17/mo');
+    expect(html).toContain('Ent Pro seat');
+    expect(html).toContain('$40');
+    expect(html).toContain('Search API /1K');
+    expect(html).toContain('$5');
+    expect(html).toContain('Avg. public list prices, checked Dec 18, 2026');
+    expect(html).toContain('Full breakdown');
+    expect(html).toContain(
+      'href="https://cursor.com/canvas/store-be168d1e-995d-40a6-a818-dd09467e3cd1/c9041304-49bd-48f8-84ba-15fced2a72ce"'
+    );
+  });
 });
+
