@@ -4,11 +4,18 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { PrdSlug } from '@/lib/prds';
 import { ValueChainDiagram } from '@/components/landing/value-chain-diagram';
+import {
+  trackDemoOpened,
+  trackPrdOpened,
+  trackValueChainOpened,
+} from '@/lib/analytics/events';
+import { demoOpenedPayload, prdOpenedPayload } from '@/lib/analytics/landing-tracking';
 import '@fontsource/roboto-mono/400.css';
 import './landing.css';
 
 type DemoLink = {
   label: string;
+  company: string;
   href: string;
 };
 
@@ -18,6 +25,8 @@ type Tool = {
   status: 'live' | 'under_construction';
   /** When set, PRD is a live cyan link; when omitted, PRD is a dim Under Construction pill. */
   prdSlug?: PrdSlug;
+  /** Company label for prd_opened analytics */
+  prdCompany?: string;
   demos: readonly DemoLink[];
 };
 
@@ -27,30 +36,40 @@ const TOOLS: readonly Tool[] = [
     title: 'Monetization for Hyperscalers',
     status: 'live',
     prdSlug: 'hyperscalers',
-    demos: [{ label: 'Nebius Demo', href: '/nebius/dashboard' }],
+    prdCompany: 'Nebius',
+    demos: [{ label: 'Nebius Demo', company: 'Nebius', href: '/nebius/dashboard' }],
   },
   {
     id: 'inference',
     title: 'Monetization for Inference Platforms',
     status: 'live',
     prdSlug: 'inference',
-    demos: [{ label: 'Baseten Demo', href: '/dashboard' }],
+    prdCompany: 'Baseten',
+    demos: [{ label: 'Baseten Demo', company: 'Baseten', href: '/dashboard' }],
   },
   {
     id: 'frontier',
     title: 'Monetization for Frontier Models',
     status: 'live',
     prdSlug: 'frontier-models',
-    demos: [{ label: 'SpaceXAI + GrokBot Demo', href: '/frontier/dashboard' }],
+    prdCompany: 'SpaceXAI + GrokBot',
+    demos: [
+      {
+        label: 'SpaceXAI + GrokBot Demo',
+        company: 'SpaceXAI + GrokBot',
+        href: '/frontier/dashboard',
+      },
+    ],
   },
   {
     id: 'applications',
     title: 'Monetization for AI Applications',
     status: 'live',
     prdSlug: 'ai-applications',
+    prdCompany: 'Perplexity & Cognition',
     demos: [
-      { label: 'Perplexity Demo', href: '/perplexity/dashboard' },
-      { label: 'Cognition Demo', href: '/cognition/dashboard' },
+      { label: 'Perplexity Demo', company: 'Perplexity', href: '/perplexity/dashboard' },
+      { label: 'Cognition Demo', company: 'Cognition', href: '/cognition/dashboard' },
     ],
   },
   {
@@ -58,6 +77,7 @@ const TOOLS: readonly Tool[] = [
     title: 'Monetization for Personal Assistants (B2B and B2C)',
     status: 'under_construction',
     prdSlug: 'personal-assistants',
+    prdCompany: 'Instinct & Muse',
     demos: [],
   },
   {
@@ -82,12 +102,14 @@ const NAV_LINKS = [
 function ActionPill({
   href,
   children,
+  onNavigate,
 }: {
   href: string;
   children: ReactNode;
+  onNavigate?: () => void;
 }) {
   return (
-    <Link href={href} className="sx-pill">
+    <Link href={href} className="sx-pill" onClick={onNavigate}>
       {children}
       <span aria-hidden>↗</span>
     </Link>
@@ -111,7 +133,15 @@ export default function Home() {
         </Link>
         <nav className="sx-nav-links" aria-label="Primary">
           {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href}>
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={
+                link.href === '/value-chain'
+                  ? () => trackValueChainOpened({ href: '/value-chain' })
+                  : undefined
+              }
+            >
               {link.label}
             </Link>
           ))}
@@ -165,13 +195,33 @@ export default function Home() {
                     <span className="sx-row-title">{tool.title}</span>
                     <span className="sx-row-actions">
                       {tool.prdSlug ? (
-                        <ActionPill href={`/prds/${tool.prdSlug}`}>PRD</ActionPill>
+                        <ActionPill
+                          href={`/prds/${tool.prdSlug}`}
+                          onNavigate={() =>
+                            trackPrdOpened(
+                              prdOpenedPayload({
+                                id: tool.id,
+                                title: tool.title,
+                                prdSlug: tool.prdSlug!,
+                                prdCompany: tool.prdCompany,
+                              })
+                            )
+                          }
+                        >
+                          PRD
+                        </ActionPill>
                       ) : (
                         <DimPill>Under Construction</DimPill>
                       )}
                       {isLive
                         ? tool.demos.map((demo) => (
-                            <ActionPill key={demo.href} href={demo.href}>
+                            <ActionPill
+                              key={demo.href}
+                              href={demo.href}
+                              onNavigate={() =>
+                                trackDemoOpened(demoOpenedPayload(tool.id, demo))
+                              }
+                            >
                               {demo.label}
                             </ActionPill>
                           ))
@@ -191,7 +241,12 @@ export default function Home() {
 
       <footer className="sx-footer">
         <nav className="sx-footer-links" aria-label="Footer">
-          <Link href="/value-chain">Value Chain</Link>
+          <Link
+            href="/value-chain"
+            onClick={() => trackValueChainOpened({ href: '/value-chain' })}
+          >
+            Value Chain
+          </Link>
           <Link href="/nebius/dashboard">Nebius</Link>
           <Link href="/dashboard">Dashboard</Link>
           <Link href="/frontier/dashboard">Frontier</Link>

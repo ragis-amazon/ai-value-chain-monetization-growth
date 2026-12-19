@@ -12,6 +12,7 @@ import {
   buildAssistantReply,
   type AssistantReply,
 } from '@/lib/nebius/assistant';
+import { trackMonetiMessageSent } from '@/lib/analytics/events';
 import { ChevronDown, ChevronUp, MessageCircle, RotateCcw, Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -96,6 +97,7 @@ export function NebiusMoneti() {
   function ask(question: string) {
     const q = question.trim();
     if (!q) return;
+    trackMonetiMessageSent('Nebius');
     const reply = buildAssistantReply(q);
     setTurns((prev) => [
       ...prev,

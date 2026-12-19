@@ -12,6 +12,7 @@ import {
   buildAssistantReply,
   type AssistantReply,
 } from '@/lib/frontier/assistant';
+import { trackMonetiMessageSent } from '@/lib/analytics/events';
 import { ChevronDown, ChevronUp, MessageCircle, RotateCcw, Send } from 'lucide-react';
 
 interface ChatTurn {
@@ -98,6 +99,7 @@ export function FrontierMoneti() {
   function ask(question: string) {
     const q = question.trim();
     if (!q) return;
+    trackMonetiMessageSent('SpaceXAI + GrokBot');
     const reply = buildAssistantReply(q);
     setTurns((prev) => [
       ...prev,

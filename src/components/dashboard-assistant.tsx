@@ -12,6 +12,7 @@ import {
   buildAssistantReply,
   type AssistantReply,
 } from '@/lib/assistant';
+import { trackMonetiMessageSent } from '@/lib/analytics/events';
 import { ChevronDown, ChevronUp, MessageCircle, RotateCcw, Send } from 'lucide-react';
 
 interface ChatTurn {
@@ -99,6 +100,7 @@ export function DashboardAssistant() {
   const ask = (question: string) => {
     const q = question.trim();
     if (!q) return;
+    trackMonetiMessageSent('Baseten');
     const reply = buildAssistantReply(q);
     scrollTokenRef.current += 1;
     setTurns((prev) => {

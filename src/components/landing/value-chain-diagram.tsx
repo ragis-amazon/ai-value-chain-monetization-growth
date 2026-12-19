@@ -1,8 +1,11 @@
+'use client';
+
 import Link from 'next/link';
 import {
   VALUE_CHAIN_BREAKDOWN_HREF,
   VALUE_CHAIN_LAYERS,
 } from '@/lib/value-chain';
+import { trackValueChainOpened } from '@/lib/analytics/events';
 
 type Props = {
   /** When true, omit product list (summary diagram on /value-chain). */
@@ -46,7 +49,12 @@ export function ValueChainDiagram({
       {!hideBreakdownLink ? (
         <p className="sx-chain-note">
           Avg. public list prices, checked Dec 18, 2026 ·{' '}
-          <Link href={VALUE_CHAIN_BREAKDOWN_HREF}>Full breakdown ↗</Link>
+          <Link
+            href={VALUE_CHAIN_BREAKDOWN_HREF}
+            onClick={() => trackValueChainOpened({ href: VALUE_CHAIN_BREAKDOWN_HREF })}
+          >
+            Full breakdown ↗
+          </Link>
         </p>
       ) : (
         <p className="sx-chain-note">

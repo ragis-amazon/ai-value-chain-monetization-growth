@@ -13,6 +13,7 @@ import {
   type AssistantReply,
 } from '@/lib/ai-apps/assistant';
 import { useProduct } from '@/components/ai-apps/product-provider';
+import { trackMonetiMessageSent } from '@/lib/analytics/events';
 import { ChevronDown, ChevronUp, MessageCircle, RotateCcw, Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -130,6 +131,7 @@ export function AiAppsMoneti() {
   function ask(question: string) {
     const q = question.trim();
     if (!q) return;
+    trackMonetiMessageSent(product.name);
     const reply = buildAssistantReply(q, product.id);
     setTurns((prev) => [
       ...prev,
