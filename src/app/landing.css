@@ -65,6 +65,10 @@ body:has(.landing-sx) {
   --sx-sub: clamp(0.7rem, 0.85vh + 0.35rem, 0.88rem);
   --sx-lead: clamp(0.65rem, 0.75vh + 0.3rem, 0.82rem);
   --sx-bar: clamp(0.52rem, 0.55vh + 0.28rem, 0.65rem);
+  /* Landing section headlines: larger/bolder than bar meta; ~14–17px at desktop */
+  --sx-section-title: clamp(0.78rem, 0.9vh + 0.42rem, 1.05rem);
+  /* ~48–64px above section headlines at ~900px-tall / 1440-wide; shrinks on short viewports */
+  --sx-section-top: clamp(1.5rem, 5vh + 0.75rem, 4rem);
   --sx-chain-label: clamp(0.55rem, 0.55vh + 0.28rem, 0.7rem);
   --sx-chain-metric: clamp(0.5rem, 0.45vh + 0.26rem, 0.62rem);
   --sx-chain-headline: clamp(0.9rem, 1.35vh + 0.35rem, 1.15rem);
@@ -73,8 +77,8 @@ body:has(.landing-sx) {
   --sx-row-title: clamp(0.85rem, 1.05vh + 0.35rem, 1.05rem); /* ~14–17px */
   --sx-pill: clamp(0.75rem, 0.7vh + 0.35rem, 0.8125rem); /* ≥ 12px */
   --sx-row-pad-y: clamp(0.28rem, 0.7vh, 0.55rem);
-  --sx-col-pad: clamp(0.4rem, 0.85vh, 0.7rem);
-  --sx-section-gap: clamp(0.75rem, 2vh, 1.5rem);
+  --sx-col-pad: clamp(0.5rem, 1vh, 0.85rem);
+  --sx-section-gap: clamp(1.25rem, 3.5vh, 2.5rem);
   --sx-row-min: clamp(2.15rem, 4.2vh, 3rem);
 
   min-height: 100dvh;
@@ -220,18 +224,53 @@ body:has(.landing-sx) {
   flex-shrink: 0;
 }
 
-.landing-sx .sx-section-break {
-  margin-top: var(--sx-section-gap);
-  padding-top: 0;
-  border-top: 1px solid #4a4a4a;
+/* Home landing only (.sx-main): more space + bright D-DIN section headlines */
+.landing-sx .sx-main .sx-section-bar {
+  margin-top: var(--sx-section-top);
+  padding: clamp(0.4rem, 0.75vh, 0.55rem) 0.85rem;
+  color: inherit;
+}
+
+.landing-sx .sx-section-title {
+  font-family: var(--sx-font-display);
+  font-weight: 700;
+  font-size: var(--sx-section-title);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.landing-sx .sx-section-meta {
+  font-family: var(--sx-mono);
+  font-weight: 400;
+  font-size: var(--sx-bar);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
   flex-shrink: 0;
 }
 
-.landing-sx .sx-section-tools .sx-section-bar {
-  margin-top: clamp(0.55rem, 1vh, 0.85rem);
+.landing-sx .sx-section-break {
+  margin-top: var(--sx-section-gap);
+  padding-top: 0;
+  border-top: 1px solid #3a3a3a;
+  flex-shrink: 0;
+}
+
+.landing-sx .sx-main .sx-section-tools .sx-section-bar {
+  /* Space after the divider so the second headline still has ~48–64px above it */
+  margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
 }
 
 /* —— Value chain diagram —— */
+.landing-sx .sx-main .sx-chain {
+  margin-top: clamp(0.55rem, 1.2vh, 0.9rem);
+  margin-bottom: 0;
+  padding: clamp(0.2rem, 0.6vh, 0.45rem) 0 clamp(0.35rem, 0.8vh, 0.6rem);
+  flex-shrink: 0;
+}
+
 .landing-sx .sx-chain {
   margin-top: clamp(0.3rem, 0.7vh, 0.5rem);
   margin-bottom: 0;
@@ -498,6 +537,14 @@ body:has(.landing-sx) {
   }
 
   .landing-sx .sx-section-break {
+    margin-top: 2rem;
+  }
+
+  .landing-sx .sx-main .sx-section-bar {
+    margin-top: 2rem;
+  }
+
+  .landing-sx .sx-main .sx-section-tools .sx-section-bar {
     margin-top: 1.5rem;
   }
 }

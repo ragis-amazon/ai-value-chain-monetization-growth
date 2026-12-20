@@ -35,6 +35,20 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('© 2026 Ragi');
   });
 
+  it('marks the two section headlines for bright D-DIN titles and dim meta', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('sx-section-title');
+    expect(html).toContain('sx-section-meta');
+    expect(html).toContain('6 modules');
+    expect(html).toMatch(
+      /<(span)[^>]*id="sx-chain-heading"[^>]*class="[^"]*sx-section-title[^"]*"[^>]*>\s*AI Value Chain/
+    );
+    expect(html).toMatch(
+      /<(span)[^>]*id="sx-tools-heading"[^>]*class="[^"]*sx-section-title[^"]*"[^>]*>\s*Pricing, Monetization and GTM Tool/
+    );
+    expect(html).toMatch(/class="[^"]*sx-section-meta[^"]*"[^>]*>\s*6 modules/);
+  });
+
   it('exposes prominent PRD and demo action pills', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('sx-pill');
