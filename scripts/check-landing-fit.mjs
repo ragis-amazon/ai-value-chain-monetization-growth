@@ -11,12 +11,12 @@ const PORT = 3027;
 const BASE = `http://127.0.0.1:${PORT}`;
 
 /**
- * expectNoScroll: prefer no-scroll at 1440x900 so all six rows stay visible.
- * Short viewports may scroll after section breathing-room spacing.
+ * expectNoScroll: all six module rows must fit at 1440x900 and 1280x800.
+ * Shorter MacBook heights may scroll after section breathing-room spacing.
  */
 const SIZES = [
   { name: '1440x900', width: 1440, height: 900, expectNoScroll: true },
-  { name: '1280x800', width: 1280, height: 800, expectNoScroll: false },
+  { name: '1280x800', width: 1280, height: 800, expectNoScroll: true },
   { name: '1470x830', width: 1470, height: 830, expectNoScroll: false },
   { name: '1440x780', width: 1440, height: 780, expectNoScroll: false },
   { name: '1280x680', width: 1280, height: 680, expectNoScroll: false },

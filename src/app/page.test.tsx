@@ -8,8 +8,12 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('Welcome to Ragi');
     expect(html).toContain('Price it. Sell it. Meter it. Grow it.');
     expect(html).toContain('The monetization and growth engine for AI builders, from GPU to app.');
-    expect(html).toContain('AI Value Chain');
-    expect(html).toContain('Pricing, Monetization and GTM Tool');
+    expect(html).toContain('How players make money in the AI value chain');
+    expect(html).toContain(
+      'What each layer sells, the unit it charges for, and the average public list price per'
+    );
+    expect(html).toContain('Deep dive into the Pricing, Monetization and GTM Tool');
+    expect(html).toContain('A PRD and a working demo for each layer of the value chain.');
     expect(html).toContain('6 modules');
     expect(html).toContain('Monetization for Hyperscalers');
     expect(html).toContain('Monetization for Inference Platforms');
@@ -25,7 +29,7 @@ describe("Ragi's Garage landing page", () => {
   it('uses SpaceX-careers list styling cues without Matrix theme', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('landing-sx');
-    expect(html).toContain('AI Value Chain');
+    expect(html).toContain('How players make money in the AI value chain');
     expect(html).toContain('sx-section-break');
     expect(html).not.toContain('matrix-landing');
     expect(html).not.toContain('MatrixRain');
@@ -36,15 +40,18 @@ describe("Ragi's Garage landing page", () => {
   it('marks the two section headlines for bright D-DIN titles and dim meta', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('sx-section-title');
+    expect(html).toContain('sx-section-title-long');
+    expect(html).toContain('sx-section-sub');
     expect(html).toContain('sx-section-meta');
     expect(html).toContain('6 modules');
     expect(html).toMatch(
-      /<(span)[^>]*id="sx-chain-heading"[^>]*class="[^"]*sx-section-title[^"]*"[^>]*>\s*AI Value Chain/
+      /<(span)[^>]*id="sx-chain-heading"[^>]*class="[^"]*sx-section-title[^"]*"[^>]*>\s*How players make money in the AI value chain/
     );
     expect(html).toMatch(
-      /<(span)[^>]*id="sx-tools-heading"[^>]*class="[^"]*sx-section-title[^"]*"[^>]*>\s*Pricing, Monetization and GTM Tool/
+      /<(span)[^>]*id="sx-tools-heading"[^>]*class="[^"]*sx-section-title[^"]*"[^>]*>\s*Deep dive into the Pricing, Monetization and GTM Tool/
     );
     expect(html).toMatch(/class="[^"]*sx-section-meta[^"]*"[^>]*>\s*6 modules/);
+    expect(html.match(/sx-section-sub/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
   it('exposes prominent PRD and demo action pills', () => {

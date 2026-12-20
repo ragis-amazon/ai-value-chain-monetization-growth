@@ -165,10 +165,14 @@ export default function Home() {
 
         <section className="sx-section" aria-labelledby="sx-chain-heading">
           <div className="sx-section-bar" role="presentation">
-            <span id="sx-chain-heading" className="sx-section-title">
-              AI Value Chain
+            <span id="sx-chain-heading" className="sx-section-title sx-section-title-long">
+              How players make money in the AI value chain
             </span>
           </div>
+          <p className="sx-section-sub">
+            What each layer sells, the unit it charges for, and the average public list price per
+            unit.
+          </p>
           <ValueChainDiagram />
         </section>
 
@@ -176,11 +180,14 @@ export default function Home() {
 
         <section className="sx-section sx-section-tools" aria-labelledby="sx-tools-heading">
           <div className="sx-section-bar" role="presentation">
-            <span id="sx-tools-heading" className="sx-section-title">
-              Pricing, Monetization and GTM Tool
+            <span id="sx-tools-heading" className="sx-section-title sx-section-title-long">
+              Deep dive into the Pricing, Monetization and GTM Tool
             </span>
             <span className="sx-section-meta">{TOOLS.length} modules</span>
           </div>
+          <p className="sx-section-sub">
+            A PRD and a working demo for each layer of the value chain.
+          </p>
 
           <ol className="sx-list" aria-label="Pricing, monetization and GTM tools">
             {TOOLS.map((tool) => {
