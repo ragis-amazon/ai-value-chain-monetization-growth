@@ -32,7 +32,7 @@ export const NAVIGATION = [
   { name: 'Capacity', href: '/capacity', icon: Server, badge: 'P1' },
   { name: 'Products & Customer Insights', href: '/analytics', icon: TrendingUp, badge: 'P1' },
   { name: 'Integrations', href: '/integrations', icon: Link2, badge: 'P1' },
-  { name: 'New Product Launch', href: '/product-launch', icon: Rocket },
+  { name: 'New Product Launch (GTM)', href: '/product-launch', icon: Rocket },
   { name: 'Walkthrough', href: '/walkthrough', icon: Play },
   { name: 'Docs', href: '/docs', icon: HelpCircle },
 ] as const;
@@ -64,7 +64,8 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              'group flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+              'group flex min-h-11 items-center rounded-lg px-3 py-2 font-medium transition-colors',
+              item.href === '/product-launch' ? 'text-[13px]' : 'text-sm',
               isActive
                 ? 'bg-indigo-600 text-white'
                 : 'text-gray-300 hover:bg-gray-800 hover:text-white'
@@ -76,7 +77,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                 isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'
               )}
             />
-            <span className="min-w-0 break-words">{item.name}</span>
+            <span className="min-w-0 whitespace-nowrap">{item.name}</span>
             {'badge' in item && item.badge && (
               <span className="ml-auto shrink-0 rounded bg-orange-500/20 px-1.5 py-0.5 text-[10px] text-orange-300">
                 {item.badge}
@@ -123,8 +124,8 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Desktop sidebar */}
-      <aside className="hidden min-h-screen w-64 shrink-0 flex-col bg-gray-900 lg:flex">
+      {/* Desktop sidebar — w-72 so long labels like New Product Launch (GTM) stay one line */}
+      <aside className="hidden min-h-screen w-72 shrink-0 flex-col bg-gray-900 lg:flex">
         <div className="p-4">
           <Brand />
         </div>

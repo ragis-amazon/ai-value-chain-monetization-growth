@@ -1,0 +1,605 @@
+/* SpaceX careers–inspired landing (Ragi's Garage). Self-hosted D-DIN (SIL OFL). */
+
+/* Let the document grow/scroll when landing content exceeds the viewport (root uses h-full). */
+html:has(.landing-sx),
+body:has(.landing-sx) {
+  height: auto;
+  min-height: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+@font-face {
+  font-family: 'D-DIN';
+  src: url('/fonts/D-DIN.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'D-DIN';
+  src: url('/fonts/D-DIN-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'D-DIN Condensed';
+  src: url('/fonts/D-DINCondensed.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'D-DIN Condensed';
+  src: url('/fonts/D-DINCondensed-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.landing-sx {
+  --sx-bg: #000000;
+  --sx-fg: #ffffff;
+  --sx-muted: #8b8b8b;
+  --sx-muted-2: #6a6a6a;
+  --sx-band: #1a1a1a;
+  --sx-divider: #222222;
+  --sx-hover: #111111;
+  --sx-border: #ffffff;
+  --sx-accent: #22d3ee;
+  --sx-accent-hover: #67e8f9;
+  --sx-accent-tint: rgba(34, 211, 238, 0.12);
+  --sx-font: 'D-DIN Condensed', 'D-DIN', 'Arial Narrow', Arial, sans-serif;
+  --sx-font-display: 'D-DIN', 'D-DIN Condensed', Arial, sans-serif;
+  --sx-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /*
+   * Compact fluid scale: aim to fit nav + diagram + 6 rows in ~780–830px viewports
+   * (MacBook Air chrome). Scroll is always allowed — never clip with overflow:hidden.
+   */
+  --sx-title: clamp(1.15rem, 1.8vh + 0.45rem, 1.55rem);
+  --sx-sub: clamp(0.7rem, 0.85vh + 0.35rem, 0.88rem);
+  --sx-lead: clamp(0.65rem, 0.75vh + 0.3rem, 0.82rem);
+  --sx-bar: clamp(0.52rem, 0.55vh + 0.28rem, 0.65rem);
+  /* Landing section headlines: larger/bolder than bar meta; ~14–17px at desktop */
+  --sx-section-title: clamp(0.78rem, 0.9vh + 0.42rem, 1.05rem);
+  /* ~48–64px above section headlines at ~900px-tall / 1440-wide; shrinks on short viewports */
+  --sx-section-top: clamp(1.5rem, 5vh + 0.75rem, 4rem);
+  --sx-chain-label: clamp(0.55rem, 0.55vh + 0.28rem, 0.7rem);
+  --sx-chain-metric: clamp(0.5rem, 0.45vh + 0.26rem, 0.62rem);
+  --sx-chain-headline: clamp(0.9rem, 1.35vh + 0.35rem, 1.15rem);
+  --sx-chain-product: clamp(0.68rem, 0.7vh + 0.3rem, 0.78rem); /* ≥ ~11–12.5px */
+  --sx-chain-note: clamp(0.55rem, 0.5vh + 0.28rem, 0.65rem);
+  --sx-row-title: clamp(0.85rem, 1.05vh + 0.35rem, 1.05rem); /* ~14–17px */
+  --sx-pill: clamp(0.75rem, 0.7vh + 0.35rem, 0.8125rem); /* ≥ 12px */
+  --sx-row-pad-y: clamp(0.28rem, 0.7vh, 0.55rem);
+  --sx-col-pad: clamp(0.5rem, 1vh, 0.85rem);
+  --sx-section-gap: clamp(1.25rem, 3.5vh, 2.5rem);
+  --sx-row-min: clamp(2.15rem, 4.2vh, 3rem);
+
+  min-height: 100dvh;
+  background: var(--sx-bg);
+  color: var(--sx-fg);
+  font-family: var(--sx-font);
+  -webkit-font-smoothing: antialiased;
+  /* Never trap: no overflow:hidden / fixed 100dvh max-height. Document scrolls if needed. */
+  overflow: visible;
+}
+
+.landing-sx a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing-sx .sx-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-height: clamp(2.15rem, 4vh, 2.65rem);
+  padding: clamp(0.28rem, 0.55vh, 0.4rem) 1rem;
+  border-bottom: 1px solid var(--sx-divider);
+  flex-shrink: 0;
+}
+
+.landing-sx .sx-wordmark {
+  font-family: var(--sx-font-display);
+  font-weight: 700;
+  font-size: clamp(0.72rem, 0.8vh + 0.35rem, 0.88rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.landing-sx .sx-nav-links {
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: clamp(0.52rem, 0.5vh + 0.28rem, 0.62rem);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.landing-sx .sx-nav-links a:hover {
+  color: var(--sx-muted);
+}
+
+.landing-sx .sx-nav-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--sx-border);
+  padding: 0.28rem 0.55rem;
+  font-size: clamp(0.5rem, 0.5vh + 0.26rem, 0.6rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: transparent;
+  border-radius: 0;
+}
+
+.landing-sx .sx-nav-box:hover {
+  background: var(--sx-hover);
+}
+
+.landing-sx .sx-main {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(0.45rem, 0.9vh, 0.75rem) 1rem clamp(0.35rem, 0.7vh, 0.55rem);
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+.landing-sx .sx-eyebrow {
+  font-family: var(--sx-mono);
+  font-size: clamp(0.5rem, 0.45vh + 0.26rem, 0.6rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+  margin-bottom: 0.2rem;
+}
+
+.landing-sx .sx-title {
+  font-family: var(--sx-font-display);
+  font-weight: 700;
+  font-size: var(--sx-title);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.landing-sx .sx-sub {
+  margin-top: 0.25rem;
+  max-width: 42rem;
+  font-family: var(--sx-font-display);
+  font-size: var(--sx-sub);
+  font-weight: 400;
+  line-height: 1.3;
+  color: #cfcfcf;
+}
+
+.landing-sx .sx-lead {
+  margin-top: 0.3rem;
+  margin-bottom: 0;
+  max-width: 44rem;
+  font-family: var(--sx-font-display);
+  font-weight: 700;
+  font-size: var(--sx-lead);
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: var(--sx-fg);
+}
+
+.landing-sx .sx-section {
+  flex-shrink: 0;
+}
+
+.landing-sx .sx-section-tools {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+}
+
+.landing-sx .sx-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  background: var(--sx-band);
+  padding: clamp(0.28rem, 0.55vh, 0.4rem) 0.75rem;
+  margin-top: clamp(0.4rem, 0.9vh, 0.65rem);
+  font-family: var(--sx-mono);
+  font-size: var(--sx-bar);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sx-fg);
+  flex-shrink: 0;
+}
+
+/* Home landing only (.sx-main): more space + bright D-DIN section headlines */
+.landing-sx .sx-main .sx-section-bar {
+  margin-top: var(--sx-section-top);
+  padding: clamp(0.4rem, 0.75vh, 0.55rem) 0.85rem;
+  color: inherit;
+}
+
+.landing-sx .sx-section-title {
+  font-family: var(--sx-font-display);
+  font-weight: 700;
+  font-size: var(--sx-section-title);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.landing-sx .sx-section-meta {
+  font-family: var(--sx-mono);
+  font-weight: 400;
+  font-size: var(--sx-bar);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+  flex-shrink: 0;
+}
+
+.landing-sx .sx-section-break {
+  margin-top: var(--sx-section-gap);
+  padding-top: 0;
+  border-top: 1px solid #3a3a3a;
+  flex-shrink: 0;
+}
+
+.landing-sx .sx-main .sx-section-tools .sx-section-bar {
+  /* Space after the divider so the second headline still has ~48–64px above it */
+  margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
+}
+
+/* —— Value chain diagram —— */
+.landing-sx .sx-main .sx-chain {
+  margin-top: clamp(0.55rem, 1.2vh, 0.9rem);
+  margin-bottom: 0;
+  padding: clamp(0.2rem, 0.6vh, 0.45rem) 0 clamp(0.35rem, 0.8vh, 0.6rem);
+  flex-shrink: 0;
+}
+
+.landing-sx .sx-chain {
+  margin-top: clamp(0.3rem, 0.7vh, 0.5rem);
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.landing-sx .sx-chain-cols {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.landing-sx .sx-chain-col-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.landing-sx .sx-chain-arrow {
+  display: none;
+  align-self: center;
+  color: var(--sx-muted);
+  font-size: clamp(0.9rem, 1.2vh, 1.15rem);
+  letter-spacing: 0;
+  flex-shrink: 0;
+}
+
+.landing-sx .sx-chain-col {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--sx-divider);
+  padding: var(--sx-col-pad) clamp(0.55rem, 1vw, 0.85rem);
+}
+
+.landing-sx .sx-chain-label {
+  margin: 0;
+  font-family: var(--sx-mono);
+  font-size: var(--sx-chain-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sx-fg);
+}
+
+.landing-sx .sx-chain-metric {
+  margin: 0.12rem 0 0;
+  font-family: var(--sx-mono);
+  font-size: var(--sx-chain-metric);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+}
+
+.landing-sx .sx-chain-headline {
+  margin: 0.3rem 0 0.28rem;
+  font-family: var(--sx-font-display);
+  font-weight: 700;
+  font-size: var(--sx-chain-headline);
+  letter-spacing: 0.02em;
+  line-height: 1.12;
+  color: var(--sx-fg);
+}
+
+.landing-sx .sx-chain-products {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.landing-sx .sx-chain-products li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: clamp(0.1rem, 0.3vh, 0.22rem) 0;
+  font-family: var(--sx-mono);
+  font-size: var(--sx-chain-product);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+  border-top: 1px solid #1a1a1a;
+}
+
+.landing-sx .sx-chain-price {
+  color: var(--sx-fg);
+  white-space: nowrap;
+}
+
+.landing-sx .sx-chain-note {
+  margin: clamp(0.28rem, 0.55vh, 0.4rem) 0 0;
+  font-family: var(--sx-mono);
+  font-size: var(--sx-chain-note);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sx-muted-2);
+}
+
+.landing-sx .sx-chain-note a {
+  color: var(--sx-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.landing-sx .sx-chain-note a:hover {
+  color: var(--sx-accent-hover);
+}
+
+.landing-sx .sx-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--sx-divider);
+  display: flex;
+  flex-direction: column;
+}
+
+.landing-sx .sx-row {
+  border-bottom: 1px solid var(--sx-divider);
+  display: flex;
+  align-items: stretch;
+  min-height: var(--sx-row-min);
+  flex: 0 0 auto;
+}
+
+.landing-sx .sx-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  width: 100%;
+  padding: var(--sx-row-pad-y) 0.65rem;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: inherit;
+}
+
+.landing-sx .sx-row-title {
+  font-family: var(--sx-font-display);
+  font-size: var(--sx-row-title);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--sx-fg);
+  min-width: 0;
+}
+
+.landing-sx .sx-row-disabled .sx-row-title {
+  color: #7a7a7a;
+}
+
+.landing-sx .sx-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.landing-sx .sx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: clamp(0.32rem, 0.55vh, 0.45rem) clamp(0.55rem, 0.9vw, 0.8rem);
+  border: 1px solid var(--sx-accent);
+  font-family: var(--sx-mono);
+  font-size: var(--sx-pill);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sx-accent);
+  white-space: nowrap;
+  border-radius: 0;
+  line-height: 1.1;
+  background: var(--sx-accent-tint);
+}
+
+.landing-sx a.sx-pill:hover,
+.landing-sx a.sx-pill:focus-visible {
+  color: #000000;
+  background: var(--sx-accent);
+  outline: none;
+}
+
+.landing-sx .sx-pill-dim {
+  border-color: #3a3a3a;
+  color: var(--sx-muted-2);
+  background: transparent;
+  cursor: default;
+}
+
+.landing-sx .sx-hint {
+  display: none;
+}
+
+.landing-sx .sx-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--sx-divider);
+  padding: clamp(0.32rem, 0.7vh, 0.45rem) 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  flex-shrink: 0;
+}
+
+.landing-sx .sx-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  font-family: var(--sx-mono);
+  font-size: clamp(0.48rem, 0.45vh + 0.24rem, 0.55rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+}
+
+.landing-sx .sx-footer-links a:hover {
+  color: var(--sx-fg);
+}
+
+.landing-sx .sx-copy {
+  font-family: var(--sx-mono);
+  font-size: clamp(0.48rem, 0.45vh + 0.24rem, 0.55rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sx-muted-2);
+}
+
+/* Mobile: diagram stacks; page scrolls normally */
+@media (max-width: 767px) {
+  .landing-sx .sx-lead {
+    font-size: 0.85rem;
+    margin-top: 0.65rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .landing-sx .sx-hint {
+    display: block;
+    margin-top: 0.85rem;
+    font-family: var(--sx-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sx-muted-2);
+  }
+
+  .landing-sx .sx-title {
+    font-size: 1.55rem;
+  }
+
+  .landing-sx .sx-main {
+    padding-bottom: 1.5rem;
+  }
+
+  .landing-sx .sx-row-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.65rem 0.55rem;
+  }
+
+  .landing-sx .sx-row-actions {
+    justify-content: flex-start;
+  }
+
+  .landing-sx .sx-section-break {
+    margin-top: 2rem;
+  }
+
+  .landing-sx .sx-main .sx-section-bar {
+    margin-top: 2rem;
+  }
+
+  .landing-sx .sx-main .sx-section-tools .sx-section-bar {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .landing-sx {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .landing-sx .sx-nav {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  .landing-sx .sx-nav-links {
+    display: flex;
+  }
+
+  .landing-sx .sx-main {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  .landing-sx .sx-chain-cols {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .landing-sx .sx-chain-col-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .landing-sx .sx-chain-arrow {
+    display: block;
+    padding: 0 0.2rem;
+  }
+
+  .landing-sx .sx-footer {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .landing-sx .sx-nav-links {
+    gap: 1rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .landing-sx .sx-main {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}

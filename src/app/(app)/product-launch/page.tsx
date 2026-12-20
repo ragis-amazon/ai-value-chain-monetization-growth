@@ -119,7 +119,7 @@ export default function ProductLaunchPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
             <Rocket className="w-6 h-6 text-indigo-600" />
-            New Product Launch
+            New Product Launch (GTM)
           </h1>
           <p className="text-gray-500 mt-1 max-w-2xl">
             Reusable workspace to monetize a new product — define the value metric, design pricing,

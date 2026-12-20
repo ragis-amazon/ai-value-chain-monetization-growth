@@ -24,7 +24,7 @@ The app includes a guided demo mode that walks through:
 | 0:45 | Self-Serve | Billing | Developer buys credits, sees usage and budget alerts |
 | 1:45 | Enterprise Quote | Quotes | Build $1.2M commit, 22% discount triggers approval |
 | 3:00 | Contract to Bill | Billing | Signed quote → contract → usage → invoice |
-| 4:00 | New Product Launch | New Product Launch | Monetize a new product, package plans, publish SKUs |
+| 4:00 | New Product Launch (GTM) | New Product Launch (GTM) | Monetize a new product, package plans, publish SKUs |
 | 5:15 | Measure | Dashboard | Adoption, revenue, margin, A/B test results |
 
 ## Pricing Data

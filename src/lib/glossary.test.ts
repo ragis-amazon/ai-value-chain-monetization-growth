@@ -26,7 +26,15 @@ describe('glossary', () => {
   });
 
   it('has an entry for every tipKey referenced in app pages', () => {
-    const files = walkTsx(join(process.cwd(), 'src/app'));
+    // Frontier / Perplexity / Cognition / AI Apps pages use their own glossaries.
+    const files = walkTsx(join(process.cwd(), 'src/app')).filter(
+      (f) =>
+        !f.includes(`${join('src', 'app', 'frontier')}`) &&
+        !f.includes(`${join('src', 'app', 'ai-apps')}`) &&
+        !f.includes(`${join('src', 'app', 'perplexity')}`) &&
+        !f.includes(`${join('src', 'app', 'cognition')}`) &&
+        !f.includes(`${join('src', 'app', 'nebius')}`)
+    );
     const used = new Set<string>();
     const tipKeyRe = /tipKey=["']([a-z0-9_]+)["']/g;
 

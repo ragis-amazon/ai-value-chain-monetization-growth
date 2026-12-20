@@ -108,7 +108,7 @@ const DOC_SECTIONS: DocSection[] = [
     { id: 'spend-controls', title: 'Spend Controls' },
     { id: 'attribution', title: 'Attribution & Chargeback' },
   ]},
-  { id: 'product-launch', title: 'New Product Launch', icon: Rocket, priority: 'P0', subsections: [
+  { id: 'product-launch', title: 'New Product Launch (GTM)', icon: Rocket, priority: 'P0', subsections: [
     { id: 'launch-stages', title: 'Launch Stages' },
     { id: 'launch-presets', title: 'Presets & Publish' },
   ]},
@@ -371,7 +371,7 @@ export default function DocsPage() {
                   { step: 2, title: 'Self-Serve Flow', time: '1:00', desc: 'Developer buys credits, generates usage, sees budget alerts' },
                   { step: 3, title: 'Enterprise Quote', time: '1:15', desc: 'Build a multi-line $1.2M deal with reserved H100s' },
                   { step: 4, title: 'Contract to Bill', time: '1:00', desc: 'Sign the quote, draw down commit, generate invoice' },
-                  { step: 5, title: 'New Product Launch', time: '1:15', desc: 'Monetize a new product (Batch Inference preset) and publish SKUs' },
+                  { step: 5, title: 'New Product Launch (GTM)', time: '1:15', desc: 'Monetize a new product (Batch Inference preset) and publish SKUs' },
                   { step: 6, title: 'Measure', time: '0:45', desc: 'Dashboard with adoption, revenue, and margin metrics' },
                 ].map(({ step, title, time, desc }) => (
                   <div key={step} className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg">
@@ -574,7 +574,7 @@ export default function DocsPage() {
             <p className="text-gray-600 mb-6">
               The single source of truth for list prices, discount policy, and costs. Changes made
               here flow live into the Price Book, Quotes (list prices, floors, approval rules),
-              Billing, Capacity, New Product Launch, Dashboard, and Products & Customer Insights — they all read from the
+              Billing, Capacity, New Product Launch (GTM), Dashboard, and Products & Customer Insights — they all read from the
               same Zustand store.
             </p>
 
@@ -932,11 +932,11 @@ export default function DocsPage() {
             </Link>
           </section>
 
-          {/* New Product Launch */}
+          {/* New Product Launch (GTM) */}
           <section id="product-launch" data-section="product-launch" className="mb-16">
             <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
               <Rocket className="w-6 h-6" />
-              New Product Launch
+              New Product Launch (GTM)
               <Badge variant="outline">P0</Badge>
             </h2>
             <p className="text-gray-600 mb-4">

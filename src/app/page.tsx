@@ -1,174 +1,266 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { MatrixRain } from '@/components/matrix-rain';
-import { PRDS, type PrdSlug } from '@/lib/prds';
-import './landing-matrix.css';
+import type { PrdSlug } from '@/lib/prds';
+import { ValueChainDiagram } from '@/components/landing/value-chain-diagram';
+import {
+  trackDemoOpened,
+  trackPrdOpened,
+  trackValueChainOpened,
+} from '@/lib/analytics/events';
+import { demoOpenedPayload, prdOpenedPayload } from '@/lib/analytics/landing-tracking';
+import '@fontsource/roboto-mono/400.css';
+import './landing.css';
 
-const TOOLS = [
+type DemoLink = {
+  label: string;
+  company: string;
+  href: string;
+};
+
+type Tool = {
+  id: string;
+  title: string;
+  status: 'live' | 'under_construction';
+  /** When set, PRD is a live cyan link; when omitted, PRD is a dim Under Construction pill. */
+  prdSlug?: PrdSlug;
+  /** Company label for prd_opened analytics */
+  prdCompany?: string;
+  demos: readonly DemoLink[];
+};
+
+const TOOLS: readonly Tool[] = [
   {
     id: 'hyperscalers',
     title: 'Monetization for Hyperscalers',
-    status: 'under_construction' as const,
-    prdSlug: 'hyperscalers' as PrdSlug,
+    status: 'live',
+    prdSlug: 'hyperscalers',
+    prdCompany: 'Nebius',
+    demos: [{ label: 'Nebius Demo', company: 'Nebius', href: '/nebius/dashboard' }],
   },
   {
     id: 'inference',
     title: 'Monetization for Inference Platforms',
-    status: 'live' as const,
-    href: '/dashboard',
-    prdSlug: 'inference' as PrdSlug,
+    status: 'live',
+    prdSlug: 'inference',
+    prdCompany: 'Baseten',
+    demos: [{ label: 'Baseten Demo', company: 'Baseten', href: '/dashboard' }],
   },
   {
     id: 'frontier',
     title: 'Monetization for Frontier Models',
-    status: 'under_construction' as const,
-    prdSlug: 'frontier-models' as PrdSlug,
+    status: 'live',
+    prdSlug: 'frontier-models',
+    prdCompany: 'SpaceXAI + GrokBot',
+    demos: [
+      {
+        label: 'SpaceXAI + GrokBot Demo',
+        company: 'SpaceXAI + GrokBot',
+        href: '/frontier/dashboard',
+      },
+    ],
   },
   {
     id: 'applications',
     title: 'Monetization for AI Applications',
-    status: 'under_construction' as const,
-    prdSlug: 'ai-applications' as PrdSlug,
+    status: 'live',
+    prdSlug: 'ai-applications',
+    prdCompany: 'Perplexity & Cognition',
+    demos: [
+      { label: 'Perplexity Demo', company: 'Perplexity', href: '/perplexity/dashboard' },
+      { label: 'Cognition Demo', company: 'Cognition', href: '/cognition/dashboard' },
+    ],
   },
   {
     id: 'agents',
     title: 'Monetization for Personal Assistants (B2B and B2C)',
-    status: 'under_construction' as const,
-    prdSlug: 'personal-assistants' as PrdSlug,
+    status: 'under_construction',
+    prdSlug: 'personal-assistants',
+    prdCompany: 'Instinct & Muse',
+    demos: [],
   },
+  {
+    id: 'physical-ai',
+    title: 'Monetization for Physical AI',
+    status: 'under_construction',
+    demos: [],
+  },
+];
+
+const NAV_LINKS = [
+  { label: 'Value Chain', href: '/value-chain' },
+  { label: 'Nebius', href: '/nebius/dashboard' },
+  { label: 'Inference Platforms', href: '/dashboard' },
+  { label: 'Frontier Models', href: '/frontier/dashboard' },
+  { label: 'Perplexity', href: '/perplexity/dashboard' },
+  { label: 'Cognition', href: '/cognition/dashboard' },
+  { label: 'PRDs', href: '/prds/inference' },
+  { label: 'Docs', href: '/docs' },
 ] as const;
 
-function PrdSubLink({ slug }: { slug: PrdSlug }) {
-  const prd = PRDS.find((p) => p.slug === slug)!;
+function ActionPill({
+  href,
+  children,
+  onNavigate,
+}: {
+  href: string;
+  children: ReactNode;
+  onNavigate?: () => void;
+}) {
   return (
-    <Link
-      href={`/prds/${slug}`}
-      className="mt-0.5 inline-flex items-baseline gap-1.5 pl-7 text-[10px] text-[#00ff41]/40 outline-none transition hover:text-[#00ff41]/85 hover:underline hover:decoration-[#00ff41]/50 hover:underline-offset-2 focus-visible:text-[#00ff41] focus-visible:underline sm:pl-8 sm:text-[11px]"
-    >
-      <span className="opacity-70" aria-hidden>
-        ↳
-      </span>
-      <span>
-        [PRD] {prd.landingLabel}
-      </span>
+    <Link href={href} className="sx-pill" onClick={onNavigate}>
+      {children}
+      <span aria-hidden>↗</span>
     </Link>
+  );
+}
+
+function DimPill({ children }: { children: ReactNode }) {
+  return (
+    <span className="sx-pill sx-pill-dim" aria-disabled="true">
+      {children}
+    </span>
   );
 }
 
 export default function Home() {
   return (
-    <div className="matrix-landing relative min-h-full overflow-x-hidden bg-[#030806] text-[#00ff41]">
-      <MatrixRain />
-
-      <div
-        className="scanlines pointer-events-none absolute inset-0 z-[1] opacity-40"
-        aria-hidden
-      />
-
-      <div
-        className="pointer-events-none absolute inset-0 z-[1]"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, transparent 0%, rgba(3, 8, 6, 0.4) 60%, rgba(3, 8, 6, 0.9) 100%)',
-        }}
-        aria-hidden
-      />
-
-      <main
-        className="relative z-10 mx-auto flex min-h-full max-w-4xl flex-col justify-center px-8 py-24 sm:px-12 sm:py-32"
-        role="region"
-        aria-label="Ragi's Garage terminal"
-      >
-        {/* Slide block — floats in black space */}
-        <div className="w-full max-w-3xl">
-          <p className="mb-5 text-xs tracking-wide text-[#00ff41]/50">
-            <span className="text-[#00ff41]/70">&gt;</span> ragis-garage.dev
-            <span className="cursor-blink ml-0.5 inline-block h-3 w-1.5 translate-y-0.5 bg-[#00ff41]/75 align-middle" />
-          </p>
-
-          <h1
-            className="text-2xl font-semibold tracking-tight text-[#00ff41] sm:text-3xl"
-            style={{ textShadow: '0 0 18px rgba(0, 255, 65, 0.3)' }}
-          >
-            Welcome to Ragi&apos;s Garage
-          </h1>
-
-          <p className="mt-4 text-sm font-normal leading-relaxed text-[#7CFFA8]/85 sm:text-base md:whitespace-nowrap">
-            Building the world&apos;s best monetization systems for builders across the AI Value
-            Chain.
-          </p>
-
-          <div className="mt-10">
-            <p className="text-[13px] font-bold leading-snug text-[#00ff41] sm:text-sm">
-              One product. GTM → billing: pricing, packaging, quoting, and insights — straight
-              through to metering and invoicing.
-            </p>
-
-            {/* Tab-indented product list with faint left guide */}
-            <ol
-              className="relative mt-5 space-y-3 border-l border-[#00ff41]/15 pl-6 font-mono text-[11px] leading-relaxed sm:pl-8 sm:text-xs"
-              aria-label="Monetization tools across the AI Value Chain"
+    <div className="landing-sx flex min-h-[100dvh] flex-col">
+      <header className="sx-nav">
+        <Link href="/" className="sx-wordmark">
+          Ragi&apos;s Garage
+        </Link>
+        <nav className="sx-nav-links" aria-label="Primary">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={
+                link.href === '/value-chain'
+                  ? () => trackValueChainOpened({ href: '/value-chain' })
+                  : undefined
+              }
             >
-              {TOOLS.map((tool, index) => {
-                const isLive = tool.status === 'live';
-                const n = String(index + 1).padStart(2, '0');
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <Link href="/dashboard" className="sx-nav-box">
+          Open Live Demo
+          <span aria-hidden>▾</span>
+        </Link>
+      </header>
 
-                if (isLive && 'href' in tool && tool.href) {
-                  return (
-                    <li key={tool.id} className="space-y-0.5">
-                      <Link
-                        href={tool.href}
-                        className="group -ml-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-sm py-1 pl-1 text-[#00ff41] outline-none transition hover:bg-[rgba(0,255,65,0.08)] focus-visible:bg-[rgba(0,255,65,0.1)] focus-visible:ring-1 focus-visible:ring-[#00ff41]/55"
-                      >
-                        <span className="shrink-0 tabular-nums text-[#00ff41]/45">{n}</span>
-                        <span
-                          className="min-w-0 font-medium"
-                          style={{ textShadow: '0 0 10px rgba(0, 255, 65, 0.35)' }}
-                        >
-                          {tool.title}
-                        </span>
-                        <span className="shrink-0 font-semibold tracking-wider text-[#39ff14]">
-                          [LIVE]
-                        </span>
-                        <span className="text-[#7CFFA8]/75 group-hover:text-[#7CFFA8]">
-                          → /dashboard
-                        </span>
-                      </Link>
-                      <div>
-                        <PrdSubLink slug={tool.prdSlug} />
-                      </div>
-                    </li>
-                  );
-                }
+      <main className="sx-main flex-1" role="region" aria-label="Ragi's Garage">
+        <p className="sx-eyebrow">ragis-garage.dev</p>
 
-                return (
-                  <li key={tool.id} className="space-y-0.5">
-                    <div
-                      aria-disabled="true"
-                      className="-ml-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1 pl-1 text-[#00ff41]/32"
-                    >
-                      <span className="shrink-0 tabular-nums opacity-80">{n}</span>
-                      <span className="min-w-0">{tool.title}</span>
-                      <span className="shrink-0 tracking-wider text-[#00ff41]/28">
-                        [UNDER CONSTRUCTION]
-                      </span>
-                    </div>
-                    <div>
-                      <PrdSubLink slug={tool.prdSlug} />
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+        <h1 className="sx-title">Welcome to Ragi&apos;s Garage</h1>
+
+        <p className="sx-sub">
+          Building the world&apos;s best monetization systems for builders across the AI Value
+          Chain.
+        </p>
+
+        <p className="sx-lead">
+          One product. GTM → billing: pricing, packaging, quoting, and insights — straight through
+          to metering and invoicing.
+        </p>
+
+        <section className="sx-section" aria-labelledby="sx-chain-heading">
+          <div className="sx-section-bar" role="presentation">
+            <span id="sx-chain-heading" className="sx-section-title">
+              AI Value Chain
+            </span>
+          </div>
+          <ValueChainDiagram />
+        </section>
+
+        <div className="sx-section-break" aria-hidden />
+
+        <section className="sx-section sx-section-tools" aria-labelledby="sx-tools-heading">
+          <div className="sx-section-bar" role="presentation">
+            <span id="sx-tools-heading" className="sx-section-title">
+              Pricing, Monetization and GTM Tool
+            </span>
+            <span className="sx-section-meta">{TOOLS.length} modules</span>
           </div>
 
-          <p className="mt-10 text-xs text-[#00ff41]/40">
-            <span className="text-[#00ff41]/60">$</span> select a [LIVE] module to continue
-            <span className="cursor-blink ml-0.5 inline-block h-2.5 w-1 translate-y-0.5 bg-[#00ff41]/65 align-middle" />
-          </p>
-        </div>
+          <ol className="sx-list" aria-label="Pricing, monetization and GTM tools">
+            {TOOLS.map((tool) => {
+              const isLive = tool.status === 'live';
+              return (
+                <li
+                  key={tool.id}
+                  data-row={tool.id}
+                  className={`sx-row${isLive ? '' : ' sx-row-disabled'}`}
+                >
+                  <div className="sx-row-main">
+                    <span className="sx-row-title">{tool.title}</span>
+                    <span className="sx-row-actions">
+                      {tool.prdSlug ? (
+                        <ActionPill
+                          href={`/prds/${tool.prdSlug}`}
+                          onNavigate={() =>
+                            trackPrdOpened(
+                              prdOpenedPayload({
+                                id: tool.id,
+                                title: tool.title,
+                                prdSlug: tool.prdSlug!,
+                                prdCompany: tool.prdCompany,
+                              })
+                            )
+                          }
+                        >
+                          PRD
+                        </ActionPill>
+                      ) : (
+                        <DimPill>Under Construction</DimPill>
+                      )}
+                      {isLive
+                        ? tool.demos.map((demo) => (
+                            <ActionPill
+                              key={demo.href}
+                              href={demo.href}
+                              onNavigate={() =>
+                                trackDemoOpened(demoOpenedPayload(tool.id, demo))
+                              }
+                            >
+                              {demo.label}
+                            </ActionPill>
+                          ))
+                        : (
+                            <DimPill>Under Construction</DimPill>
+                          )}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <p className="sx-hint">Select a demo or PRD to continue</p>
       </main>
+
+      <footer className="sx-footer">
+        <nav className="sx-footer-links" aria-label="Footer">
+          <Link
+            href="/value-chain"
+            onClick={() => trackValueChainOpened({ href: '/value-chain' })}
+          >
+            Value Chain
+          </Link>
+          <Link href="/nebius/dashboard">Nebius</Link>
+          <Link href="/dashboard">Dashboard</Link>
+          <Link href="/frontier/dashboard">Frontier</Link>
+          <Link href="/perplexity/dashboard">Perplexity</Link>
+          <Link href="/cognition/dashboard">Cognition</Link>
+          <Link href="/docs">Docs</Link>
+          <Link href="/prds/inference">PRDs</Link>
+        </nav>
+        <p className="sx-copy">© 2026 Ragi&apos;s Garage</p>
+      </footer>
     </div>
   );
 }

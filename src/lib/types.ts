@@ -640,7 +640,7 @@ export interface DiscountAnalyticsData {
   }[];
 }
 
-// ── New Product Launch workspace ──────────────────────────────────
+// ── New Product Launch (GTM) workspace ──────────────────────────────────
 export type PricingModelType = 'usage' | 'tiered' | 'commit' | 'seat' | 'hybrid';
 export type LaunchStatus = 'draft' | 'alpha' | 'beta' | 'ga';
 export type PlanAccessMode = 'included' | 'add_on' | 'none';

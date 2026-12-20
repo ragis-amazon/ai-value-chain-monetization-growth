@@ -3,11 +3,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import Home from './page';
 
 describe("Ragi's Garage landing page", () => {
-  it('renders welcome copy and five value-chain tools', () => {
+  it('renders welcome copy and six monetization tool rows', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('Welcome to Ragi');
     expect(html).toContain('world');
     expect(html).toContain('AI Value Chain');
+    expect(html).toContain('Pricing, Monetization and GTM Tool');
+    expect(html).toContain('6 modules');
     expect(html).toContain('GTM');
     expect(html).toContain('billing');
     expect(html).toContain('One product');
@@ -16,30 +18,133 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('Monetization for Frontier Models');
     expect(html).toContain('Monetization for AI Applications');
     expect(html).toContain('Monetization for Personal Assistants (B2B and B2C)');
+    expect(html).toContain('Monetization for Physical AI');
     expect(html).toContain('ragis-garage.dev');
+    expect(html).toContain('Ragi');
+    expect(html).toContain('Garage');
   });
 
-  it('links only Inference Platforms to the dashboard as Live', () => {
+  it('uses SpaceX-careers list styling cues without Matrix theme', () => {
     const html = renderToStaticMarkup(<Home />);
-    expect(html).toContain('href="/dashboard"');
-    expect(html).toContain('[LIVE]');
-    expect(html).toContain('[UNDER CONSTRUCTION]');
-    // Under-construction tools are not links to dashboard (dashboard may appear in PRD row CTA text)
-    const dashboardLinks = html.split('href="/dashboard"').length - 1;
-    expect(dashboardLinks).toBe(1);
+    expect(html).toContain('landing-sx');
+    expect(html).toContain('AI Value Chain');
+    expect(html).toContain('sx-section-break');
+    expect(html).not.toContain('matrix-landing');
+    expect(html).not.toContain('MatrixRain');
+    expect(html).not.toContain('#00ff41');
+    expect(html).toContain('© 2026 Ragi');
   });
 
-  it('links each vertical to its PRD under the row', () => {
+  it('marks the two section headlines for bright D-DIN titles and dim meta', () => {
     const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('sx-section-title');
+    expect(html).toContain('sx-section-meta');
+    expect(html).toContain('6 modules');
+    expect(html).toMatch(
+      /<(span)[^>]*id="sx-chain-heading"[^>]*class="[^"]*sx-section-title[^"]*"[^>]*>\s*AI Value Chain/
+    );
+    expect(html).toMatch(
+      /<(span)[^>]*id="sx-tools-heading"[^>]*class="[^"]*sx-section-title[^"]*"[^>]*>\s*Pricing, Monetization and GTM Tool/
+    );
+    expect(html).toMatch(/class="[^"]*sx-section-meta[^"]*"[^>]*>\s*6 modules/);
+  });
+
+  it('exposes prominent PRD and demo action pills', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('sx-pill');
     expect(html).toContain('href="/prds/hyperscalers"');
-    expect(html).toContain('[PRD] Nebius — Hyperscaler Monetization');
     expect(html).toContain('href="/prds/inference"');
-    expect(html).toContain('[PRD] Baseten — Inference Platform Monetization');
     expect(html).toContain('href="/prds/frontier-models"');
-    expect(html).toContain('[PRD] SpaceXAI + GrokBot — Frontier Models Monetization');
     expect(html).toContain('href="/prds/ai-applications"');
-    expect(html).toContain('[PRD] Perplexity &amp; Cognition — AI Applications Monetization');
     expect(html).toContain('href="/prds/personal-assistants"');
-    expect(html).toContain('[PRD] Instinct &amp; Muse — Personal Assistants Monetization');
+    expect(html).toContain('href="/nebius/dashboard"');
+    expect(html).toContain('href="/dashboard"');
+    expect(html).toContain('href="/frontier/dashboard"');
+    expect(html).toContain('href="/perplexity/dashboard"');
+    expect(html).toContain('href="/cognition/dashboard"');
+    expect(html).not.toContain('href="/ai-apps/dashboard"');
+    expect(html).toContain('Nebius Demo');
+    expect(html).toContain('Baseten Demo');
+    expect(html).toContain('SpaceXAI + GrokBot Demo');
+    expect(html).toContain('Perplexity Demo');
+    expect(html).toContain('Cognition Demo');
+    expect(html).toContain('>PRD<');
+    expect(html).toContain('Under Construction');
+    expect(html).not.toContain('PRD ·');
+    expect(html).not.toContain('>LIVE<');
+    expect(html).not.toContain('[LIVE]');
+    expect(html).not.toContain('[UNDER CONSTRUCTION]');
+  });
+
+  it('keeps personal-assistants demo inactive while PRD stays linked', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('sx-pill-dim');
+    expect(html).toContain('Under Construction');
+    const agentsBlock = html.split('Personal Assistants')[1]?.split('Physical AI')[0] ?? '';
+    expect(agentsBlock).toContain('href="/prds/personal-assistants"');
+    expect(agentsBlock).toContain('sx-pill-dim');
+  });
+
+  it('shows Physical AI with dim PRD and demo pills and no links', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('Monetization for Physical AI');
+    const physicalIdx = html.indexOf('Monetization for Physical AI');
+    const rowStart = html.lastIndexOf('sx-row-disabled', physicalIdx);
+    expect(rowStart).toBeGreaterThan(-1);
+    const physicalRow = html.slice(rowStart, physicalIdx + 500);
+    const dimCount = physicalRow.split('sx-pill-dim').length - 1;
+    expect(dimCount).toBe(2);
+    expect(physicalRow).not.toContain('href="/prds/');
+  });
+
+  it('exposes top nav and footer routes', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('Inference Platforms');
+    expect(html).toContain('Frontier Models');
+    expect(html).toContain('href="/docs"');
+    expect(html).toContain('Open Live Demo');
+  });
+
+  it('renders the AI value chain diagram with three layers and list prices', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('HYPERSCALERS / NEOCLOUDS');
+    expect(html).toContain('INFERENCE PLATFORMS');
+    expect(html).toContain('AI APPLICATIONS');
+    expect(html).toContain('GPU-hour');
+    expect(html).toContain('1M tokens');
+    expect(html).toContain('seat-month');
+    expect(html).toContain('H100 ~$7.90/GPU-hr');
+    expect(html).toContain('H100 on-demand');
+    expect(html).toContain('$7.90');
+    expect(html).toContain('H200 on-demand');
+    expect(html).toContain('$8.53');
+    expect(html).toContain('B200 on-demand');
+    expect(html).toContain('$11.20');
+    expect(html).toContain('H100 spot');
+    expect(html).toContain('$3.11');
+    expect(html).toContain('DeepSeek input');
+    expect(html).toContain('$0.30');
+    expect(html).toContain('DeepSeek output');
+    expect(html).toContain('$1.20');
+    expect(html).toContain('Dedicated H100');
+    expect(html).toContain('$6.66');
+    expect(html).toContain('Entry plan ~$21/mo');
+    expect(html).toContain('Perplexity Pro');
+    expect(html).toContain('$17/mo');
+    expect(html).toContain('Ent Pro seat');
+    expect(html).toContain('$40');
+    expect(html).toContain('Search API /1K');
+    expect(html).toContain('$5');
+    expect(html).toContain('Avg. public list prices, checked Dec 18, 2026');
+    expect(html).toContain('Full breakdown');
+    expect(html).toContain('href="/value-chain"');
+    expect(html).not.toContain('cursor.com/canvas');
+  });
+
+  it('exposes Value Chain in the primary nav', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('>Value Chain<');
+    expect(html).toContain('href="/value-chain"');
   });
 });
+

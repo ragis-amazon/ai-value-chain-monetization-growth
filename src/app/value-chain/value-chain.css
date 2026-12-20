@@ -1,0 +1,264 @@
+/* Full breakdown page — scrollable SpaceX-careers surface */
+
+.landing-sx-scroll {
+  min-height: 100%;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.landing-sx-scroll .sx-nav-links {
+  display: flex;
+}
+
+.landing-sx-scroll .sx-main,
+.landing-sx-scroll .vc-main {
+  overflow: visible;
+}
+
+.vc-main {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 2.5rem;
+}
+
+.vc-layer {
+  margin-top: 1.75rem;
+}
+
+.vc-layer-metric {
+  margin: 0.65rem 0 0.25rem;
+  font-family: var(--sx-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+}
+
+.vc-layer-providers {
+  margin: 0 0 0.85rem;
+  font-family: var(--sx-font-display);
+  font-size: 0.85rem;
+  color: #cfcfcf;
+}
+
+.vc-subtier {
+  margin-top: 1.25rem;
+}
+
+.vc-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--sx-divider);
+}
+
+.vc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.vc-table th,
+.vc-table td {
+  padding: 0.7rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--sx-divider);
+}
+
+.vc-table th {
+  font-family: var(--sx-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+  background: var(--sx-band);
+  white-space: nowrap;
+}
+
+.vc-product-name {
+  font-family: var(--sx-font-display);
+  font-size: 0.9rem;
+  color: var(--sx-fg);
+}
+
+.vc-product-note {
+  margin: 0.35rem 0 0;
+  font-family: var(--sx-font-display);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--sx-muted);
+}
+
+.vc-mono {
+  font-family: var(--sx-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.vc-avg {
+  color: var(--sx-accent);
+  white-space: nowrap;
+}
+
+.vc-prices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vc-prices li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.15rem 0;
+  font-family: var(--sx-font-display);
+  font-size: 0.72rem;
+  color: var(--sx-muted);
+  border-top: 1px solid #1a1a1a;
+}
+
+.vc-prices li:first-child {
+  border-top: 0;
+}
+
+.vc-prices .vc-mono {
+  color: var(--sx-fg);
+}
+
+.vc-source {
+  color: var(--sx-accent) !important;
+  font-family: var(--sx-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+}
+
+.vc-source:hover {
+  color: var(--sx-accent-hover) !important;
+}
+
+.vc-checked {
+  margin: 0.3rem 0 0;
+  font-family: var(--sx-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sx-muted-2);
+}
+
+.vc-muted {
+  color: var(--sx-muted-2);
+}
+
+.vc-markup {
+  margin-top: 2rem;
+}
+
+.vc-markup-list {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.vc-markup-card {
+  border: 1px solid var(--sx-divider);
+  padding: 0.85rem 1rem;
+}
+
+.vc-markup-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.vc-markup-head h2 {
+  margin: 0;
+  font-family: var(--sx-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.vc-badge {
+  font-family: var(--sx-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sx-accent);
+  border: 1px solid var(--sx-accent);
+  background: var(--sx-accent-tint, rgba(34, 211, 238, 0.12));
+  padding: 0.25rem 0.5rem;
+}
+
+.vc-badge-muted {
+  color: var(--sx-muted-2);
+  border-color: #3a3a3a;
+  background: transparent;
+}
+
+.vc-markup-path {
+  margin: 0.55rem 0 0;
+  font-family: var(--sx-font-display);
+  font-size: 0.82rem;
+  color: #cfcfcf;
+}
+
+.vc-gaps {
+  margin-top: 2rem;
+}
+
+.vc-gaps-list {
+  margin: 0.85rem 0 0;
+  padding-left: 1.1rem;
+  font-family: var(--sx-font-display);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #cfcfcf;
+}
+
+.vc-gaps-list li {
+  margin-bottom: 0.45rem;
+}
+
+.vc-back {
+  margin-top: 2rem;
+  font-family: var(--sx-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.vc-back a {
+  color: var(--sx-accent) !important;
+}
+
+.vc-back a:hover {
+  color: var(--sx-accent-hover) !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 1280px) {
+  .vc-main {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}

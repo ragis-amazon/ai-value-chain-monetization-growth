@@ -302,7 +302,7 @@ export default function DashboardPage() {
                 <CardDescription>
                   Performance since publish — manage launches in{' '}
                   <a href="/product-launch" className="text-indigo-600 hover:underline">
-                    New Product Launch
+                    New Product Launch (GTM)
                   </a>
                 </CardDescription>
               </div>

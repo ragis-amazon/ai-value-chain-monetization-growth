@@ -50,9 +50,21 @@ export default async function PrdPage({ params }: PageProps) {
               <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold tracking-wide text-gray-700">
                 {prd.badge}
               </span>
-              {prd.liveDemo ? (
+              {prd.liveDemo && prd.demoLinks && prd.demoLinks.length > 0
+                ? prd.demoLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+                    >
+                      {link.label}
+                      <ArrowRight className="h-4 w-4" aria-hidden />
+                    </Link>
+                  ))
+                : null}
+              {prd.liveDemo && (!prd.demoLinks || prd.demoLinks.length === 0) ? (
                 <Link
-                  href="/dashboard"
+                  href={prd.demoHref ?? '/dashboard'}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
                 >
                   Open Live Demo
