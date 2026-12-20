@@ -157,14 +157,10 @@ export default function Home() {
 
         <h1 className="sx-title">Welcome to Ragi&apos;s Garage</h1>
 
-        <p className="sx-sub">
-          Building the world&apos;s best monetization systems for builders across the AI Value
-          Chain.
-        </p>
+        <p className="sx-lead">Price it. Sell it. Meter it. Grow it.</p>
 
-        <p className="sx-lead">
-          One product. GTM → billing: pricing, packaging, quoting, and insights — straight through
-          to metering and invoicing.
+        <p className="sx-sub">
+          The monetization and growth engine for AI builders, from GPU to app.
         </p>
 
         <section className="sx-section" aria-labelledby="sx-chain-heading">

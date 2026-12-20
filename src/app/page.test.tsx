@@ -6,13 +6,11 @@ describe("Ragi's Garage landing page", () => {
   it('renders welcome copy and six monetization tool rows', () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain('Welcome to Ragi');
-    expect(html).toContain('world');
+    expect(html).toContain('Price it. Sell it. Meter it. Grow it.');
+    expect(html).toContain('The monetization and growth engine for AI builders, from GPU to app.');
     expect(html).toContain('AI Value Chain');
     expect(html).toContain('Pricing, Monetization and GTM Tool');
     expect(html).toContain('6 modules');
-    expect(html).toContain('GTM');
-    expect(html).toContain('billing');
-    expect(html).toContain('One product');
     expect(html).toContain('Monetization for Hyperscalers');
     expect(html).toContain('Monetization for Inference Platforms');
     expect(html).toContain('Monetization for Frontier Models');
