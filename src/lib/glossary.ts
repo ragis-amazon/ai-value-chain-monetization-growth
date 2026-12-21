@@ -12,7 +12,7 @@ export const GLOSSARY = {
   billing_accuracy: 'Share of invoices issued without a subsequent dispute or credit-note correction. Measured as a percent of invoices.',
   discount_leakage: 'Revenue given away when discounts exceed policy max: Leakage $ = (Actual Discount % − Policy Max %) ÷ 100 × Deal Size. Shown as a percent of deal value or as dollars in analytics.',
   self_serve_commit: 'Conversion rate from self-serve (usage-only) accounts into committed contracts. Count of new commits ÷ self-serve accounts, as a percent.',
-  revenue_by_product_line: 'Monthly recurring revenue (MRR) grouped by product family (Model APIs, Dedicated Inference, Training, Sandboxes, Grid). Bars show each line’s share of Total MRR.',
+  revenue_by_product_line: 'Monthly recurring revenue (MRR) grouped by product family (Model APIs, Dedicated Inference, Training, Sandboxes, Dedicated Deployments). Bars show each line’s share of Total MRR.',
   total_mrr: 'Total Monthly Recurring Revenue across all product lines for the current period. Sum of product-line MRR, in USD.',
   contract_summary: 'Snapshot of active customer commitments: count of live contracts, aggregate commit value, average commit utilization, and quotes awaiting approval.',
   active_contracts: 'Number of contracts with status “active” in the demo store. Count of live commitments.',

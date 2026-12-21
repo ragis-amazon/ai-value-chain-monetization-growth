@@ -88,9 +88,9 @@ export const CACHED_TOKEN_RATES: Price[] = [
   { id: 'model-glm53-cached', meterId: 'token_cached', sku: 'glm_5_3_cached', name: 'GLM-5.3 Cached', unitAmount: 0.35, currency: 'USD', unit: '/1M tokens', dimensions: { model: 'glm_5_3' }, effectiveFrom: '2026-01-01', isBaseten: true, cogs: { cogsPerUnit: 0.14, utilizationAssumption: 80, marginPercent: 60 } },
 ];
 
-// Grid routing (illustrative)
-export const GRID_RATES: Price[] = [
-  { id: 'grid-route', meterId: 'grid_request', sku: 'GRID_ROUTE', name: 'Grid Route Request', unitAmount: 0.0002, currency: 'USD', unit: '/request', effectiveFrom: '2026-01-01', isBaseten: false, cogs: { cogsPerUnit: 0.00005, utilizationAssumption: 70, marginPercent: 75 } },
+// Dedicated Deployments routing (illustrative)
+export const DEDICATED_DEPLOYMENT_RATES: Price[] = [
+  { id: 'dedicated-deploy-route', meterId: 'dedicated_deployment_request', sku: 'DEDICATED_DEPLOY_ROUTE', name: 'Dedicated Deployments Route Request', unitAmount: 0.0002, currency: 'USD', unit: '/request', effectiveFrom: '2026-01-01', isBaseten: false, cogs: { cogsPerUnit: 0.00005, utilizationAssumption: 70, marginPercent: 75 } },
 ];
 
 // Serverless Loops (illustrative)
@@ -104,7 +104,7 @@ export const ALL_PRICES: Price[] = [
   ...TRAINING_RATES,
   ...SANDBOX_RATES,
   ...CACHED_TOKEN_RATES,
-  ...GRID_RATES,
+  ...DEDICATED_DEPLOYMENT_RATES,
   ...LOOPS_RATES,
 ];
 
@@ -117,7 +117,7 @@ export const METERS: Meter[] = [
   { id: 'vcpu_hour', name: 'vCPU Hours', unit: 'hours', productLine: 'sandboxes' },
   { id: 'gib_hour', name: 'Memory GiB Hours', unit: 'hours', productLine: 'sandboxes' },
   { id: 'gib_month', name: 'Storage GiB Months', unit: 'months', productLine: 'sandboxes' },
-  { id: 'grid_request', name: 'Grid Route Requests', unit: 'requests', productLine: 'grid' },
+  { id: 'dedicated_deployment_request', name: 'Dedicated Deployments Route Requests', unit: 'requests', productLine: 'dedicated_deployments' },
   { id: 'loop_execution', name: 'Serverless Loop Executions', unit: 'executions', productLine: 'serverless_loops' },
 ];
 
@@ -162,10 +162,10 @@ export function isPromotionActive(promo: Promotion, asOf: Date = new Date()): bo
 // P1: Bundles
 export const BUNDLES: Bundle[] = [
   {
-    id: 'bundle-grid-apis',
-    name: 'Grid + Model APIs Pool',
-    description: 'Unified spend pool across Grid routing and Model API calls',
-    products: [{ productLine: 'grid' }, { productLine: 'model_apis' }],
+    id: 'bundle-dedicated-deployments-apis',
+    name: 'Dedicated Deployments + Model APIs Pool',
+    description: 'Unified spend pool across dedicated deployments routing and Model API calls',
+    products: [{ productLine: 'dedicated_deployments' }, { productLine: 'model_apis' }],
     discountPercent: 10,
     isProposed: true,
     priority: 'P1',
@@ -305,7 +305,7 @@ export const PLANS: Plan[] = [
       { id: 'ent-pro-6', featureKey: 'bundles', name: 'Bundle Discounts', enabled: true },
     ],
     isProposed: true,
-    bundleIds: ['bundle-grid-apis'],
+    bundleIds: ['bundle-dedicated-deployments-apis'],
   },
   {
     id: 'enterprise',
@@ -326,7 +326,7 @@ export const PLANS: Plan[] = [
       { id: 'ent-ent-9', featureKey: 'bundles', name: 'All Bundles', enabled: true },
     ],
     isProposed: true,
-    bundleIds: ['bundle-grid-apis', 'bundle-finetune'],
+    bundleIds: ['bundle-dedicated-deployments-apis', 'bundle-finetune'],
   },
 ];
 
@@ -659,7 +659,7 @@ export const DEMO_STEPS: DemoStep[] = [
   {
     id: 'step-0',
     title: 'The Problem',
-    description: 'Tokens, GPU-minutes, sandboxes and Grid are priced separately. See the unified price book.',
+    description: 'Tokens, GPU-minutes, sandboxes and dedicated deployments are priced separately. See the unified price book.',
     route: '/price-book',
     duration: '0:45',
     completed: false,
@@ -1328,7 +1328,7 @@ export const DEFAULT_COST_SETTINGS: CostSettings = {
     { productFamily: 'training', overheadPercent: 10 },
     { productFamily: 'sandboxes', overheadPercent: 15 },
     { productFamily: 'serverless_loops', overheadPercent: 8 },
-    { productFamily: 'grid', overheadPercent: 6 },
+    { productFamily: 'dedicated_deployments', overheadPercent: 6 },
   ],
   defaultMarginFloor: 35,
 };

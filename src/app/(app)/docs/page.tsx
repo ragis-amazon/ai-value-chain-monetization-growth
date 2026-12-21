@@ -506,7 +506,7 @@ export default function DocsPage() {
               <Card className="mb-4">
                 <CardContent className="pt-4">
                   <p className="text-sm font-mono bg-gray-50 p-3 rounded">
-                    "Grid + Model APIs Pool": 10% discount when using both Grid routing and Model APIs
+                    "Dedicated Deployments + Model APIs Pool": 10% discount when using both dedicated deployments routing and Model APIs
                   </p>
                 </CardContent>
               </Card>

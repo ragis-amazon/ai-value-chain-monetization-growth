@@ -16,7 +16,7 @@ const DEAL_STEPS = [
     n: 2,
     title: 'Open the problem — fragmented price book',
     detail:
-      'Tokens, GPU-minutes, sandboxes, and Grid are priced separately. Start on the unified Price Book.',
+      'Tokens, GPU-minutes, sandboxes, and dedicated deployments are priced separately. Start on the unified Price Book.',
     href: '/price-book',
     cta: 'Price Book',
   },

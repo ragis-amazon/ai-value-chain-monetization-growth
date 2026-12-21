@@ -12,7 +12,7 @@ export const INSIGHT_PRODUCTS = [
   { id: 'model_apis', label: 'Model APIs', short: 'APIs' },
   { id: 'training', label: 'Training', short: 'Train' },
   { id: 'sandboxes', label: 'Sandboxes', short: 'Sand' },
-  { id: 'grid', label: 'Grid', short: 'Grid' },
+  { id: 'grid', label: 'Dedicated Deployments', short: 'Dedicated Deployments' },
 ] as const;
 
 export type InsightProductId = (typeof INSIGHT_PRODUCTS)[number]['id'];
@@ -114,7 +114,7 @@ const PITCH: Partial<Record<InsightProductId, string>> = {
   model_apis: 'pitch Model APIs for burst / secondary models',
   dedicated_inference: 'pitch reserved GPUs for steady high-QPS workloads',
   sandboxes: 'pitch Sandboxes for eval / agent loops',
-  grid: 'pitch Grid for multi-model routing',
+  grid: 'pitch dedicated deployments for multi-model routing',
 };
 
 export function buildCrossSellOpportunities(
