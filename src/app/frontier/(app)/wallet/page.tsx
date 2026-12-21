@@ -129,7 +129,7 @@ export default function FrontierWalletPage() {
                 {w.capacityCredits > 0 && (
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-100">
                     <div
-                      className="h-full rounded-full bg-slate-700"
+                      className="h-full rounded-full bg-indigo-600"
                       style={{
                         width: `${Math.min(100, (w.balanceCredits / w.capacityCredits) * 100)}%`,
                       }}

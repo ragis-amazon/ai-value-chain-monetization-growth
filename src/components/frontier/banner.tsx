@@ -57,7 +57,7 @@ export function FrontierBanner() {
           proposed Unified Enterprise Credit Pool —{' '}
           <Link
             href="/prds/frontier-models"
-            className="font-medium text-slate-700 underline underline-offset-2 hover:text-slate-900"
+            className="font-medium text-indigo-700 underline underline-offset-2 hover:text-indigo-900"
           >
             read the PRD
           </Link>
@@ -66,7 +66,7 @@ export function FrontierBanner() {
         <button
           type="button"
           aria-label="Dismiss frontier demo banner"
-          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           onClick={onDismiss}
         >
           <X className="h-4 w-4" aria-hidden />

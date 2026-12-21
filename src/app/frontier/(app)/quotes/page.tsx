@@ -195,7 +195,7 @@ export default function FrontierQuotesPage() {
                     <li
                       key={tier.label}
                       className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
-                        active ? 'border-slate-700 bg-slate-50' : 'border-gray-100'
+                        active ? 'border-indigo-600 bg-indigo-50' : 'border-gray-100'
                       }`}
                     >
                       <span className="font-medium">

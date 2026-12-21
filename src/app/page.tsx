@@ -23,7 +23,7 @@ type Tool = {
   id: string;
   title: string;
   status: 'live' | 'under_construction';
-  /** When set, PRD is a live cyan link; when omitted, PRD is a dim Under Construction pill. */
+  /** When set, PRD is a live orange link; when omitted, PRD is a dim Under Construction pill. */
   prdSlug?: PrdSlug;
   /** Company label for prd_opened analytics */
   prdCompany?: string;
@@ -166,7 +166,7 @@ export default function Home() {
         <section className="sx-section" aria-labelledby="sx-chain-heading">
           <div className="sx-section-bar" role="presentation">
             <span id="sx-chain-heading" className="sx-section-title sx-section-title-long">
-              How players make money in the AI value chain
+              How companies monetize across AI value chain
             </span>
           </div>
           <p className="sx-section-sub">

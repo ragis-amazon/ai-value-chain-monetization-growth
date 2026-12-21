@@ -34,7 +34,7 @@ export const FRONTIER_NAV = [
 function Brand() {
   return (
     <div className="flex items-start gap-2">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-800">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600">
         <Sparkles className="h-4 w-4 text-amber-300" aria-hidden />
       </div>
       <div className="min-w-0">
@@ -61,7 +61,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             className={cn(
               'group flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
               isActive
-                ? 'bg-slate-700 text-white'
+                ? 'bg-indigo-600 text-white'
                 : 'text-gray-300 hover:bg-gray-800 hover:text-white'
             )}
           >

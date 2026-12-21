@@ -194,7 +194,7 @@
   text-transform: uppercase;
   color: var(--sx-accent);
   border: 1px solid var(--sx-accent);
-  background: var(--sx-accent-tint, rgba(34, 211, 238, 0.12));
+  background: var(--sx-accent-tint, rgba(255, 107, 26, 0.14));
   padding: 0.25rem 0.5rem;
 }
 

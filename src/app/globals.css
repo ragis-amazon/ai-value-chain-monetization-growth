@@ -3,6 +3,118 @@
 :root {
   --background: #f9fafb;
   --foreground: #111827;
+  /* Brand orange (primary accent across light app surfaces) */
+  --brand: #ff6b1a;
+  --brand-hover: #ff8a3d;
+  --brand-pressed: #e55a0f;
+  --brand-strong: #c44a0c;
+  --brand-tint: #fff4ed;
+  --brand-muted: #ffe4d4;
+}
+
+/*
+ * Remap former blue/indigo/cyan/violet/teal/lime primary accents onto the
+ * orange brand scale so shared Tailwind utilities (buttons, nav, badges,
+ * focus rings, charts) pick up orange without one-off edits.
+ * Semantic green/red/yellow status colors are left alone.
+ */
+@theme {
+  --color-brand-50: #fff4ed;
+  --color-brand-100: #ffe4d4;
+  --color-brand-200: #ffc9a8;
+  --color-brand-300: #ffa970;
+  --color-brand-400: #ff8a3d;
+  --color-brand-500: #ff7a2e;
+  --color-brand-600: #ff6b1a;
+  --color-brand-700: #e55a0f;
+  --color-brand-800: #c44a0c;
+  --color-brand-900: #9a3a0a;
+  --color-brand-950: #5c2206;
+
+  --color-indigo-50: #fff4ed;
+  --color-indigo-100: #ffe4d4;
+  --color-indigo-200: #ffc9a8;
+  --color-indigo-300: #ffa970;
+  --color-indigo-400: #ff8a3d;
+  --color-indigo-500: #ff7a2e;
+  --color-indigo-600: #ff6b1a;
+  --color-indigo-700: #e55a0f;
+  --color-indigo-800: #c44a0c;
+  --color-indigo-900: #9a3a0a;
+  --color-indigo-950: #5c2206;
+
+  --color-blue-50: #fff4ed;
+  --color-blue-100: #ffe4d4;
+  --color-blue-200: #ffc9a8;
+  --color-blue-300: #ffa970;
+  --color-blue-400: #ff8a3d;
+  --color-blue-500: #ff7a2e;
+  --color-blue-600: #ff6b1a;
+  --color-blue-700: #e55a0f;
+  --color-blue-800: #c44a0c;
+  --color-blue-900: #9a3a0a;
+  --color-blue-950: #5c2206;
+
+  --color-cyan-50: #fff4ed;
+  --color-cyan-100: #ffe4d4;
+  --color-cyan-200: #ffc9a8;
+  --color-cyan-300: #ffa970;
+  --color-cyan-400: #ff8a3d;
+  --color-cyan-500: #ff7a2e;
+  --color-cyan-600: #ff6b1a;
+  --color-cyan-700: #e55a0f;
+  --color-cyan-800: #c44a0c;
+  --color-cyan-900: #9a3a0a;
+  --color-cyan-950: #5c2206;
+
+  --color-violet-50: #fff4ed;
+  --color-violet-100: #ffe4d4;
+  --color-violet-200: #ffc9a8;
+  --color-violet-300: #ffa970;
+  --color-violet-400: #ff8a3d;
+  --color-violet-500: #ff7a2e;
+  --color-violet-600: #ff6b1a;
+  --color-violet-700: #e55a0f;
+  --color-violet-800: #c44a0c;
+  --color-violet-900: #9a3a0a;
+  --color-violet-950: #5c2206;
+
+  --color-teal-50: #fff4ed;
+  --color-teal-100: #ffe4d4;
+  --color-teal-200: #ffc9a8;
+  --color-teal-300: #ffa970;
+  --color-teal-400: #ff8a3d;
+  --color-teal-500: #ff7a2e;
+  --color-teal-600: #ff6b1a;
+  --color-teal-700: #e55a0f;
+  --color-teal-800: #c44a0c;
+  --color-teal-900: #9a3a0a;
+  --color-teal-950: #5c2206;
+
+  --color-lime-50: #fff4ed;
+  --color-lime-100: #ffe4d4;
+  --color-lime-200: #ffc9a8;
+  --color-lime-300: #ffa970;
+  --color-lime-400: #ff8a3d;
+  --color-lime-500: #ff7a2e;
+  --color-lime-600: #ff6b1a;
+  --color-lime-700: #e55a0f;
+  --color-lime-800: #c44a0c;
+  --color-lime-900: #9a3a0a;
+  --color-lime-950: #5c2206;
+
+  /* Keep a distinct orange-* scale for brand (and existing warning uses stay readable) */
+  --color-orange-50: #fff4ed;
+  --color-orange-100: #ffe4d4;
+  --color-orange-200: #ffc9a8;
+  --color-orange-300: #ffa970;
+  --color-orange-400: #ff8a3d;
+  --color-orange-500: #ff7a2e;
+  --color-orange-600: #ff6b1a;
+  --color-orange-700: #e55a0f;
+  --color-orange-800: #c44a0c;
+  --color-orange-900: #9a3a0a;
+  --color-orange-950: #5c2206;
 }
 
 body {

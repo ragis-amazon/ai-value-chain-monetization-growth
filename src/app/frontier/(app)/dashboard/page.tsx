@@ -131,7 +131,7 @@ export default function FrontierDashboardPage() {
                   </div>
                 </div>
                 <div className="rounded-lg bg-slate-100 p-2">
-                  <kpi.icon className="h-5 w-5 text-slate-700" aria-hidden />
+                  <kpi.icon className="h-5 w-5 text-indigo-600" aria-hidden />
                 </div>
               </div>
             </CardContent>
@@ -142,7 +142,7 @@ export default function FrontierDashboardPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Wallet className="h-4 w-4 text-slate-700" aria-hidden />
+            <Wallet className="h-4 w-4 text-indigo-600" aria-hidden />
             <FrontierHeaderWithTip
               label="Unified Pool burn-down"
               tipKey="unified_pool"
@@ -169,7 +169,7 @@ export default function FrontierDashboardPage() {
           </div>
           <div className="h-3 overflow-hidden rounded-full bg-gray-100">
             <div
-              className="h-full rounded-full bg-slate-700"
+              className="h-full rounded-full bg-indigo-600"
               style={{
                 width: `${poolCapacity > 0 ? Math.min(100, (1 - poolRemaining / poolCapacity) * 100) : 0}%`,
               }}

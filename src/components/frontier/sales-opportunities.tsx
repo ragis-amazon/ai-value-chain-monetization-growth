@@ -41,12 +41,12 @@ export function FrontierSalesOpportunities() {
   ];
 
   return (
-    <Card className="mb-6 border-slate-200 shadow-sm sm:mb-8">
+    <Card className="mb-6 border-indigo-100 shadow-sm sm:mb-8">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-              <Target className="h-4 w-4 text-slate-700" aria-hidden />
+              <Target className="h-4 w-4 text-indigo-600" aria-hidden />
               <FrontierHeaderWithTip label="Sales Opportunities" tipKey="sales_opportunities" />
             </CardTitle>
             <CardDescription className="mt-1">
@@ -55,7 +55,7 @@ export function FrontierSalesOpportunities() {
           </div>
           <Link
             href={SEE_MORE_HREF}
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900"
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700"
           >
             See more
             <ArrowRight className="h-4 w-4" aria-hidden />
@@ -67,7 +67,7 @@ export function FrontierSalesOpportunities() {
           {tiles.map((t) => (
             <div key={t.key} className="rounded-lg border border-gray-100 bg-gray-50/80 p-3">
               <p className="flex items-center gap-1.5 text-xs font-medium text-gray-500">
-                <t.icon className="h-3.5 w-3.5 text-slate-700" aria-hidden />
+                <t.icon className="h-3.5 w-3.5 text-indigo-600" aria-hidden />
                 <FrontierHeaderWithTip label={t.label} tipKey={t.tipKey} />
               </p>
               <p className="mt-1 text-lg font-bold text-gray-900">{t.primary}</p>

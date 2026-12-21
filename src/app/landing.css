@@ -46,13 +46,13 @@ body:has(.landing-sx) {
   --sx-fg: #ffffff;
   --sx-muted: #8b8b8b;
   --sx-muted-2: #6a6a6a;
-  --sx-band: #1a1a1a;
-  --sx-divider: #222222;
+  --sx-band: #1a1410;
+  --sx-divider: #2a221c;
   --sx-hover: #111111;
   --sx-border: #ffffff;
-  --sx-accent: #22d3ee;
-  --sx-accent-hover: #67e8f9;
-  --sx-accent-tint: rgba(34, 211, 238, 0.12);
+  --sx-accent: #ff6b1a;
+  --sx-accent-hover: #ff8a3d;
+  --sx-accent-tint: rgba(255, 107, 26, 0.14);
   --sx-font: 'D-DIN Condensed', 'D-DIN', 'Arial Narrow', Arial, sans-serif;
   --sx-font-display: 'D-DIN', 'D-DIN Condensed', Arial, sans-serif;
   --sx-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -231,6 +231,8 @@ body:has(.landing-sx) {
   color: inherit;
   flex-wrap: wrap;
   row-gap: 0.35rem;
+  border-left: 3px solid var(--sx-accent);
+  background: linear-gradient(90deg, rgba(255, 107, 26, 0.16), var(--sx-band) 42%);
 }
 
 .landing-sx .sx-section-title {

@@ -65,7 +65,7 @@ function AdoptionMatrix({
                       className="mx-auto flex h-8 w-8 items-center justify-center rounded"
                       style={{
                         backgroundColor:
-                          v <= 0 ? '#f3f4f6' : `rgba(79, 70, 229, ${intensity.toFixed(3)})`,
+                          v <= 0 ? '#f3f4f6' : `rgba(255, 107, 26, ${intensity.toFixed(3)})`,
                       }}
                       title={v <= 0 ? 'Unused' : formatCurrency(v, 0)}
                     >

@@ -32,7 +32,7 @@ function TurnBubble({ turn }: { turn: ChatTurn }) {
   if (turn.role === 'user') {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[90%] break-words rounded-2xl rounded-br-md bg-slate-800 px-3 py-2 text-sm text-white sm:max-w-[85%]">
+        <div className="max-w-[90%] break-words rounded-2xl rounded-br-md bg-indigo-600 px-3 py-2 text-sm text-white sm:max-w-[85%]">
           {turn.text}
         </div>
       </div>
@@ -46,7 +46,7 @@ function TurnBubble({ turn }: { turn: ChatTurn }) {
         {turn.reply?.href && turn.reply.ctaLabel && (
           <Link
             href={turn.reply.href}
-            className="flex min-h-11 w-full items-center justify-center rounded-lg bg-slate-800 px-3 py-2 text-xs font-medium text-white hover:bg-slate-900 sm:inline-flex sm:w-auto"
+            className="flex min-h-11 w-full items-center justify-center rounded-lg bg-indigo-600 px-3 py-2 text-xs font-medium text-white hover:bg-indigo-700 sm:inline-flex sm:w-auto"
           >
             {turn.reply.ctaLabel} →
           </Link>
@@ -57,7 +57,7 @@ function TurnBubble({ turn }: { turn: ChatTurn }) {
               <li key={r.href + r.title}>
                 <Link
                   href={r.href}
-                  className="inline-flex min-h-11 items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
+                  className="inline-flex min-h-11 items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-2 text-xs font-medium text-indigo-800 hover:bg-indigo-100"
                 >
                   {r.title}
                 </Link>
@@ -115,12 +115,12 @@ export function FrontierMoneti() {
   }
 
   return (
-    <Card className="mb-6 border-slate-200 shadow-sm sm:mb-8">
+    <Card className="mb-6 border-indigo-100 shadow-sm sm:mb-8">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <CardTitle className="flex items-center gap-2 text-base">
-              <MessageCircle className="h-4 w-4 text-slate-700" aria-hidden />
+              <MessageCircle className="h-4 w-4 text-indigo-600" aria-hidden />
               {ASSISTANT_NAME}
             </CardTitle>
             <CardDescription className="mt-1">{ASSISTANT_TAGLINE}</CardDescription>
@@ -164,7 +164,7 @@ export function FrontierMoneti() {
                 key={q}
                 type="button"
                 onClick={() => ask(q)}
-                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-100"
+                className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-left text-xs font-medium text-indigo-800 hover:bg-indigo-100"
               >
                 {q}
               </button>
