@@ -546,7 +546,7 @@ export function ProductInsightsPanel() {
                 <Badge variant="default">Running</Badge>
               </div>
               <p className="mb-3 text-sm text-gray-600">
-                Test unified Grid+APIs bundle vs. separate product purchases
+                Test unified Dedicated Deployments + APIs bundle vs. separate product purchases
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded bg-gray-50 p-3">

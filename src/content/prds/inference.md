@@ -38,7 +38,7 @@ Baseten sells through two motions on its pricing page. There are no named plan t
 | Training Compute | Per minute, by GPU type | T4 $0.01052/min up to B200 $0.16633/min |
 | Serverless Loops | $ per 1M prefill, cached prefill, sample, train tokens | 4 models; 20% off for a limited time |
 | Runtime / Sandboxes | vCPU-hr, GiB-hr, GiB-month | $0.0655/vCPU/hr, $0.0211/GiB/hr, snapshots $0.20/GiB-mo |
-| Grid (public preview) | Not on the pricing page | Not published |
+| Dedicated Deployments (public preview) | Not on the pricing page | Not published |
 
 ### 1.2 Dedicated GPU rates (inference)
 
@@ -75,15 +75,15 @@ Baseten sells through two motions on its pricing page. There are no named plan t
 | Commit mechanics are hidden | Volume discounts and reserved compute sit behind "talk to us". A published commit ladder and self-serve prepaid credits would let mid-market buyers commit without a sales cycle. |
 | No price below real-time on Model APIs | Async inference exists for dedicated deployments only. Docs say it "isn't available on Model APIs". Together sells batch at up to 50% off. |
 | Products are priced separately | Tokens, GPU-minutes, sandbox hours and Loops tokens use different units. One commit that draws down across all of them reduces friction. |
-| Spend visibility lives in Grid | Grid's budgets and spend views could become platform-wide spend controls and alerts, which the role calls billing transparency. |
-| Grid has no public price | A new product needs a value metric (per seat, per routed token, or a share of savings), which is a good case for the platform's experiment tooling. |
+| Spend visibility lives in dedicated deployments | Dedicated deployments' budgets and spend views could become platform-wide spend controls and alerts, which the role calls billing transparency. |
+| Dedicated deployments have no public price | A new product needs a value metric (per seat, per routed token, or a share of savings), which is a good case for the platform's experiment tooling. |
 | Expansion signals are scattered | Cross-sell, share of wallet, fast-growing accounts and cohort retention are not visible in one place, so sales and customer success find expansion late. The v2 demo answers this with Customer Insights. |
 
 ### 1.5 How this PRD maps to the role
 
 | Role responsibility | Where the platform covers it |
 |---|---|
-| Own pricing and packaging across inference, training, sandboxes, Grid | Unified catalog, price book and plans (Modules A, B); Pricing & Margin Manager |
+| Own pricing and packaging across inference, training, sandboxes, dedicated deployments | Unified catalog, price book and plans (Modules A, B); Pricing & Margin Manager |
 | Price token inference, dedicated, reserved capacity, new workloads | Multi-dimension meters and rate cards; reserved capacity contracts; New Product Launch (GTM) (A, C, E) |
 | Understand costs, GPU utilization and margins with eng and finance | COGS per meter; Costs, Product Margin and Customer Margin tabs; margin guardrails in quotes (D, G) |
 | Test pricing with research and usage data | Price simulator, pricing and packaging experiments, WTP research in Product Insights (G) |
@@ -177,7 +177,7 @@ Priorities: P0 is the MVP and demo, P1 is needed for production, P2 is a later d
 | P0 | Plan builder | Proposed: Pay-as-you-go, Pro (prepaid), Enterprise (contract). Each plan has included features, limits and price modifiers | Live: Plans & Packaging in Price Book (illustrative plans) |
 | P0 | Entitlement service | Runtime checks for model access, GPU types, rate limits, regions, concurrency, support SLA, SSO | Live (simulated): plan entitlements shown; runtime enforcement not prototyped |
 | P0 | Add-ons | Priority compute, Batch, extra regions, premium support, attached to plans or contracts | Live: packaging step in New Product Launch (GTM) |
-| P1 | Bundles | e.g., Grid + Model APIs pool, or Training + Dedicated fine-tune-to-serve bundle | Live: Product Bundles in Price Book |
+| P1 | Bundles | e.g., Dedicated Deployments + Model APIs pool, or Training + Dedicated fine-tune-to-serve bundle | Live: Product Bundles in Price Book |
 | P1 | Plan change engine | Upgrades, downgrades and proration; usage history kept | Live: Plan Change in Usage & Billing |
 | P2 | Packaging experiments | Show plan variants to cohorts; measure conversion and ARPU | Live: Packaging Experiments in Product Insights (bundle vs à la carte, freemium tier test) |
 
@@ -190,7 +190,7 @@ Priorities: P0 is the MVP and demo, P1 is needed for production, P2 is a later d
 | P0 | Ramp deals | Commit that steps up by quarter or year, priced per period | Not in demo |
 | P1 | Reserved capacity | N GPUs of a type and region per term, billed flat; burst above reservation billed at on-demand or contract rate; utilization reports | Live: Capacity & Controls; reserved utilization in Customer Insights |
 | P1 | Discount schedules | By product family, by commit level, or by SKU, with floors | Live: Discount Settings and Price Book |
-| P1 | Spend controls | Budgets, alerts at 50/80/100%, hard caps, per-team or per-project budgets (extends Grid's governance) | Live: Spend Controls in Capacity; 80% budget alert in Billing |
+| P1 | Spend controls | Budgets, alerts at 50/80/100%, hard caps, per-team or per-project budgets (extends dedicated deployments' governance) | Live: Spend Controls in Capacity; 80% budget alert in Billing |
 | P2 | Cloud marketplace offers | AWS/GCP/Azure private offers that draw down a cloud commit | Live (simulated): Integrations |
 | P2 | Startup and partner programs | Credit grants with eligibility rules and graduation to a paid plan | Live (simulated): Integrations |
 | P1 | Self-serve → commit breakeven | Where prepaid or committed pricing beats PAYG for a customer's monthly spend | Live: Self-Serve → Commit Breakeven calculator (Dashboard and Customer Insights) |
@@ -275,7 +275,7 @@ Shipped as **Products & Customer Insights** (`/insights`, and `/analytics`, whic
 
 **1. Sales Opportunities**
 
-- **Cross-sell opportunities.** A **product adoption matrix** shows which customers use which of the five catalog products (Dedicated Inference (GPU), Model APIs, Training, Sandboxes, Grid). Below it, a table of the top 8 lists each customer's monthly spend, primary products, products not used, recommended products, a rationale with the pitch, and estimated incremental monthly revenue. Example (demo data): "Heavy Model APIs + Dedicated Inference (GPU) ($28,140/mo), no Training and Sandboxes → pitch Training for fine-tuning / continued pretrain; pitch Sandboxes for eval / agent loops."
+- **Cross-sell opportunities.** A **product adoption matrix** shows which customers use which of the five catalog products (Dedicated Inference (GPU), Model APIs, Training, Sandboxes, Dedicated Deployments). Below it, a table of the top 8 lists each customer's monthly spend, primary products, products not used, recommended products, a rationale with the pitch, and estimated incremental monthly revenue. Example (demo data): "Heavy Model APIs + Dedicated Inference (GPU) ($28,140/mo), no Training and Sandboxes → pitch Training for fine-tuning / continued pretrain; pitch Sandboxes for eval / agent loops."
 - **Volume growth opportunities.** Customers where our share of their estimated total inference spend is under 50%. A stacked bar compares **our spend vs other (estimated)** for the top 6. The table shows estimated total inference spend, spend with us, share of wallet, where the rest likely goes (e.g., Azure OpenAI, Together AI, Fireworks, in-house GPUs), **headroom → 50%**, **headroom → 75%** and a suggested play (e.g., "Compete vs Azure OpenAI: commit + migration credits to capture $20,294/mo to 50% share"). A "Share of wallet < 50%" checkbox filters the list. Total inference spend is labeled as an estimate, not a live competitor feed.
 
 **2. High revenue growth customers.** Accounts with quarter-over-quarter revenue growth of at least 25% and current monthly revenue of at least $2,500, sorted by QoQ growth. Columns: current MRR, 3 months ago, 6 months ago, MoM %, QoQ %, 6-month $ growth, driving products (top 3 by spend) and a trend sparkline of the last 6 months.
@@ -363,7 +363,7 @@ Suggested question chips cover the first three insight questions plus "How do I 
 
 | Entity | Key fields | Relates to |
 |---|---|---|
-| Product | id, line (Model APIs, Dedicated, Training, Sandboxes, Loops, Grid), status | has many SKUs and Meters |
+| Product | id, line (Model APIs, Dedicated, Training, Sandboxes, Loops, Dedicated Deployments), status | has many SKUs and Meters |
 | Meter | id, unit (token_in, token_out, gpu_second…), aggregation, dimensions (model, gpu, region) | Product; feeds Prices |
 | Price | meter_id, price_book_version, model (flat, tiered, volume), unit_amount, currency, effective_from/to | Meter, PriceBook |
 | Cost | SKU or GPU type, cost per unit, utilization assumption, overhead % | Price; margin calculations |
@@ -448,7 +448,7 @@ The interactive version of this calculator lives on the Canvas version of this s
 | Pro / prepaid credits | Included | Higher queue limit; credits spend at the batch rate |
 | Enterprise / committed | Included, with negotiable limits | Custom queue limits, Flex window, priority within the batch queue |
 | Dedicated deployments | Existing async inference stays as is | Customer's own GPUs, so no token discount; marketed together as "offline inference" |
-| Grid | Router can send non-urgent jobs to batch | Budget policy option: "route to batch when the deadline allows" |
+| Dedicated Deployments | Router can send non-urgent jobs to batch | Budget policy option: "route to batch when the deadline allows" |
 
 Included rather than a paid add-on, because the discount is the incentive. Charging for access would reduce the volume that makes batch pay off.
 
@@ -481,7 +481,7 @@ Included rather than a paid add-on, because the discount is the incentive. Charg
 |---|---|---|---|
 | Private beta | Weeks 0–6 | 10–15 design partners, 3–5 models, 24 h window | ≥ 95% jobs within window; WTP validated; billing reconciles |
 | Public beta | Weeks 6–12 | All self-serve accounts, discount experiment live | Conversion and cannibalization within guardrails |
-| GA | Week 12+ | All popular models, Enterprise limits, Grid routing | SLA published; sales enablement done |
+| GA | Week 12+ | All popular models, Enterprise limits, dedicated deployments routing | SLA published; sales enablement done |
 | Phase 2 | After GA | Flex 1 h window; batch for fine-tuned models | Demand from beta feedback |
 
 **Messaging and launch assets**
@@ -548,7 +548,7 @@ The live demo is at [ragisgarage.dev](https://www.ragisgarage.dev). "Monetizatio
 |---|---|---|
 | 0:00 | Ragi's Garage | Landing page: one product, GTM → billing, across the AI Value Chain. Open Monetization for Inference Platforms. |
 | 0:30 | Dashboard | Coming up next banner, then Moneti, then Sales Opportunities: cross-sell, volume growth and high-growth tiles, top 3 opportunities with pitches. Ask Moneti "Who are our best cross-sell opportunities?" |
-| 1:15 | The problem | Tokens, GPU-minutes, sandboxes and Grid are priced separately. Show today's price book loaded into one catalog. |
+| 1:15 | The problem | Tokens, GPU-minutes, sandboxes and dedicated deployments are priced separately. Show today's price book loaded into one catalog. |
 | 1:45 | Pricing & Margin Manager | List prices and change log, approval thresholds and discount floors, costs, margin waterfall, discount distribution by SKU. |
 | 2:30 | Enterprise quote | AE builds the MegaCorp $500K deal. A line discount is capped at the SKU's margin floor (L4: about 13% max at a 35% floor); a discount above threshold triggers deal desk; approve with a comment. |
 | 3:30 | Contract to bill | Signed quote creates the contract; usage events stream in; commit draws down; invoice shows each line's source. |
@@ -580,7 +580,7 @@ The live demo is at [ragisgarage.dev](https://www.ragisgarage.dev). "Monetizatio
 - Baseten pricing: https://www.baseten.co/pricing/
 - Product Manager, Pricing & Monetization: https://jobs.ashbyhq.com/baseten/bed53da9-5d16-482a-94ed-12992dfe0cfe
 - Async inference docs: https://docs.baseten.co/inference/async
-- Introducing Baseten Grid: https://www.baseten.co/blog/introducing-baseten-grid/
+- Baseten blog: https://www.baseten.co/blog/
 - Together AI batch inference: https://www.together.ai/batch-inference
 - Fireworks Batch API docs: https://docs.fireworks.ai/guides/batch-inference
 - Modal pricing: https://modal.com/pricing

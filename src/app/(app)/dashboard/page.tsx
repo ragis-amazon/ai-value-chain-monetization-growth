@@ -25,7 +25,7 @@ const revenueByProduct = [
   { name: 'Dedicated Inference', revenue: 190000, percent: 30 },
   { name: 'Training', revenue: 95000, percent: 15 },
   { name: 'Sandboxes', revenue: 38000, percent: 6 },
-  { name: 'Grid', revenue: 25300, percent: 4 },
+  { name: 'Dedicated Deployments', revenue: 25300, percent: 4 },
 ];
 
 export default function DashboardPage() {

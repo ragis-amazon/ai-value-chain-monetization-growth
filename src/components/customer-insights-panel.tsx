@@ -33,6 +33,12 @@ import {
 import { SAMPLE_CUSTOMERS } from '@/lib/data';
 import { Target, TrendingUp, Users, Layers } from 'lucide-react';
 
+/** Keep multi-word product names intact; other lines stay compact in the cross-sell table. */
+function compactProductLabel(label: string): string {
+  if (label === 'Dedicated Deployments') return label;
+  return label.split(' ')[0] ?? label;
+}
+
 function AdoptionMatrix({
   rows,
 }: {
@@ -183,10 +189,10 @@ export function CustomerInsightsPanel() {
                           {o.primaryProducts.map((p) => p.label.replace('Dedicated Inference (GPU)', 'GPU')).join(', ')}
                         </TableCell>
                         <TableCell className="text-xs text-gray-500">
-                          {o.unusedProducts.map((p) => p.label.split(' ')[0]).join(', ')}
+                          {o.unusedProducts.map((p) => compactProductLabel(p.label)).join(', ')}
                         </TableCell>
                         <TableCell className="text-xs font-medium text-indigo-700">
-                          {o.recommended.map((p) => p.label.split(' ')[0]).join(', ')}
+                          {o.recommended.map((p) => compactProductLabel(p.label)).join(', ')}
                         </TableCell>
                         <TableCell className="max-w-[220px] text-xs text-gray-600">
                           {o.rationale}
