@@ -216,7 +216,7 @@ export default function BillingPage() {
                         </p>
                       )}
                     </div>
-                    <TrendingDown className="w-8 h-8 text-purple-500 ml-3" />
+                    <TrendingDown className="w-8 h-8 text-orange-500 ml-3" />
                   </div>
                 </CardContent>
               </Card>

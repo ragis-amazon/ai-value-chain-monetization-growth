@@ -103,7 +103,43 @@
   --color-lime-900: #9a3a0a;
   --color-lime-950: #5c2206;
 
-  /* Keep a distinct orange-* scale for brand (and existing warning uses stay readable) */
+  --color-purple-50: #fff4ed;
+  --color-purple-100: #ffe4d4;
+  --color-purple-200: #ffc9a8;
+  --color-purple-300: #ffa970;
+  --color-purple-400: #ff8a3d;
+  --color-purple-500: #ff7a2e;
+  --color-purple-600: #ff6b1a;
+  --color-purple-700: #e55a0f;
+  --color-purple-800: #c44a0c;
+  --color-purple-900: #9a3a0a;
+  --color-purple-950: #5c2206;
+
+  --color-fuchsia-50: #fff4ed;
+  --color-fuchsia-100: #ffe4d4;
+  --color-fuchsia-200: #ffc9a8;
+  --color-fuchsia-300: #ffa970;
+  --color-fuchsia-400: #ff8a3d;
+  --color-fuchsia-500: #ff7a2e;
+  --color-fuchsia-600: #ff6b1a;
+  --color-fuchsia-700: #e55a0f;
+  --color-fuchsia-800: #c44a0c;
+  --color-fuchsia-900: #9a3a0a;
+  --color-fuchsia-950: #5c2206;
+
+  --color-sky-50: #fff4ed;
+  --color-sky-100: #ffe4d4;
+  --color-sky-200: #ffc9a8;
+  --color-sky-300: #ffa970;
+  --color-sky-400: #ff8a3d;
+  --color-sky-500: #ff7a2e;
+  --color-sky-600: #ff6b1a;
+  --color-sky-700: #e55a0f;
+  --color-sky-800: #c44a0c;
+  --color-sky-900: #9a3a0a;
+  --color-sky-950: #5c2206;
+
+  /* Brand orange scale (also used for categorical warm tiles alongside amber/stone) */
   --color-orange-50: #fff4ed;
   --color-orange-100: #ffe4d4;
   --color-orange-200: #ffc9a8;

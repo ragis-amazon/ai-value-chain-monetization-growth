@@ -38,10 +38,10 @@ export default function IntegrationsPage() {
   };
 
   const stageColors: Record<string, string> = {
-    'Prospecting': 'bg-gray-100 text-gray-700',
-    'Qualification': 'bg-blue-100 text-blue-700',
-    'Proposal': 'bg-yellow-100 text-yellow-700',
-    'Negotiation': 'bg-orange-100 text-orange-700',
+    'Prospecting': 'bg-stone-100 text-stone-700',
+    'Qualification': 'bg-orange-100 text-orange-800',
+    'Proposal': 'bg-amber-100 text-amber-800',
+    'Negotiation': 'bg-orange-200 text-orange-900',
     'Closed Won': 'bg-green-100 text-green-700',
     'Closed Lost': 'bg-red-100 text-red-700',
   };
@@ -115,8 +115,8 @@ export default function IntegrationsPage() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <Gift className="w-5 h-5 text-purple-600" />
+                <div className="p-2 bg-orange-100 rounded-lg">
+                  <Gift className="w-5 h-5 text-orange-600" />
                 </div>
                 <div>
                   <p className="font-medium">Partner Programs</p>
@@ -349,7 +349,7 @@ export default function IntegrationsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Gift className="w-5 h-5 text-purple-500" />
+            <Gift className="w-5 h-5 text-orange-500" />
             <HeaderWithTip label="Partner & Startup Programs" tipKey="partner_startup_programs" />
             <Badge variant="proposed" className="text-xs">P2</Badge>
           </CardTitle>

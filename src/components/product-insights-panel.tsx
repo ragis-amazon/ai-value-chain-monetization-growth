@@ -409,11 +409,11 @@ export function ProductInsightsPanel() {
                     </div>
                   )}
                   {survey.acceptableRange && (
-                    <div className="flex items-center justify-between rounded-lg bg-blue-50 p-3">
-                      <span className="text-sm font-medium text-blue-800">
+                    <div className="flex items-center justify-between rounded-lg bg-orange-50 p-3">
+                      <span className="text-sm font-medium text-orange-800">
                         <HeaderWithTip label="Acceptable Range" tipKey="acceptable_range" />
                       </span>
-                      <span className="text-sm font-bold text-blue-700">
+                      <span className="text-sm font-bold text-orange-700">
                         {formatCurrency(survey.acceptableRange.min)} -{' '}
                         {formatCurrency(survey.acceptableRange.max)}
                       </span>

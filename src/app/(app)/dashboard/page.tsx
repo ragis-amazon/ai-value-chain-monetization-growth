@@ -317,26 +317,26 @@ export default function DashboardPage() {
                 <p className="text-2xl font-bold text-green-900 mt-1">23%</p>
                 <p className="text-xs text-green-600 mt-1">of Model API accounts</p>
               </div>
-              <div className="bg-blue-50 rounded-lg p-4">
-                <p className="text-sm font-medium text-blue-700">
-                  <HeaderWithTip label="Net-New Volume" tipKey="net_new_volume" />
-                </p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">67%</p>
-                <p className="text-xs text-blue-600 mt-1">incremental tokens</p>
-              </div>
-              <div className="bg-purple-50 rounded-lg p-4">
-                <p className="text-sm font-medium text-purple-700">
-                  <HeaderWithTip label="Batch Revenue" tipKey="batch_revenue" />
-                </p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">$284K</p>
-                <p className="text-xs text-purple-600 mt-1">this month</p>
-              </div>
               <div className="bg-orange-50 rounded-lg p-4">
                 <p className="text-sm font-medium text-orange-700">
+                  <HeaderWithTip label="Net-New Volume" tipKey="net_new_volume" />
+                </p>
+                <p className="text-2xl font-bold text-orange-900 mt-1">67%</p>
+                <p className="text-xs text-orange-600 mt-1">incremental tokens</p>
+              </div>
+              <div className="bg-amber-50 rounded-lg p-4">
+                <p className="text-sm font-medium text-amber-800">
+                  <HeaderWithTip label="Batch Revenue" tipKey="batch_revenue" />
+                </p>
+                <p className="text-2xl font-bold text-amber-950 mt-1">$284K</p>
+                <p className="text-xs text-amber-700 mt-1">this month</p>
+              </div>
+              <div className="bg-stone-100 rounded-lg p-4">
+                <p className="text-sm font-medium text-stone-700">
                   <HeaderWithTip label="Batch Margin" tipKey="batch_margin" />
                 </p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">62%</p>
-                <p className="text-xs text-orange-600 mt-1">gross margin</p>
+                <p className="text-2xl font-bold text-stone-900 mt-1">62%</p>
+                <p className="text-xs text-stone-600 mt-1">gross margin</p>
               </div>
             </div>
 
@@ -412,19 +412,19 @@ export default function DashboardPage() {
               <p className="text-sm text-gray-500 mt-1">Self-Serve</p>
               <p className="text-xs text-gray-400">Pay-as-you-go</p>
             </div>
-            <div className="text-center p-4 bg-blue-50 rounded-lg">
-              <p className="text-3xl font-bold text-blue-900">
+            <div className="text-center p-4 bg-orange-50 rounded-lg">
+              <p className="text-3xl font-bold text-orange-900">
                 {customers.filter((c) => c.segment === 'startup').length}
               </p>
-              <p className="text-sm text-blue-700 mt-1">Startup</p>
-              <p className="text-xs text-blue-500">Pro plan</p>
+              <p className="text-sm text-orange-700 mt-1">Startup</p>
+              <p className="text-xs text-orange-600">Pro plan</p>
             </div>
-            <div className="text-center p-4 bg-purple-50 rounded-lg">
-              <p className="text-3xl font-bold text-purple-900">
+            <div className="text-center p-4 bg-amber-50 rounded-lg">
+              <p className="text-3xl font-bold text-amber-950">
                 {customers.filter((c) => c.segment === 'enterprise').length}
               </p>
-              <p className="text-sm text-purple-700 mt-1">Enterprise</p>
-              <p className="text-xs text-purple-500">Contracted</p>
+              <p className="text-sm text-amber-800 mt-1">Enterprise</p>
+              <p className="text-xs text-amber-700">Contracted</p>
             </div>
           </div>
         </CardContent>

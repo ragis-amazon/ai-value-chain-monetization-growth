@@ -482,7 +482,7 @@ export default function QuotesPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <RefreshCw className="w-4 h-4 text-blue-500" />
+                  <RefreshCw className="w-4 h-4 text-orange-500" />
                   <h4 className="font-medium">
                     <HeaderWithTip label="Upcoming Renewals" tipKey="upcoming_renewals" />
                   </h4>
@@ -492,12 +492,12 @@ export default function QuotesPage() {
                     <p className="text-xs text-gray-500">No active contracts</p>
                   ) : (
                     renewalRows.map(({ contract, customer }) => (
-                      <div key={contract.id} className="p-3 bg-blue-50 rounded-lg">
+                      <div key={contract.id} className="p-3 bg-orange-50 rounded-lg">
                         <p className="text-sm font-medium">{customer.name}</p>
                         <p className="text-xs text-gray-500">
                           Expires: {formatDate(contract.endDate)}
                         </p>
-                        <p className="text-xs text-blue-600 mt-1">
+                        <p className="text-xs text-orange-600 mt-1">
                           {formatCurrency(contract.commitAmount)} commit, {contract.discountPercent}% discount
                         </p>
                       </div>
@@ -536,7 +536,7 @@ export default function QuotesPage() {
 
               <div className="border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <FileText className="w-4 h-4 text-purple-500" />
+                  <FileText className="w-4 h-4 text-amber-600" />
                   <h4 className="font-medium">
                     <HeaderWithTip label="Co-term Amendments" tipKey="coterm_amendments" />
                   </h4>
@@ -548,10 +548,10 @@ export default function QuotesPage() {
                     startupCustomers.map((customer) => {
                       const contract = contracts.find((c) => c.customerId === customer.id);
                       return (
-                        <div key={customer.id} className="p-3 bg-purple-50 rounded-lg">
+                        <div key={customer.id} className="p-3 bg-amber-50 rounded-lg">
                           <p className="text-sm font-medium">{customer.name}</p>
                           <p className="text-xs text-gray-500">Add H100 reserved capacity</p>
-                          <p className="text-xs text-purple-600 mt-1">
+                          <p className="text-xs text-amber-700 mt-1">
                             {contract
                               ? `Co-term with existing contract (ends ${formatDate(contract.endDate)})`
                               : 'Co-term with new or existing agreement'}

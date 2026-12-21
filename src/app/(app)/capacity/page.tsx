@@ -406,11 +406,11 @@ export default function CapacityPage() {
                     <HeaderWithTip label="Environment" tipKey="environment" />
                   </div>
                   <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-blue-500" />
+                    <Users className="w-4 h-4 text-orange-500" />
                     <HeaderWithTip label="Team" tipKey="team" />
                   </div>
                   <div className="flex items-center gap-2">
-                    <Key className="w-4 h-4 text-purple-500" />
+                    <Key className="w-4 h-4 text-amber-600" />
                     <HeaderWithTip label="API Key" tipKey="api_key" />
                   </div>
                 </div>
