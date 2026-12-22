@@ -11,14 +11,16 @@ describe('PRD pages', () => {
       { slug: 'frontier-models' },
       { slug: 'ai-applications' },
       { slug: 'personal-assistants' },
+      { slug: 'hybrid-transition' },
     ]);
   });
 
-  it('marks hyperscalers, inference, frontier-models, and ai-applications as live demo PRDs', () => {
+  it('marks hyperscalers, inference, frontier-models, ai-applications, and hybrid-transition as live demo PRDs', () => {
     const hyperscalers = PRDS.find((p) => p.slug === 'hyperscalers');
     const inference = PRDS.find((p) => p.slug === 'inference');
     const frontier = PRDS.find((p) => p.slug === 'frontier-models');
     const apps = PRDS.find((p) => p.slug === 'ai-applications');
+    const hybrid = PRDS.find((p) => p.slug === 'hybrid-transition');
     expect(hyperscalers?.liveDemo).toBe(true);
     expect(hyperscalers?.demoLinks).toEqual([
       { label: 'Open Nebius Demo', href: '/nebius/dashboard' },
@@ -32,6 +34,12 @@ describe('PRD pages', () => {
     expect(apps?.demoLinks).toEqual([
       { label: 'Open Perplexity Demo', href: '/perplexity/dashboard' },
       { label: 'Open Cognition Demo', href: '/cognition/dashboard' },
+    ]);
+    expect(hybrid?.liveDemo).toBe(true);
+    expect(hybrid?.demoLinks).toEqual([
+      { label: 'Open Atlassian Demo', href: '/hybrid-transition/dashboard?company=atlassian' },
+      { label: 'Open ServiceNow Demo', href: '/hybrid-transition/dashboard?company=servicenow' },
+      { label: 'Open Asana Demo', href: '/hybrid-transition/dashboard?company=asana' },
     ]);
   });
 });

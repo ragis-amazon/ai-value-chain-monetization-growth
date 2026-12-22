@@ -14,13 +14,19 @@ describe("Ragi's Garage landing page", () => {
     );
     expect(html).toContain('Deep dive into the Pricing, Monetization and GTM Tool');
     expect(html).toContain('A PRD and a working demo for each layer of the value chain.');
-    expect(html).toContain('6 modules');
+    expect(html).toContain('7 modules');
     expect(html).toContain('Monetization for Hyperscalers');
     expect(html).toContain('Monetization for Inference Platforms');
     expect(html).toContain('Monetization for Frontier Models');
     expect(html).toContain('Monetization for AI Applications');
     expect(html).toContain('Monetization for Personal Assistants (B2B and B2C)');
     expect(html).toContain('Monetization for Physical AI');
+    expect(html).toContain('Monetization for Incumbent SaaS → Hybrid Pricing');
+    expect(html).toContain('Atlassian Demo');
+    expect(html).toContain('ServiceNow Demo');
+    expect(html).toContain('Asana Demo');
+    expect(html).toContain('href="/hybrid-transition/dashboard?company=atlassian"');
+    expect(html).toContain('href="/prds/hybrid-transition"');
     expect(html).toContain('ragis-garage.dev');
     expect(html).toContain('Ragi');
     expect(html).toContain('Garage');
@@ -43,14 +49,14 @@ describe("Ragi's Garage landing page", () => {
     expect(html).toContain('sx-section-title-long');
     expect(html).toContain('sx-section-sub');
     expect(html).toContain('sx-section-meta');
-    expect(html).toContain('6 modules');
+    expect(html).toContain('7 modules');
     expect(html).toMatch(
       /<(span)[^>]*id="sx-chain-heading"[^>]*class="[^"]*sx-section-title[^"]*"[^>]*>\s*How companies monetize across AI value chain/
     );
     expect(html).toMatch(
       /<(span)[^>]*id="sx-tools-heading"[^>]*class="[^"]*sx-section-title[^"]*"[^>]*>\s*Deep dive into the Pricing, Monetization and GTM Tool/
     );
-    expect(html).toMatch(/class="[^"]*sx-section-meta[^"]*"[^>]*>\s*6 modules/);
+    expect(html).toMatch(/class="[^"]*sx-section-meta[^"]*"[^>]*>\s*7 modules/);
     expect(html.match(/sx-section-sub/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
@@ -96,7 +102,8 @@ describe("Ragi's Garage landing page", () => {
     const physicalIdx = html.indexOf('Monetization for Physical AI');
     const rowStart = html.lastIndexOf('sx-row-disabled', physicalIdx);
     expect(rowStart).toBeGreaterThan(-1);
-    const physicalRow = html.slice(rowStart, physicalIdx + 500);
+    const nextRow = html.indexOf('data-row="hybrid-transition"', physicalIdx);
+    const physicalRow = html.slice(rowStart, nextRow === -1 ? physicalIdx + 400 : nextRow);
     const dimCount = physicalRow.split('sx-pill-dim').length - 1;
     expect(dimCount).toBe(2);
     expect(physicalRow).not.toContain('href="/prds/');

@@ -86,6 +86,30 @@ const TOOLS: readonly Tool[] = [
     status: 'under_construction',
     demos: [],
   },
+  {
+    id: 'hybrid-transition',
+    title: 'Monetization for Incumbent SaaS → Hybrid Pricing',
+    status: 'live',
+    prdSlug: 'hybrid-transition',
+    prdCompany: 'Atlassian · ServiceNow · Asana',
+    demos: [
+      {
+        label: 'Atlassian Demo',
+        company: 'Atlassian',
+        href: '/hybrid-transition/dashboard?company=atlassian',
+      },
+      {
+        label: 'ServiceNow Demo',
+        company: 'ServiceNow',
+        href: '/hybrid-transition/dashboard?company=servicenow',
+      },
+      {
+        label: 'Asana Demo',
+        company: 'Asana',
+        href: '/hybrid-transition/dashboard?company=asana',
+      },
+    ],
+  },
 ];
 
 const NAV_LINKS = [
@@ -95,6 +119,7 @@ const NAV_LINKS = [
   { label: 'Frontier Models', href: '/frontier/dashboard' },
   { label: 'Perplexity', href: '/perplexity/dashboard' },
   { label: 'Cognition', href: '/cognition/dashboard' },
+  { label: 'Hybrid Transition', href: '/hybrid-transition/dashboard' },
   { label: 'PRDs', href: '/prds/inference' },
   { label: 'Docs', href: '/docs' },
 ] as const;
@@ -259,6 +284,7 @@ export default function Home() {
           <Link href="/frontier/dashboard">Frontier</Link>
           <Link href="/perplexity/dashboard">Perplexity</Link>
           <Link href="/cognition/dashboard">Cognition</Link>
+          <Link href="/hybrid-transition/dashboard">Hybrid Transition</Link>
           <Link href="/docs">Docs</Link>
           <Link href="/prds/inference">PRDs</Link>
         </nav>

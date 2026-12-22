@@ -3,7 +3,8 @@ export type PrdSlug =
   | 'inference'
   | 'frontier-models'
   | 'ai-applications'
-  | 'personal-assistants';
+  | 'personal-assistants'
+  | 'hybrid-transition';
 
 export type PrdDemoLink = {
   label: string;
@@ -75,6 +76,20 @@ export const PRDS: readonly PrdMeta[] = [
     badge: 'Personal Assistants · Instinct & Muse',
     landingLabel: 'Instinct & Muse — Personal Assistants Monetization',
     title: 'Instinct & Muse — Personal Assistants Monetization PRD',
+  },
+  {
+    slug: 'hybrid-transition',
+    vertical: 'Incumbent SaaS → Hybrid Pricing',
+    company: 'Atlassian · ServiceNow · Asana',
+    badge: 'Incumbent Hybrid · Atlassian · ServiceNow · Asana',
+    landingLabel: 'Incumbent Hybrid & Usage-Based Pricing Transition',
+    title: 'Incumbent Hybrid & Usage-Based Pricing Transition Platform PRD',
+    liveDemo: true,
+    demoLinks: [
+      { label: 'Open Atlassian Demo', href: '/hybrid-transition/dashboard?company=atlassian' },
+      { label: 'Open ServiceNow Demo', href: '/hybrid-transition/dashboard?company=servicenow' },
+      { label: 'Open Asana Demo', href: '/hybrid-transition/dashboard?company=asana' },
+    ],
   },
 ] as const;
 
