@@ -1,4 +1,4 @@
-export type ProductLine = 'model_apis' | 'dedicated_inference' | 'training' | 'sandboxes' | 'serverless_loops' | 'grid';
+export type ProductLine = 'model_apis' | 'dedicated_inference' | 'training' | 'sandboxes' | 'serverless_loops' | 'dedicated_deployments';
 export type Currency = 'USD' | 'EUR' | 'GBP';
 export type FeaturePriority = 'P0' | 'P1' | 'P2';
 

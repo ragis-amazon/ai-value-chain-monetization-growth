@@ -59,7 +59,7 @@ const FAMILY_OPTIONS: ProductLine[] = [
   'training',
   'sandboxes',
   'serverless_loops',
-  'grid',
+  'dedicated_deployments',
 ];
 
 export default function ProductLaunchPage() {

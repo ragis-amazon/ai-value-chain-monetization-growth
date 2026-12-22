@@ -81,7 +81,7 @@ const PRODUCT_FAMILY_LABELS: Record<string, string> = {
   training: 'Training',
   sandboxes: 'Sandboxes',
   serverless_loops: 'Serverless Loops',
-  grid: 'Grid',
+  dedicated_deployments: 'Dedicated Deployments',
 };
 
 export default function PricingAdminPage() {
@@ -121,7 +121,8 @@ export default function PricingAdminPage() {
     prices.forEach((price) => {
       const family = price.meterId === 'gpu_minute' ? 'dedicated_inference' :
                      price.meterId === 'token_input' || price.meterId === 'token_output' ? 'model_apis' :
-                     price.meterId === 'training_gpu_minute' ? 'training' : 'sandboxes';
+                     price.meterId === 'training_gpu_minute' ? 'training' :
+                     price.meterId === 'dedicated_deployment_request' ? 'dedicated_deployments' : 'sandboxes';
       if (!groups.has(family)) groups.set(family, []);
       groups.get(family)!.push(price);
     });
@@ -395,7 +396,8 @@ export default function PricingAdminPage() {
                   {filteredPrices.map((price) => {
                     const family = price.meterId === 'gpu_minute' ? 'dedicated_inference' :
                                    price.meterId === 'token_input' || price.meterId === 'token_output' ? 'model_apis' :
-                                   price.meterId === 'training_gpu_minute' ? 'training' : 'sandboxes';
+                                   price.meterId === 'training_gpu_minute' ? 'training' :
+                                   price.meterId === 'dedicated_deployment_request' ? 'dedicated_deployments' : 'sandboxes';
                     const draft = draftPrices instanceof Map ? draftPrices.get(price.id) : undefined;
                     const displayAmount = draft?.unitAmount ?? price.unitAmount;
                     const margin = price.cogs ? Math.round(((displayAmount - price.cogs.cogsPerUnit) / displayAmount) * 100) : null;
